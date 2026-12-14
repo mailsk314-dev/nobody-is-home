@@ -40,10 +40,12 @@ button:focus-visible{outline:2px solid #fff;outline-offset:2px}
 #scene{position:absolute;inset:0;transition:opacity .22s}
 #scene svg{display:block;width:100%;height:100%}
 #dark{position:absolute;inset:0;pointer-events:none}
-#room{position:absolute;left:10px;top:10px;pointer-events:none;font-weight:600;font-size:14px}
-#hint{position:absolute;left:50%;top:54px;transform:translateX(-50%);pointer-events:none;font-weight:600;font-size:15px;color:#ffe7c0;opacity:0;transition:opacity .15s;width:max-content;max-width:70%;text-align:center}
+#nav{display:flex;align-items:center;gap:8px}
+#back{padding:4px 12px;border-radius:10px;min-height:0;height:auto;line-height:1.3}
+#room{pointer-events:none;font-weight:600;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#hint{position:absolute;left:50%;top:10px;transform:translateX(-50%);pointer-events:none;font-weight:600;font-size:15px;color:#ffe7c0;opacity:0;transition:opacity .15s;width:max-content;max-width:70%;text-align:center}
 #hint.on{opacity:1}
-#back{position:absolute;left:10px;bottom:10px;background:#000c;font-size:15px}
+#back{background:#000c;font-size:15px;white-space:nowrap;flex:none}
 #timer{position:absolute;left:0;top:0;height:6px;background:var(--acc);box-shadow:0 0 12px var(--acc);display:none}
 .hot{cursor:pointer;transition:filter .2s}
 .hot:hover{filter:drop-shadow(0 0 10px #ffe2a0) brightness(1.3)}
@@ -84,7 +86,7 @@ button:focus-visible{outline:2px solid #fff;outline-offset:2px}
 #jlist li b{display:block}
 #jlist li.no{color:var(--dim);font-style:italic}
 .help{color:var(--dim);font-size:14px;margin:0;text-align:center}
-@media (max-height:560px){h1,.help{display:none}#game{width:min(100%,calc((100svh - 160px)*16/9))}#bar{height:62px;padding:4px 8px}.slot{width:50px;height:50px;padding:3px}#dlg{bottom:84px}body{gap:6px;padding:6px}}
+@media (max-height:560px){h1,.help{display:none}#game{width:min(100%,calc((100svh - 160px)*16/9))}#back,#room{font-size:13px}#bar{height:62px;padding:4px 8px}.slot{width:50px;height:50px;padding:3px}#dlg{bottom:84px}body{gap:6px;padding:6px}}
 @media (orientation:portrait) and (max-width:760px){#dlg{position:relative;left:0;right:0;bottom:0;margin-top:8px;max-height:none}#rot{display:block}}
 @media (prefers-reduced-motion:reduce){.swing,.shake,.knock,.dot,#codeD.bad{animation:none}#scene{transition:none}}
 #ver{margin-top:12px;font-size:13px;color:var(--dim);text-align:left}
@@ -104,15 +106,13 @@ button:focus-visible{outline:2px solid #fff;outline-offset:2px}
     <button id="bS"></button>
   </div>
 </div>
-<div id="goal"><div class="pill" id="obj"></div></div>
+<div id="goal"><div id="nav"><button id="back" hidden data-b="back"></button><div class="pill" id="room"></div></div><div class="pill" id="obj"></div></div>
 <div id="game">
   <div id="stage">
     <div id="scene"></div>
     <div id="dark"></div>
     <div id="timer"></div>
-    <div class="pill" id="room"></div>
     <div class="pill" id="hint"></div>
-    <button id="back" hidden data-b="back"></button>
     <div id="held"></div>
   </div>
   <div id="dlg"><div class="who"></div><div class="txt"></div><div class="sub"></div><div class="more" data-b="more"></div></div>
@@ -200,6 +200,7 @@ HN.remote=L('TV remote','Пульт от телевизора');HN.plant=L('Plan
 NAMES.secret=L('Secret room','Тайная комната');
 /* Version history: newest first. Add a line here with every update. */
 const VERSIONS=[
+ ['7','14.12.2026',L('Room name and exit button moved above the picture, so they do not cover things','Название комнаты и кнопка выхода теперь над картинкой и не закрывают предметы')],
  ['6','14.12.2026',L('Version number and this list of changes','Номер версии и этот список изменений')],
  ['5','14.12.2026',L('New secret room behind Jason\'s wardrobe, 10 clues','Новая тайная комната за шкафом Джейсона, 10 улик')],
  ['4','14.12.2026',L('Many new sounds','Много новых звуков')],
