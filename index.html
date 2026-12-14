@@ -1,0 +1,907 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Nobody Is Home</title>
+<meta name="claude:search" content="A point-and-click horror mystery in simple English and Russian (or both at once, with Russian under each English line): you visit a classmate's dark flat, tap things in drawn rooms to find clues, open a code box and learn the secret of the locked bedroom. Music box music, ticking clocks, dripping taps and knocks make the mood; it ends with a timed escape and two endings. A kids' spooky escape-room style game about a haunted mirror.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;600;800&family=Neucha&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#07080b;--ink:#ece6da;--dim:#948c80;--acc:#d8392c;--panel:#111217}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Rubik,system-ui,sans-serif;overflow-x:clip}
+body{min-height:100svh;display:flex;flex-direction:column;align-items:center;gap:8px;padding:10px;background:radial-gradient(ellipse 80% 50% at 50% 0%,#2a1216 0%,#07080b 70%)}
+#top{width:100%;max-width:1400px;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+h1{font-size:clamp(24px,4vw,38px);line-height:1.05;margin:0;font-weight:800}
+.acts{display:flex;gap:6px;flex-wrap:wrap}
+button{font:inherit;min-height:44px;padding:6px 14px;border-radius:10px;border:1px solid #ffffff2a;background:#1a1a21;color:var(--ink);cursor:pointer}
+button:hover{background:#24242d}
+button.main{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:600}
+button[aria-pressed=true]{background:#3a1a1c;border-color:var(--acc)}
+button:focus-visible{outline:2px solid #fff;outline-offset:2px}
+#goal{width:100%;max-width:1400px;display:flex;gap:8px;flex-wrap:wrap;font-size:15px}
+.pill{background:#000b;border:1px solid #ffffff1c;border-radius:10px;padding:4px 12px}
+#obj b{color:var(--acc)}
+.sl{display:block;color:#b9b0a2;font-size:.9em}
+#game{position:relative;width:min(100%,1400px,calc((100svh - 240px)*16/9))}
+#bar{display:flex;align-items:center;gap:8px;margin-top:8px;height:76px;background:#0d0d12;border:1px solid #ffffff1c;border-radius:12px;padding:6px 10px;overflow-x:auto}
+#barL{font-weight:600;color:var(--dim);font-size:13px;line-height:1.2;flex:none;max-width:80px}
+#slots{display:flex;gap:8px}
+.slot{width:62px;height:62px;min-height:0;padding:5px;flex:none;border-radius:10px;background:#141419;border:1px dashed #ffffff1e}
+.slot.full{border-style:solid;background:#1e1b22}
+.slot:disabled{cursor:default}
+.slot[aria-pressed=true]{background:#3a2a10;border-color:#ffd98a;box-shadow:0 0 14px #ffd98a99}
+.slot svg{width:100%;height:100%;display:block}
+.slot.new{animation:pop .7s}
+@keyframes pop{30%{transform:scale(1.25);box-shadow:0 0 18px #ffd98a}}
+#held{position:absolute;width:52px;height:52px;pointer-events:none;display:none;z-index:1;filter:drop-shadow(0 0 6px #000) drop-shadow(0 0 4px #ffd98a88)}
+#stage{position:relative;width:100%;aspect-ratio:16/9;border-radius:12px;overflow:hidden;background:#000;box-shadow:0 0 0 2px #2b1d1f,0 0 0 7px #0e0c10,0 30px 80px #000;user-select:none;-webkit-user-select:none;touch-action:manipulation}
+#scene{position:absolute;inset:0;transition:opacity .22s}
+#scene svg{display:block;width:100%;height:100%}
+#dark{position:absolute;inset:0;pointer-events:none}
+#room{position:absolute;left:10px;top:10px;pointer-events:none;font-weight:600;font-size:14px}
+#hint{position:absolute;left:50%;top:54px;transform:translateX(-50%);pointer-events:none;font-weight:600;font-size:15px;color:#ffe7c0;opacity:0;transition:opacity .15s;width:max-content;max-width:70%;text-align:center}
+#hint.on{opacity:1}
+#back{position:absolute;left:10px;bottom:10px;background:#000c;font-size:15px}
+#timer{position:absolute;left:0;top:0;height:6px;background:var(--acc);box-shadow:0 0 12px var(--acc);display:none}
+.hot{cursor:pointer;transition:filter .2s}
+.hot:hover{filter:drop-shadow(0 0 10px #ffe2a0) brightness(1.3)}
+.dot{fill:#ffd98a;pointer-events:none;animation:pulse 1.6s ease-in-out infinite}
+@keyframes pulse{50%{opacity:.2}}
+.swing{transform-origin:800px 80px;animation:sw 4s ease-in-out infinite alternate}
+@keyframes sw{from{transform:rotate(-3deg)}to{transform:rotate(3deg)}}
+.shake{animation:shk .12s linear infinite}
+@keyframes shk{50%{transform:translate(3px,-2px)}}
+.knock{animation:kn 9s ease-in-out infinite}
+@keyframes kn{0%,90%,100%{transform:none}92%,96%{transform:translateX(3px)}94%,98%{transform:translateX(-3px)}}
+#dlg{position:absolute;left:12px;right:12px;bottom:104px;background:#0a0a0ef2;border:1px solid #ffffff24;border-radius:12px;padding:10px 16px 24px;display:none;cursor:pointer;min-height:80px;z-index:2;max-height:70%;overflow:auto}
+#dlg .who{font-weight:600;color:var(--acc);font-size:14px}
+#dlg .txt{font-size:clamp(15px,2vw,19px)}
+#dlg .note{font-family:Neucha,cursive;font-size:clamp(17px,2.4vw,22px);color:#e8dcc0}
+#dlg .scream{font-weight:800;color:#ff5a4a}
+#dlg .sub{font-size:clamp(14px,1.8vw,17px);color:#b9b0a2;border-top:1px dashed #ffffff22;margin-top:6px;padding-top:4px}
+#dlg .sub.note{color:#c9bea4}
+#dlg .sub:empty{display:none}
+#dlg .more{position:absolute;right:14px;bottom:4px;font-size:13px;color:var(--dim)}
+#rot{display:none;color:var(--dim);font-size:14px;margin:0}
+.over{position:fixed;inset:0;display:none;align-items:center;justify-content:center;background:#000000d9;padding:16px;z-index:10;overflow:auto}
+.over.on{display:flex}
+.card{max-width:580px;width:100%;background:var(--panel);border:1px solid #ffffff1f;border-radius:16px;padding:24px 22px;text-align:center;box-shadow:0 20px 60px #000;margin:auto}
+.card h2{font-size:clamp(28px,6vw,42px);line-height:1.05;margin:0 0 12px;font-weight:800}
+.card h2 .sl{font-size:18px;font-weight:600;margin-top:6px}
+.card p{margin:0 0 12px;color:#d6cfc3}
+.card .q{font-family:Neucha,cursive;font-size:20px;color:#e8dcc0}
+.card small{display:block;color:var(--dim);font-size:13px;margin-top:10px}
+.langs{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin:0 0 16px}
+#codeD{font:800 40px/1 Rubik,sans-serif;letter-spacing:.3em;margin:6px 0 14px;padding:10px;background:#000;border-radius:10px;border:1px solid #ffffff22}
+#codeD.bad{color:var(--acc);animation:sh .3s}
+@keyframes sh{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+#keys{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;max-width:260px;margin:0 auto 12px}
+#keys button{font-size:20px;font-weight:600}
+#jlist{text-align:start;margin:0 0 14px;padding:0;list-style:none;display:grid;gap:8px}
+#jlist li{background:#0006;border:1px solid #ffffff14;border-radius:10px;padding:8px 12px}
+#jlist li b{display:block}
+#jlist li.no{color:var(--dim);font-style:italic}
+.help{color:var(--dim);font-size:14px;margin:0;text-align:center}
+@media (max-height:560px){h1,.help{display:none}#game{width:min(100%,calc((100svh - 160px)*16/9))}#bar{height:62px;padding:4px 8px}.slot{width:50px;height:50px;padding:3px}#dlg{bottom:84px}body{gap:6px;padding:6px}}
+@media (orientation:portrait) and (max-width:760px){#dlg{position:relative;left:0;right:0;bottom:0;margin-top:8px;max-height:none}#rot{display:block}}
+@media (prefers-reduced-motion:reduce){.swing,.shake,.knock,.dot,#codeD.bad{animation:none}#scene{transition:none}}
+</style>
+</head>
+<body>
+<div id="top">
+  <h1 data-u="title"></h1>
+  <div class="acts">
+    <button id="bL"></button>
+    <button id="bJ"></button>
+    <button id="bM"></button>
+    <button id="bS"></button>
+  </div>
+</div>
+<div id="goal"><div class="pill" id="obj"></div></div>
+<div id="game">
+  <div id="stage">
+    <div id="scene"></div>
+    <div id="dark"></div>
+    <div id="timer"></div>
+    <div class="pill" id="room"></div>
+    <div class="pill" id="hint"></div>
+    <button id="back" hidden data-b="back"></button>
+    <div id="held"></div>
+  </div>
+  <div id="dlg"><div class="who"></div><div class="txt"></div><div class="sub"></div><div class="more" data-b="more"></div></div>
+  <div id="bar"><div id="barL"></div><div id="slots"></div></div>
+</div>
+<p id="rot" data-b="rot"></p>
+<p class="help" data-b="help"></p>
+
+<div class="over on" id="start"><div class="card">
+  <h2 data-u="title"></h2>
+  <div class="langs">
+    <button data-lang="en">English</button>
+    <button data-lang="ru">Русский</button>
+    <button data-lang="both">English + Русский</button>
+  </div>
+  <p class="q" data-u="intro1"></p>
+  <p data-u="intro2"></p>
+  <button class="main" id="bGo" data-b="go"></button>
+  <small data-u="small"></small>
+</div></div>
+
+<div class="over" id="code"><div class="card">
+  <h2 data-u="box"></h2>
+  <p data-u="boxp"></p>
+  <div id="codeD">____</div>
+  <div id="keys"></div>
+  <button id="bCx" data-b="close"></button>
+</div></div>
+
+<div class="over" id="jr"><div class="card">
+  <h2 data-u="cluesH"></h2>
+  <ul id="jlist"></ul>
+  <button class="main" id="bJx" data-b="close"></button>
+</div></div>
+
+<div class="over" id="end"><div class="card">
+  <h2 id="eT"></h2>
+  <p id="eP"></p>
+  <p id="eS"></p>
+  <button class="main" id="eB"></button>
+</div></div>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const CH=30;
+/* random birthday = box code, new every game */
+const p2=n=>String(n).padStart(2,'0');
+const BM=1+(Math.random()*12|0),BD=1+(Math.random()*28|0);
+const BEN=p2(BM)+'/'+p2(BD),BRU=p2(BD)+'.'+p2(BM),CODES=[p2(BM)+p2(BD),p2(BD)+p2(BM)],CLK=BM+':'+p2(BD);
+
+/* ================= LANGUAGE ================= */
+let LANG='both';
+try{const s=localStorage.getItem('nih-lang');if(['en','ru','both'].includes(s))LANG=s;}catch(e){}
+const L=(en,ru)=>({en,ru});
+const one=t=>!t?'':typeof t==='string'?t:(LANG==='ru'?t.ru:t.en);
+const sub=t=>(LANG==='both'&&t&&typeof t!=='string')?t.ru:'';
+const flat=t=>LANG==='both'&&typeof t!=='string'?t.en+' · '+t.ru:one(t);
+const UI={
+ title:L('Nobody Is Home','Никого нет дома'),
+ clues:L('Clues','Улики'),music:L('Music','Музыка'),sounds:L('Sounds','Звуки'),on:L('on','вкл'),off:L('off','выкл'),
+ back:L('◀ Hallway','◀ Коридор'),more:L('tap / E ▸','дальше ▸'),
+ rot:L('Turn your phone sideways for a bigger picture.','Поверни телефон боком — картинка будет больше.'),
+ help:L('Tap things to look at them · To use a thing: tap it in your backpack, then tap where to use it · Two things together: tap one, then the other · Q — clues','Нажимай на предметы · Чтобы применить вещь: нажми на неё в рюкзаке, потом туда, где нужно · Соединить две вещи: нажми на одну, потом на другую · Q — улики'),
+ bag:L('Backpack','Рюкзак'),empty:L('empty','пусто'),
+ intro1:L('After school, your classmate Jason says: "Come to my house! My mom and dad are away. Nobody is home."','После школы одноклассник Джейсон говорит: «Пойдём ко мне! Родители уехали на дачу. Дома никого нет».'),
+ intro2:L('Tap things to look at them. Put useful things in your backpack and use them. Find the clues and learn the truth. But do not let Jason know!','Нажимай на предметы и осматривай их. Складывай полезные вещи в рюкзак и применяй их. Найди улики и узнай правду. Но Джейсон не должен догадаться!'),
+ go:L('Go inside','Войти в квартиру'),
+ small:L('Turn the sound on. Headphones make it scarier. On iPhone, switch off silent mode.','Включи звук. В наушниках страшнее. На iPhone выключи беззвучный режим.'),
+ box:L('The box','Шкатулка'),boxp:L('It has a lock with four numbers.','На ней замок с кодом из четырёх цифр.'),
+ close:L('Close','Закрыть'),cluesH:L('Clues','Улики'),goal:L('Goal','Цель'),have:L('You have','С собой'),
+ notyet:L('Not found yet…','Ещё не найдено…'),newclue:L('New clue','Новая улика'),got:L('You got','Взято'),no:L('NO','НЕТ')
+};
+const Ub=k=>LANG==='ru'?UI[k].ru:UI[k].en;
+function setT(el,t){el.textContent=one(t);const s=sub(t);if(s){const sp=document.createElement('span');sp.className='sl';sp.textContent=s;el.append(sp);}}
+const NAMES={hall:L('Hallway','Коридор'),living:L('Living room','Гостиная'),misha:L("Jason's room",'Комната Джейсона'),bath:L('Bathroom','Ванная'),kitchen:L('Kitchen','Кухня'),bed:L('Bedroom','Спальня')};
+const HN={mike:L('Jason','Джейсон'),shoes:L('Shoes and coats','Обувь и куртки'),tools:L('Tool box','Ящик с инструментами'),beddoor:L('Bedroom door','Дверь в спальню'),front:L('Front door','Входная дверь'),
+ clock:L('Wall clock','Часы'),tv:L('TV','Телевизор'),shelf:L('Family photo','Семейное фото'),sofa:L('Sofa','Диван'),drawing:L("Jason's drawing",'Рисунок Джейсона'),mward:L('Wardrobe','Шкаф'),
+ mbed:L("Jason's bed",'Кровать Джейсона'),teddy:L('Teddy bear','Плюшевый мишка'),desk:L('Desk','Письменный стол'),mbox:L('Music box','Музыкальная шкатулка'),tub:L('Bath','Ванна'),sink:L('Sink','Раковина'),
+ mirror:L('Big mirror','Большое зеркало'),stove:L('Cooker and kettle','Плита и чайник'),cal:L('Calendar','Календарь'),fridge:L('Fridge','Холодильник'),pbed:L('Nightstand','Тумбочка'),parents:L('The people on the chairs','Люди на стульях')};
+HN.remote=L('TV remote','Пульт от телевизора');HN.plant=L('Plant','Цветок');
+const ITEMS={torch0:L('torch (no batteries)','фонарик (без батареек)'),batteries:L('batteries','батарейки'),torch:L('torch','фонарик'),scissors:L('scissors','ножницы'),smallkey:L('tiny key','маленький ключик'),key:L('bedroom key','ключ от спальни'),hammer:L('hammer','молоток'),tea:L('cup of tea','чашка чая')};
+const ITEM_D={torch0:L('Dad\'s old torch. It does not work. Maybe it needs batteries?','Папин старый фонарик. Не работает. Может, нужны батарейки?'),
+ batteries:L('Two batteries from the TV remote.','Две батарейки из пульта.'),
+ torch:L('The torch works! Dark rooms are not so dark now.','Фонарик работает! Теперь в тёмных комнатах светлее.'),
+ scissors:L('Big sharp scissors. They can cut things.','Большие острые ножницы. Ими можно что-нибудь разрезать.'),
+ smallkey:L('A tiny key from the teddy bear. It opens Dad\'s tool box.','Маленький ключик из мишки. Он от папиного ящика с инструментами.'),
+ key:L('An old key. It says "Bedroom".','Старый ключ с биркой «Спальня».'),
+ hammer:L('A heavy hammer. It can break things.','Тяжёлый молоток. Им можно что-нибудь разбить.'),
+ tea:L('Jason\'s tea. It is cold and shines like silver. Do NOT drink it.','Чай Джейсона. Холодный и блестит, как серебро. НЕ пей его.')};
+const ICON={
+ torch0:'<rect x="6" y="25" width="38" height="16" rx="4" fill="#5d6470"/><path d="M44,19 h12 v28 h-12z" fill="#848c96"/><rect x="16" y="29" width="7" height="8" rx="2" fill="#a33"/>',
+ torch:'<path d="M56,22 L64,8 V58 L56,44z" fill="#ffe38a" opacity=".9"/><rect x="6" y="25" width="38" height="16" rx="4" fill="#d0a030"/><path d="M44,19 h12 v28 h-12z" fill="#e8c050"/><rect x="16" y="29" width="7" height="8" rx="2" fill="#3a3"/>',
+ batteries:'<rect x="10" y="16" width="18" height="40" rx="3" fill="#2a8a4a"/><rect x="15" y="10" width="8" height="7" fill="#c8c8c8"/><rect x="10" y="40" width="18" height="16" rx="3" fill="#111" opacity=".55"/><rect x="36" y="16" width="18" height="40" rx="3" fill="#2a8a4a"/><rect x="41" y="10" width="8" height="7" fill="#c8c8c8"/><rect x="36" y="40" width="18" height="16" rx="3" fill="#111" opacity=".55"/>',
+ scissors:'<g stroke="#d0d4dc" stroke-width="5" stroke-linecap="round"><line x1="16" y1="6" x2="42" y2="42"/><line x1="48" y1="6" x2="22" y2="42"/></g><circle cx="18" cy="50" r="9" fill="none" stroke="#c33" stroke-width="5"/><circle cx="46" cy="50" r="9" fill="none" stroke="#c33" stroke-width="5"/>',
+ smallkey:'<g transform="translate(8 12) scale(.75)"><circle cx="18" cy="32" r="12" fill="none" stroke="#d0d4dc" stroke-width="7"/><path d="M30,32 h28 v12 M48,32 v10" stroke="#d0d4dc" stroke-width="7" fill="none"/></g>',
+ key:'<circle cx="16" cy="28" r="11" fill="none" stroke="#e0b850" stroke-width="6"/><path d="M27,28 h31 v11 M48,28 v9" stroke="#e0b850" stroke-width="6" fill="none"/><rect x="6" y="42" width="20" height="13" fill="#efe6cf" transform="rotate(-15 16 48)"/>',
+ hammer:'<rect x="28" y="22" width="8" height="38" rx="3" fill="#9a6a3a"/><path d="M12,8 h36 v16 h-36z" fill="#a0a6ae"/><path d="M48,8 l10,5 v6 l-10,5z" fill="#7a8088"/>',
+ tea:'<path d="M10,24 h36 v18 q0,15 -18,15 q-18,0 -18,-15z" fill="#ece8e0"/><path d="M46,28 q12,0 12,9 q0,10 -12,8" stroke="#ece8e0" stroke-width="5" fill="none"/><ellipse cx="28" cy="25" rx="16" ry="4.5" fill="#cfe0f0"/><path d="M20,18 q-4,-6 2,-12 M32,18 q-4,-6 2,-12" stroke="#bcd" stroke-width="2.5" fill="none" opacity=".7"/>'};
+const MIKE=L('Jason','Джейсон'),MOM=L("Jason's Mom",'Мама Джейсона'),DAD=L("Jason's Dad",'Папа Джейсона');
+
+/* ================= STATE ================= */
+const S={mode:'title',room:'hall',clues:{},items:{},f:{},dlg:false,code:false,jr:false,flick:0,flash:0,mi:0,
+ mikeAt:'hall',ct:CH,ctMax:CH,sel:null,newIt:null,mouse:false,fs:0,hb:0,lx:50,ly:55,music:'calm',musicOn:true,soundOn:true};
+
+/* ================= AUDIO ================= */
+const AU={c:null,an:{},loops:[]};
+const mtof=m=>440*Math.pow(2,(m-69)/12);
+function aInit(){
+ if(AU.c)return;
+ try{
+  const AC=window.AudioContext||window.webkitAudioContext,c=new AC();AU.c=c;
+  const comp=c.createDynamicsCompressor();comp.connect(c.destination);
+  AU.master=c.createGain();AU.master.gain.value=.9;AU.master.connect(comp);
+  AU.rev=c.createConvolver();AU.rev.buffer=impulse(3.5);const rg=c.createGain();rg.gain.value=.55;AU.rev.connect(rg);rg.connect(AU.master);
+  AU.mus=c.createGain();AU.mus.gain.value=S.musicOn?.6:0;AU.mus.connect(AU.master);
+  const ms=c.createGain();ms.gain.value=.7;AU.mus.connect(ms);ms.connect(AU.rev);
+  AU.sfx=c.createGain();AU.sfx.gain.value=S.soundOn?1:0;AU.sfx.connect(AU.master);
+  const ss=c.createGain();ss.gain.value=.3;AU.sfx.connect(ss);ss.connect(AU.rev);
+  AU.amb=c.createGain();AU.amb.gain.value=S.soundOn?.9:0;AU.amb.connect(AU.master);
+  const as=c.createGain();as.gain.value=.3;AU.amb.connect(as);as.connect(AU.rev);
+  AU.nb=c.createBuffer(1,c.sampleRate*2,c.sampleRate);const d=AU.nb.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;
+  const u=c.createBufferSource();u.buffer=c.createBuffer(1,1,22050);u.connect(c.destination);u.start(0);
+  AU.next=c.currentTime+.2;AU.bar=0;
+  setInterval(tick,100);
+ }catch(e){AU.c=null;}
+}
+function impulse(sec){const c=AU.c,n=c.sampleRate*sec|0,b=c.createBuffer(2,n,c.sampleRate);for(let ch=0;ch<2;ch++){const d=b.getChannelData(ch);for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/n,3);}return b;}
+function env(g,t,a,v,dur){g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(v,t+a);g.gain.exponentialRampToValueAtTime(.0001,t+Math.max(dur,a+.02));}
+function out(node,o){let n=node;if(o.pan!==undefined&&AU.c.createStereoPanner){const p=AU.c.createStereoPanner();p.pan.value=o.pan;n.connect(p);n=p;}n.connect(o.dest||AU.sfx);}
+function voice(t,f,o){
+ const c=AU.c;if(!c)return;
+ const os=c.createOscillator();os.type=o.type||'sine';os.frequency.setValueAtTime(f,t);if(o.to)os.frequency.exponentialRampToValueAtTime(o.to,t+o.dur);if(o.det)os.detune.value=o.det;
+ const g=c.createGain();if(o.hold){g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(o.v,t+o.a);g.gain.setValueAtTime(o.v,t+o.dur-o.hold);g.gain.exponentialRampToValueAtTime(.0001,t+o.dur);}else env(g,t,o.a||.005,o.v||.2,o.dur);
+ let n=os;if(o.lp){const fl=c.createBiquadFilter();fl.type='lowpass';fl.frequency.value=o.lp;n.connect(fl);n=fl;}
+ if(o.wob){const l=c.createOscillator(),lg=c.createGain();l.frequency.value=o.wob;lg.gain.value=o.wobA||20;l.connect(lg);lg.connect(os.frequency);l.start(t);l.stop(t+o.dur+.1);}
+ n.connect(g);out(g,o);os.start(t);os.stop(t+o.dur+.1);
+}
+function nz(t,o){
+ const c=AU.c;if(!c)return;
+ const s=c.createBufferSource();s.buffer=AU.nb;
+ const f=c.createBiquadFilter();f.type=o.ft||'bandpass';f.frequency.setValueAtTime(o.f||1000,t);if(o.f2)f.frequency.exponentialRampToValueAtTime(o.f2,t+o.dur);f.Q.value=o.q||1;
+ const g=c.createGain();env(g,t,o.a||.005,o.v||.2,o.dur);
+ s.connect(f);f.connect(g);out(g,o);s.start(t,Math.random()*1.5,o.dur+.1);
+}
+const now=()=>AU.c?AU.c.currentTime+.02:0;
+const SX={
+ step(t,v,pan){nz(t,{ft:'lowpass',f:380,dur:.13,v:v||.5,pan});voice(t,75,{to:50,dur:.12,v:(v||.5)*.6,pan});},
+ steps(){const t=now();for(let i=0;i<3;i++)SX.step(t+i*.3,.35,(i%2?.25:-.25));},
+ creak(){const t=now();voice(t,170,{type:'sawtooth',to:120,dur:1.1,v:.06,a:.08,lp:900,wob:9,wobA:25});},
+ lock(){const t=now();nz(t,{ft:'highpass',f:3000,dur:.04,v:.5});nz(t+.09,{ft:'highpass',f:2500,dur:.05,v:.4});voice(t+.09,1700,{type:'square',dur:.03,v:.02});},
+ pick(){const t=now();mbox(t,76,.7);mbox(t+.1,83,.7);},
+ clue(){const t=now();[81,84,88].forEach((m,i)=>mbox(t+i*.13,m,.9,AU.sfx));},
+ sting(){const t=now();[69,70,75,76].forEach(m=>voice(t,mtof(m),{type:'sawtooth',dur:2.4,v:.035,a:.02,lp:2600,dest:AU.sfx}));nz(t,{f:500,f2:2500,dur:1.6,v:.25,a:.25,q:.7});voice(t,55,{to:28,dur:1.8,v:.5});},
+ knock(){const t=now();for(let i=0;i<3;i++){nz(t+i*.45,{ft:'lowpass',f:220,dur:.16,v:.9,pan:.4});voice(t+i*.45,95,{to:60,dur:.16,v:.5,pan:.4});}},
+ heart(v){const t=now();voice(t,62,{to:44,dur:.16,v:v||.6});voice(t+.17,58,{to:40,dur:.2,v:(v||.6)*.75});},
+ whisper(pan){const t=now();let x=t;for(let i=0;i<9;i++){const d=.07+Math.random()*.12;nz(x,{f:1200+Math.random()*1600,q:4,dur:d,v:.18,a:.02,pan:pan??(Math.random()*1.6-.8)});x+=d+Math.random()*.07;}},
+ crash(){const t=now();nz(t,{ft:'highpass',f:2400,dur:1.4,v:.7});nz(t,{ft:'lowpass',f:300,dur:.4,v:.6});for(let i=0;i<14;i++)voice(t+Math.random()*.7,2500+Math.random()*5000,{dur:.3+Math.random()*.6,v:.03});},
+ scream(){const t=now();voice(t,720,{type:'sawtooth',to:220,dur:1.3,v:.09,a:.05,lp:3000,wob:7,wobA:40});voice(t,760,{type:'sawtooth',to:200,dur:1.3,v:.07,a:.05,lp:2500});nz(t,{f:1600,q:2,dur:1.2,v:.2,a:.05});},
+ wrong(){voice(now(),120,{type:'square',dur:.25,v:.04});},
+ sel(){const t=now();voice(t,880,{type:'triangle',dur:.08,v:.05});voice(t+.05,1320,{type:'triangle',dur:.08,v:.04});},
+ glass(){const t=now();[88,93,96,100,105].forEach((m,i)=>voice(t+i*.08,mtof(m),{dur:1.4,v:.045,a:.003}));},
+ tick(t,hi){nz(t,{ft:'highpass',f:hi?3500:2600,dur:.025,v:.35,dest:AU.amb});},
+ drip(t){voice(t,1400,{to:600,dur:.14,v:.12,dest:AU.amb,pan:.1});},
+ clink(t){voice(t,2600,{type:'triangle',dur:.25,v:.04,dest:AU.amb,pan:.3});voice(t,3420,{dur:.2,v:.02,dest:AU.amb,pan:.3});},
+ mmm(t){voice(t,150+Math.random()*30,{type:'sawtooth',to:130,dur:.9,v:.05,a:.1,lp:380,dest:AU.amb});},
+ thunder(t){nz(t,{ft:'lowpass',f:160,dur:3,v:.5,a:.4,dest:AU.amb});},
+ musicBox(){const t=now()+.1;MEL.forEach((bar,bi)=>bar.forEach(([b,m])=>mbox(t+bi*2.6+b*.65,m,1,AU.sfx)));}
+};
+function mbox(t,m,v,dest){
+ const f=mtof(m)*(1+(Math.random()-.5)*.008);
+ voice(t,f,{dur:1.8,v:.09*(v||1),a:.003,dest:dest||AU.mus});
+ voice(t,f*2,{dur:.7,v:.03*(v||1),a:.003,dest:dest||AU.mus});
+ voice(t,f*3.01,{type:'triangle',dur:.25,v:.012*(v||1),a:.002,dest:dest||AU.mus});
+}
+/* --- music --- */
+const PROG=[[57,60,64],[53,57,60],[50,53,57],[52,56,59]];
+const MEL=[[[0,76],[1,72],[2,69],[3,71],[3.5,72]],[[0,69],[1,65],[2,69],[3,72]],[[0,74],[1,77],[2,76],[3,74]],[[0,71],[1,68],[2,64]]];
+const barLen=()=>S.music==='chase'?2:4;
+function tick(){
+ const c=AU.c;if(!c)return;const n=c.currentTime;
+ if(AU.next<n)AU.next=n+.05;
+ while(AU.next<n+.4){bar(AU.next);AU.next+=barLen();AU.bar++;}
+ ambTick(n);
+}
+function bar(t){
+ const L2=barLen(),b=AU.bar,ch=PROG[b%4],mode=S.music;
+ if(mode==='off')return;
+ if(mode==='end'){
+  [57,61,64,69].forEach(m=>voice(t,mtof(m),{type:'triangle',dur:L2+1,v:.03,a:1.2,hold:1,dest:AU.mus,lp:1200}));
+  [69,73,76,81].forEach((m,i)=>mbox(t+i*.8,m,.8));return;
+ }
+ if(mode==='chase'){
+  for(let i=0;i<8;i++)voice(t+i*L2/8,mtof(ch[0]-24),{type:'sawtooth',dur:L2/8*.9,v:.09,lp:420,dest:AU.mus});
+  voice(t,60,{to:35,dur:.5,v:.5,dest:AU.mus});nz(t,{ft:'lowpass',f:200,dur:.4,v:.4,dest:AU.mus});
+  for(let i=0;i<16;i++)voice(t+i*L2/16,mtof(ch[i%3]+24+(i%2)),{type:'sawtooth',dur:L2/16,v:.012,lp:3000,dest:AU.mus});
+  return;
+ }
+ ch.forEach(m=>{voice(t,mtof(m),{type:'sawtooth',det:-8,dur:L2+1.5,v:.022,a:1.5,hold:1.6,lp:560,dest:AU.mus});voice(t,mtof(m),{type:'sawtooth',det:8,dur:L2+1.5,v:.022,a:1.5,hold:1.6,lp:560,dest:AU.mus});});
+ voice(t,mtof(ch[0]-12),{dur:L2,v:.07,a:.4,hold:.8,dest:AU.mus});
+ if(mode==='tense'){
+  for(let i=0;i<4;i+=2)voice(t+i*L2/4,52,{to:40,dur:.3,v:.35,dest:AU.mus});
+  if(b%2)voice(t+L2/2,mtof(82),{type:'sine',dur:L2,v:.015,a:1,hold:1,dest:AU.mus});
+ }
+ if(Math.floor(b/4)%2===1)MEL[b%4].forEach(([bt,m])=>mbox(t+bt*L2/4,m));
+}
+/* --- room sounds --- */
+function loopNoise(o){
+ const c=AU.c,s=c.createBufferSource();s.buffer=AU.nb;s.loop=true;
+ const f=c.createBiquadFilter();f.type=o.ft||'bandpass';f.frequency.value=o.f;f.Q.value=o.q||1;
+ const g=c.createGain();g.gain.setValueAtTime(0,c.currentTime);g.gain.linearRampToValueAtTime(o.v,c.currentTime+1.2);
+ s.connect(f);f.connect(g);g.connect(AU.amb);s.start();const R={nodes:[s],g};
+ if(o.lfo){const l=c.createOscillator(),lg=c.createGain();l.frequency.value=o.lfo;lg.gain.value=o.lfoA;l.connect(lg);lg.connect(f.frequency);l.start();R.nodes.push(l);}
+ return R;
+}
+function loopOsc(fr,v){const c=AU.c,o=c.createOscillator();o.frequency.value=fr;const g=c.createGain();g.gain.setValueAtTime(0,c.currentTime);g.gain.linearRampToValueAtTime(v,c.currentTime+1.2);o.connect(g);g.connect(AU.amb);o.start();return {nodes:[o],g};}
+function setAmb(room){
+ const c=AU.c;if(!c)return;const t=c.currentTime;
+ AU.loops.forEach(R=>{R.g.gain.cancelScheduledValues(t);R.g.gain.setValueAtTime(R.g.gain.value,t);R.g.gain.linearRampToValueAtTime(0,t+.6);R.nodes.forEach(n=>n.stop(t+.7));});
+ AU.loops=[];AU.an={};
+ const A=x=>AU.loops.push(x);
+ A(loopNoise({ft:'lowpass',f:180,v:.05}));
+ if(room==='living')A(loopNoise({f:3200,q:.6,v:.018}));
+ if(room==='kitchen'){A(loopOsc(50,.035));A(loopOsc(100,.018));}
+ if(room==='misha')A(loopNoise({f:450,q:1.4,v:.09,lfo:.12,lfoA:260}));
+ if(room==='bath')A(loopNoise({ft:'highpass',f:5000,v:.006}));
+}
+function every(k,n,min,max,fn){if(!(k in AU.an))AU.an[k]=n+Math.random()*min;if(n>=AU.an[k]){fn(n+.05);AU.an[k]=n+min+Math.random()*(max-min);}}
+function ambTick(n){
+ if(S.mode!=='play'&&S.mode!=='end')return;
+ const r=S.room;
+ if(r==='living')every('tick',n,1,1,t=>{AU.tk=!AU.tk;SX.tick(t,AU.tk);});
+ if(r==='bath')every('drip',n,1.2,2.8,SX.drip);
+ if(r==='kitchen'&&!S.f.chase)every('clink',n,4,8,SX.clink);
+ if(r==='misha')every('thunder',n,14,26,SX.thunder);
+ if(r==='hall')every('creak',n,8,15,()=>SX.creak());
+ if(r==='hall'&&S.f.ev2&&!S.f.bedOpen)every('knock',n,9,15,()=>SX.knock());
+ if(r==='bed'&&!S.parentsFree)every('mmm',n,3,6,SX.mmm);
+ if(S.f.ev1&&!S.f.chase&&S.mode==='play')every('whisper',n,22,40,()=>SX.whisper());
+}
+
+/* ================= DRAWING ================= */
+function floorLines(tile){let s='';for(let i=0;i<=16;i++){const x=160+i*80,xb=(x-800)*1.25+800;s+=`<line x1="${x}" y1="640" x2="${xb}" y2="900"/>`;}
+ if(tile)for(const y of [664,694,732,782,846])s+=`<line x1="0" y1="${y}" x2="1600" y2="${y}"/>`;
+ return `<g stroke="#000" stroke-opacity=".35" stroke-width="2">${s}</g>`;}
+function shell(o){
+ const wp=o.tile?`<pattern id="wp" width="56" height="56" patternUnits="userSpaceOnUse"><rect width="56" height="56" fill="none" stroke="#000" stroke-opacity=".3" stroke-width="3"/><rect x="4" y="4" width="20" height="8" fill="#fff" opacity=".05"/></pattern>`
+  :`<pattern id="wp" width="80" height="80" patternUnits="userSpaceOnUse"><rect width="40" height="80" fill="#fff" opacity=".035"/><circle cx="60" cy="20" r="7" fill="#fff" opacity=".05"/><circle cx="60" cy="60" r="7" fill="#000" opacity=".12"/></pattern>`;
+ return `<defs>${wp}
+ <linearGradient id="gw" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${o.w2}"/><stop offset=".55" stop-color="${o.w}"/><stop offset="1" stop-color="${o.w2}"/></linearGradient>
+ <linearGradient id="gf" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${o.f2}"/><stop offset="1" stop-color="${o.f}"/></linearGradient>
+ <radialGradient id="warm"><stop offset="0" stop-color="#ffcf7a" stop-opacity=".65"/><stop offset="1" stop-color="#ffcf7a" stop-opacity="0"/></radialGradient>
+ <radialGradient id="cold"><stop offset="0" stop-color="#bcd4ff" stop-opacity=".5"/><stop offset="1" stop-color="#bcd4ff" stop-opacity="0"/></radialGradient>
+ <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#070d22"/><stop offset="1" stop-color="#1d2a4a"/></linearGradient>
+ <filter id="glowf" x="-100%" y="-100%" width="300%" height="300%"><feGaussianBlur stdDeviation="4" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+ <filter id="static"><feTurbulence type="fractalNoise" baseFrequency=".8" numOctaves="1" seed="1">${RM?'':'<animate attributeName="seed" values="1;5;9;3;7;2" dur=".4s" repeatCount="indefinite"/>'}</feTurbulence><feColorMatrix type="saturate" values="0"/></filter>
+ </defs>
+ <rect width="1600" height="900" fill="#050507"/>
+ <polygon points="0,0 1600,0 1440,80 160,80" fill="${o.c||'#0e0c10'}"/>
+ <rect x="160" y="80" width="1280" height="560" fill="url(#gw)"/><rect x="160" y="80" width="1280" height="560" fill="url(#wp)"/>
+ <g><polygon points="0,0 160,80 160,640 0,900" fill="${o.w2}"/><polygon points="0,0 160,80 160,640 0,900" fill="url(#wp)"/><polygon points="0,0 160,80 160,640 0,900" fill="#000" opacity=".35"/></g>
+ <g><polygon points="1600,0 1440,80 1440,640 1600,900" fill="${o.w2}"/><polygon points="1600,0 1440,80 1440,640 1600,900" fill="url(#wp)"/><polygon points="1600,0 1440,80 1440,640 1600,900" fill="#000" opacity=".35"/></g>
+ <polygon points="160,640 1440,640 1600,900 0,900" fill="url(#gf)"/>${floorLines(o.tf)}
+ <rect x="160" y="624" width="1280" height="16" fill="#000" opacity=".35"/>`;
+}
+const hot=(id,inner)=>`<g class="hot" data-id="${id}">${inner}</g>`;
+const goTo=(room,inner)=>`<g class="hot" data-go="${room}">${inner}</g>`;
+function door(x,w,col,open){const y=190,h=450;
+ return `<rect x="${x-12}" y="${y-14}" width="${w+24}" height="${h+14}" fill="#1a120c"/>`+(open
+  ?`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="#050405"/><polygon points="${x},${y} ${x+28},${y+16} ${x+28},${y+h-6} ${x},${y+h}" fill="${col||'#3a1c16'}"/>`
+  :`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${col}"/><rect x="${x+14}" y="${y+22}" width="${w-28}" height="${h*.38}" fill="#000" opacity=".2"/><rect x="${x+14}" y="${y+h*.48}" width="${w-28}" height="${h*.44}" fill="#000" opacity=".2"/><circle cx="${x+w-20}" cy="${y+h*.52}" r="7" fill="#c9a24a"/>`);}
+const exitL=()=>goTo('hall',`<polygon points="28,215 138,242 138,662 28,712" fill="#1a120c"/><polygon points="44,238 126,258 126,652 44,692" fill="#0a0809"/><polygon points="44,238 126,258 126,652 44,692" fill="url(#warm)" opacity=".15"/>`);
+
+function kid(x,y,s,o){
+ const other=o.other,sk=other?'#100d12':'#e2bd98',sw=other?'#08070a':o.sw,hair=other?'#030203':o.hair,legs=other?'#060507':'#1d2230';
+ const eyes=other
+  ?`<g filter="url(#glowf)" fill="#fff"><circle cx="-16" cy="-292" r="6"/><circle cx="16" cy="-292" r="6"/></g>`
+  :o.creepy
+   ?`<ellipse cx="-16" cy="-292" rx="8" ry="10" fill="#0a0a0a"/><ellipse cx="16" cy="-292" rx="8" ry="10" fill="#0a0a0a"/><path d="M-20,-264 Q0,-254 20,-264" stroke="#5a2020" stroke-width="3" fill="none"/>`
+   :`<ellipse cx="-16" cy="-292" rx="5" ry="7" fill="#1a1a1a"/><ellipse cx="16" cy="-292" rx="5" ry="7" fill="#1a1a1a"/><path d="M-10,-266 Q0,-260 10,-266" stroke="#5a3030" stroke-width="3" fill="none"/>`;
+ return `<g transform="translate(${x} ${y}) scale(${s})"><ellipse cx="0" cy="0" rx="70" ry="14" fill="#000" opacity=".5"/>
+ <rect x="-30" y="-130" width="24" height="130" rx="6" fill="${legs}"/><rect x="6" y="-130" width="24" height="130" rx="6" fill="${legs}"/>
+ <path d="M-50,-125 L-44,-235 Q0,-255 44,-235 L50,-125 Z" fill="${sw}"/>
+ <rect x="-66" y="-232" width="20" height="110" rx="10" fill="${sw}"/><rect x="46" y="-232" width="20" height="110" rx="10" fill="${sw}"/>
+ <circle cx="-56" cy="-120" r="10" fill="${sk}"/><circle cx="56" cy="-120" r="10" fill="${sk}"/>
+ <rect x="-12" y="-262" width="24" height="20" fill="${sk}"/><circle cx="0" cy="-292" r="44" fill="${sk}"/>
+ <path d="M-46,-296 Q-44,-345 0,-342 Q44,-345 46,-296 Q30,-318 0,-314 Q-30,-318 -46,-296Z" fill="${hair}"/>${eyes}</g>`;
+}
+function sitter(x,y,s,o){
+ const sk='#e0bc96',tied=!S.parentsFree;
+ const hair=o.long?`<path d="M-50,-340 Q-52,-400 0,-396 Q52,-400 50,-340 L56,-280 L38,-280 L36,-340 Q0,-370 -36,-340 L-38,-280 L-56,-280Z" fill="${o.hair}"/>`
+  :`<path d="M-48,-345 Q-46,-394 0,-392 Q46,-394 48,-345 Q30,-368 0,-364 Q-30,-368 -48,-345Z" fill="${o.hair}"/>`;
+ return `<g transform="translate(${x} ${y}) scale(${s})"><ellipse cx="0" cy="0" rx="95" ry="16" fill="#000" opacity=".5"/>
+ <rect x="-72" y="-360" width="14" height="360" fill="#3a2416"/><rect x="58" y="-360" width="14" height="360" fill="#3a2416"/><rect x="-72" y="-360" width="144" height="22" fill="#3a2416"/>
+ <rect x="-82" y="-150" width="164" height="22" fill="#4a2e1c"/><rect x="-76" y="-130" width="12" height="130" fill="#3a2416"/><rect x="64" y="-130" width="12" height="130" fill="#3a2416"/>
+ <rect x="-36" y="-150" width="28" height="150" rx="8" fill="#22242e"/><rect x="8" y="-150" width="28" height="150" rx="8" fill="#22242e"/>
+ <path d="M-58,-150 L-52,-282 Q0,-302 52,-282 L58,-150Z" fill="${o.sw}"/>
+ ${tied?'':`<rect x="-76" y="-280" width="22" height="120" rx="11" fill="${o.sw}"/><rect x="54" y="-280" width="22" height="120" rx="11" fill="${o.sw}"/>`}
+ <rect x="-13" y="-312" width="26" height="22" fill="${sk}"/><circle cx="0" cy="-344" r="46" fill="${sk}"/>${hair}
+ <ellipse cx="-17" cy="-348" rx="6" ry="8" fill="#1a1a1a"/><ellipse cx="17" cy="-348" rx="6" ry="8" fill="#1a1a1a"/>
+ ${tied?`<rect x="-28" y="-328" width="56" height="18" rx="3" fill="#cfcfcf"/><g stroke="#c8a860" stroke-width="8"><line x1="-66" y1="-200" x2="66" y2="-200"/><line x1="-66" y1="-240" x2="66" y2="-240"/><line x1="-44" y1="-40" x2="44" y2="-40"/></g>`
+  :`<path d="M-12,-320 Q0,-326 12,-320" stroke="#5a3030" stroke-width="3" fill="none"/>`}</g>`;
+}
+function windowSky(x,y,w,h,moon){return `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="url(#sky)"/>${moon?`<circle cx="${x+w*.72}" cy="${y+h*.25}" r="30" fill="#e8eefc"/><circle cx="${x+w*.72}" cy="${y+h*.25}" r="100" fill="url(#cold)"/>`:''}
+ <path d="M${x},${y+h} Q${x+80},${y+h-90} ${x+60},${y+h-170} M${x+60},${y+h-90} Q${x+120},${y+h-120} ${x+150},${y+h-160}" stroke="#04060c" stroke-width="7" fill="none"/>
+ <rect x="${x}" y="${y}" width="${w}" height="${h}" fill="none" stroke="#2a1e14" stroke-width="14"/><line x1="${x+w/2}" y1="${y}" x2="${x+w/2}" y2="${y+h}" stroke="#2a1e14" stroke-width="10"/><line x1="${x}" y1="${y+h/2}" x2="${x+w}" y2="${y+h/2}" stroke="#2a1e14" stroke-width="10"/>`;}
+function hand(a,len,w){const r=a*Math.PI/180;return `<line x1="470" y1="230" x2="${470+Math.sin(r)*len}" y2="${230-Math.cos(r)*len}" stroke="#1a1410" stroke-width="${w}" stroke-linecap="round"/>`;}
+
+const SC={
+ hall(){
+  const knock=S.f.ev2&&!S.f.bedOpen?' class="knock"':'';
+  const sign=LANG==='ru'?['КОМНАТА','ДЖЕЙСОНА']:["JASON'S",'ROOM'];
+  return shell({w:'#4a3d4c',w2:'#251e2a',f:'#4a3424',f2:'#1f150e'})+
+  `<polygon points="690,640 910,640 1060,900 540,900" fill="#5a1e22" opacity=".6"/>`+
+  goTo('living',door(250,150,'#5a3c28'))+
+  goTo('misha',door(510,140,'#4a5a7a')+`<g transform="rotate(-4 580 300)"><rect x="530" y="266" width="102" height="58" fill="#efe6cf"/><text x="581" y="292" font-size="16" text-anchor="middle" fill="#a02020" font-family="Neucha,cursive">${sign[0]}</text><text x="581" y="314" font-size="16" text-anchor="middle" fill="#a02020" font-family="Neucha,cursive">${sign[1]}</text></g>`)+
+  goTo('bath',door(770,130,'#6a7074')+`<circle cx="835" cy="250" r="20" fill="#cfd8dc"/><path d="M822,252 h26 q0,12 -13,12 q-13,0 -13,-12z" fill="#4a6a7a"/>`)+
+  (S.f.bedOpen?goTo('bed',door(1020,150,'#3a1c16',true)):
+   hot('beddoor',`<g${knock}>${door(1020,150,'#3a1c16')}<rect x="1088" y="395" width="14" height="24" rx="4" fill="#0a0605"/></g><rect x="1020" y="634" width="150" height="5" fill="#ffcf7a" opacity="${S.f.ev2?.45:.12}"/>`))+
+  goTo('kitchen',`<polygon points="1462,185 1572,140 1572,800 1462,700" fill="#1a120c"/><polygon points="1476,204 1560,170 1560,775 1476,688" fill="#3a2810"/><ellipse cx="1520" cy="470" rx="110" ry="320" fill="url(#warm)"/>`)+
+  hot('front',`<polygon points="22,195 142,238 142,668 22,725" fill="#2c2c34"/><polygon points="40,225 126,256 126,650 40,694" fill="#202026"/><circle cx="116" cy="455" r="9" fill="#b9b9c0"/><path d="M60,330 q30,30 60,0" stroke="#8a8a90" stroke-width="4" fill="none"/>`)+
+  hot('shoes',`<path d="M182,212 h62 l12,250 h-86z" fill="#3a3f55"/><path d="M222,212 h52 l12,226 h-76z" fill="#6b3b2a"/><circle cx="212" cy="208" r="6" fill="#c9a24a"/><circle cx="250" cy="208" r="6" fill="#c9a24a"/>
+   <rect x="176" y="690" width="236" height="74" fill="#3a2a1e"/><g fill="#141010"><path d="M196,690 v-64 h24 v46 h22 v18z"/><path d="M248,690 v-64 h24 v46 h22 v18z"/><ellipse cx="330" cy="683" rx="28" ry="9"/><ellipse cx="382" cy="683" rx="26" ry="9"/></g>`)+
+  hot('tools',`<rect x="1180" y="700" width="160" height="74" rx="6" fill="#8a2a20"/><rect x="1180" y="700" width="160" height="16" fill="#5a1a14"/><path d="M1230,700 v-18 h60 v18" stroke="#222" stroke-width="7" fill="none"/>${S.f.toolsOpen?'<rect x="1196" y="690" width="128" height="10" fill="#111"/>':'<path d="M1252,722 v-8 a8,8 0 0 1 16,0 v8" stroke="#bbb" stroke-width="3" fill="none"/><rect x="1248" y="720" width="24" height="18" rx="3" fill="#c9a24a"/>'}`)+
+  `<g class="swing"><line x1="800" y1="80" x2="800" y2="150" stroke="#111" stroke-width="3"/><circle cx="800" cy="160" r="12" fill="#ffe9b0"/><circle cx="800" cy="160" r="160" fill="url(#warm)" opacity=".55"/></g>`;
+ },
+ living(){
+  return shell({w:'#3d4232',w2:'#1f2319',f:'#4a3424',f2:'#1f150e'})+
+  windowSky(640,150,320,290,true)+
+  `<path d="M598,128 h64 q-14,170 8,330 h-84z" fill="#5a1e22"/><path d="M938,128 h64 v330 h-84 q22,-160 20,-330z" fill="#5a1e22"/>
+   <polygon points="660,640 940,640 1080,900 560,900" fill="#bcd4ff" opacity=".06"/>`+
+  hot('clock',`<circle cx="470" cy="230" r="50" fill="#d8cfb8" stroke="#3a2a1a" stroke-width="9"/>${[0,90,180,270].map(a=>`<circle cx="${470+Math.sin(a*Math.PI/180)*38}" cy="${230-Math.cos(a*Math.PI/180)*38}" r="4" fill="#3a2a1a"/>`).join('')}${hand((BM%12)*30+BD*.5,24,6)}${hand(BD*6,36,4)}`)+
+  hot('tv',`<rect x="190" y="520" width="290" height="120" fill="#2a1c12"/><rect x="208" y="362" width="254" height="166" rx="8" fill="#0c0c0e"/><rect x="222" y="376" width="226" height="138" fill="#888" filter="url(#static)" opacity=".75"/><ellipse cx="335" cy="700" rx="200" ry="40" fill="#bcd4ff" opacity=".07"/>`)+
+  hot('shelf',`<rect x="1170" y="330" width="230" height="14" fill="#3a2a1a"/><rect x="1215" y="226" width="96" height="104" fill="#c9a24a"/><rect x="1225" y="236" width="76" height="84" fill="#d9d2c0"/><circle cx="1243" cy="268" r="9" fill="#a08870"/><circle cx="1283" cy="268" r="9" fill="#a08870"/><circle cx="1263" cy="282" r="8" fill="#a08870"/><path d="M1252,272 l22,18 m-22,0 l22,-18 m-20,6 l18,6" stroke="#000" stroke-width="4"/><rect x="1330" y="280" width="16" height="50" fill="#5a2a2a"/><rect x="1348" y="290" width="14" height="40" fill="#2a3a5a"/><rect x="1364" y="276" width="18" height="54" fill="#4a4a2a"/>`)+
+  hot('sofa',`<rect x="560" y="540" width="620" height="124" rx="26" fill="#5a2f36"/><rect x="560" y="640" width="620" height="92" rx="16" fill="#6a3a40"/><rect x="528" y="580" width="74" height="176" rx="22" fill="#4e262c"/><rect x="1138" y="580" width="74" height="176" rx="22" fill="#4e262c"/><line x1="767" y1="645" x2="767" y2="728" stroke="#000" stroke-opacity=".25" stroke-width="3"/><line x1="973" y1="645" x2="973" y2="728" stroke="#000" stroke-opacity=".25" stroke-width="3"/>
+   ${S.clues.phone?'':'<g transform="rotate(-18 840 680)"><rect x="822" y="650" width="36" height="60" rx="6" fill="#111"/><rect x="826" y="656" width="28" height="44" fill="#3a5a8a" opacity=".6"/></g>'}`)+
+  hot('remote',`<rect x="350" y="640" width="110" height="60" fill="#000" opacity="0"/><g transform="rotate(-12 402 668)"><rect x="376" y="660" width="54" height="18" rx="5" fill="#151515"/><circle cx="388" cy="669" r="4" fill="#c03030"/><circle cx="402" cy="669" r="2.5" fill="#666"/><circle cx="412" cy="669" r="2.5" fill="#666"/></g>`)+
+  hot('plant',`<line x1="1330" y1="690" x2="1330" y2="560" stroke="${S.f.glass?'#cfe8ff':'#2a4a24'}" stroke-width="6"/>${[[1330,580,-8],[1298,612,-48],[1362,612,46],[1310,560,-22],[1352,566,24],[1288,640,-62],[1374,640,62]].map(([x,y,r])=>`<ellipse cx="${x}" cy="${y}" rx="15" ry="46" transform="rotate(${r} ${x} ${y+30})" fill="${S.f.glass?'#cfe8ff':'#2f6a34'}" fill-opacity="${S.f.glass?.45:1}" stroke="${S.f.glass?'#fff':'#1f4a24'}" stroke-opacity=".7" stroke-width="2"/>`).join('')}<path d="M1290,692 h80 l-10,72 h-60z" fill="#7a4a2a"/><rect x="1284" y="682" width="92" height="16" rx="4" fill="#8a5a34"/>`)+
+  exitL();
+ },
+ misha(){
+  return shell({w:'#2d3a5a',w2:'#161d36',f:'#3a2f44',f2:'#18121f'})+
+  `<clipPath id="cw"><rect x="1010" y="150" width="240" height="210"/></clipPath>`+windowSky(1010,150,240,210,true)+
+  `<g clip-path="url(#cw)" stroke="#9ab" stroke-opacity=".35" stroke-width="2">${Array.from({length:14},(_,i)=>`<line x1="${1015+i*18}" y1="${140+(i*37)%120}" x2="${1005+i*18}" y2="${175+(i*37)%120}"/>`).join('')}${RM?'':'<animateTransform attributeName="transform" type="translate" values="0 -60;0 60" dur=".5s" repeatCount="indefinite"/>'}</g>`+
+  hot('drawing',`<g transform="rotate(-3 395 220)"><rect x="330" y="170" width="140" height="104" fill="#efe6cf"/><g stroke-width="3" fill="none"><circle cx="360" cy="205" r="9" stroke="#c03030"/><line x1="360" y1="214" x2="360" y2="245" stroke="#c03030"/><circle cx="395" cy="205" r="9" stroke="#3050c0"/><line x1="395" y1="214" x2="395" y2="245" stroke="#3050c0"/><circle cx="428" cy="214" r="7" stroke="#30a040"/><line x1="428" y1="221" x2="428" y2="245" stroke="#30a040"/></g><circle cx="446" cy="208" r="10" fill="#000"/><rect x="440" y="217" width="12" height="32" fill="#000"/></g>`)+
+  hot('mward',`<rect x="660" y="160" width="230" height="478" fill="#4a3526"/><rect x="770" y="172" width="12" height="456" fill="#000"/><circle cx="756" cy="400" r="6" fill="#c9a24a"/><circle cx="796" cy="400" r="6" fill="#c9a24a"/>${S.f.ev1?'<g fill="#fff" filter="url(#glowf)" opacity=".8"><circle cx="774" cy="300" r="2.5"/><circle cx="779" cy="300" r="2.5"/></g>':''}`)+
+  hot('mbed',`<rect x="168" y="400" width="42" height="300" fill="#3a2a1a"/><polygon points="205,515 650,515 712,700 160,700" fill="#2f4a74"/><polygon points="205,515 650,515 660,545 200,545" fill="#3a5a8a"/><ellipse cx="290" cy="520" rx="74" ry="26" fill="#ddd6c8"/><polygon points="160,700 712,700 712,736 160,736" fill="#050405"/>${S.f.box?'':'<circle cx="430" cy="720" r="6" fill="#ffe9a0" filter="url(#glowf)"/>'}`)+
+  hot('teddy',`<g transform="translate(575 495)"><circle cx="0" cy="0" r="30" fill="#7a5030"/><circle cx="0" cy="-40" r="22" fill="#7a5030"/><circle cx="-18" cy="-58" r="9" fill="#7a5030"/><circle cx="18" cy="-58" r="9" fill="#7a5030"/>${S.f.teddy?'<path d="M-14,-12 L14,10" stroke="#e8dcc0" stroke-width="4"/><path d="M-10,-4 l6,-4 m4,8 l6,-4" stroke="#e8dcc0" stroke-width="2"/>':''}</g>`)+
+  hot('desk',`<rect x="980" y="480" width="400" height="26" fill="#5a4030"/><rect x="995" y="506" width="20" height="190" fill="#3a2a1e"/><rect x="1345" y="506" width="20" height="190" fill="#3a2a1e"/><rect x="1060" y="455" width="84" height="26" fill="#7a1f1f"/><rect x="1064" y="459" width="76" height="4" fill="#e8dcc0"/><path d="M1180,480 v-60 l-30,-30" stroke="#222" stroke-width="6" fill="none"/><path d="M1130,378 l40,-10 l10,36 z" fill="#333"/><ellipse cx="1160" cy="480" rx="120" ry="40" fill="url(#warm)"/>`)+
+  hot('mbox',`<rect x="1250" y="440" width="76" height="42" rx="4" fill="#8a5a8a"/><polygon points="1250,440 1326,440 1316,396 1258,402" fill="#a070a0"/><line x1="1288" y1="440" x2="1288" y2="414" stroke="#e8dcc0" stroke-width="3"/><circle cx="1288" cy="410" r="5" fill="#e8dcc0"/>`)+
+  exitL();
+ },
+ bath(){
+  const sheet=S.f.broken?'':`<path d="M1118,138 Q1265,118 1412,138 L1422,566 Q1382,606 1342,566 Q1302,616 1262,574 Q1222,616 1182,568 Q1150,604 1112,572 Z" fill="#d9d5ca"/><g stroke="#000" stroke-opacity=".12" stroke-width="5" fill="none"><path d="M1180,150 Q1170,350 1185,560"/><path d="M1265,140 Q1255,360 1262,570"/><path d="M1345,150 Q1355,350 1342,560"/></g>`+(S.f.peek?`<g fill="#3a4a52" opacity=".55"><ellipse cx="1220" cy="470" rx="26" ry="32"/>${[-20,-8,4,16].map(dx=>`<rect x="${1212+dx}" y="400" width="9" height="40" rx="4"/>`).join('')}<rect x="1246" y="455" width="9" height="30" rx="4" transform="rotate(30 1250 470)"/></g>`:'');
+  const broken=S.f.broken?`<g stroke="#cfe" stroke-opacity=".7" stroke-width="3" fill="none"><path d="M1265,390 L1160,190 M1265,390 L1370,180 M1265,390 L1380,600 M1265,390 L1150,560 M1265,390 L1265,180 M1265,390 L1170,400 M1265,390 L1380,390"/></g><g fill="#9ab">${[[1180,700],[1250,720],[1320,690],[1390,740],[1120,760]].map(([x,y])=>`<polygon points="${x},${y} ${x+18},${y-10} ${x+12},${y+10}"/>`).join('')}</g>`:'';
+  return shell({w:'#566870',w2:'#26323a',f:'#3a4448',f2:'#161d20',tile:1,tf:1})+
+  `<rect x="700" y="108" width="130" height="74" fill="#14302e"/><rect x="700" y="108" width="130" height="74" fill="none" stroke="#2a3a3a" stroke-width="8"/>`+
+  hot('tub',`<line x1="168" y1="160" x2="670" y2="160" stroke="#9aa" stroke-width="5"/><path d="M175,160 h150 q-10,200 10,390 h-160z" fill="#1d3a40"/><g stroke="#000" stroke-opacity=".25" stroke-width="5"><line x1="215" y1="165" x2="210" y2="545"/><line x1="265" y1="165" x2="270" y2="545"/></g><path d="M170,540 h490 v140 q0,30 -30,30 h-430 q-30,0 -30,-30z" fill="#d8dee0"/><rect x="186" y="540" width="458" height="24" fill="#9aa6aa"/>`)+
+  hot('sink',`<rect x="878" y="452" width="174" height="186" fill="#dfe4e4"/><line x1="965" y1="462" x2="965" y2="628" stroke="#000" stroke-opacity=".2" stroke-width="3"/><circle cx="950" cy="545" r="5" fill="#888"/><circle cx="980" cy="545" r="5" fill="#888"/><ellipse cx="965" cy="446" rx="112" ry="24" fill="#f0f3f3"/><ellipse cx="965" cy="446" rx="86" ry="14" fill="#b8c4c8"/><path d="M955,446 v-50 h32 v12 h-20 v38z" fill="#9aa4b0"/>
+   <circle cx="977" cy="412" r="4" fill="#9cd">${RM?'':'<animate attributeName="cy" values="412;412;446" keyTimes="0;.7;1" dur="2s" repeatCount="indefinite"/><animate attributeName="opacity" values="1;1;0" keyTimes="0;.95;1" dur="2s" repeatCount="indefinite"/>'}</circle>`)+
+  hot('mirror',`<rect x="1150" y="630" width="14" height="80" fill="#5a4020"/><rect x="1366" y="630" width="14" height="80" fill="#5a4020"/><rect x="1130" y="148" width="270" height="490" rx="22" fill="#7a5a2a"/><rect x="1150" y="168" width="230" height="450" rx="10" fill="#1b2a33"/>${broken}${sheet}`)+
+  exitL();
+ },
+ kitchen(){
+  const mike=!S.f.chase&&S.mikeAt===null;
+  return shell({w:'#5e4a32',w2:'#2e2316',f:'#5a5040',f2:'#2a241c',tf:1})+
+  `<rect x="178" y="118" width="464" height="152" fill="#6a5238"/><line x1="332" y1="118" x2="332" y2="270" stroke="#3a2a1a" stroke-width="4"/><line x1="486" y1="118" x2="486" y2="270" stroke="#3a2a1a" stroke-width="4"/>`+
+  windowSky(760,150,220,220,false)+
+  `<rect x="170" y="430" width="540" height="210" fill="#5a4530"/><rect x="164" y="418" width="552" height="18" fill="#8a8070"/>`+
+  hot('stove',`<rect x="390" y="438" width="180" height="200" fill="#3d3a36"/><rect x="410" y="500" width="140" height="90" rx="6" fill="#111"/><ellipse cx="430" cy="420" rx="30" ry="6" fill="#1d1c1a"/><ellipse cx="530" cy="420" rx="30" ry="6" fill="#1d1c1a"/><path d="M500,420 q0,-62 40,-62 q40,0 40,62z" fill="#b8b8c0"/><path d="M515,370 q25,-35 50,0" stroke="#555" stroke-width="5" fill="none"/><path d="M578,395 l30,-22" stroke="#b8b8c0" stroke-width="9"/>`)+
+  hot('cal',`<rect x="1028" y="178" width="114" height="154" fill="#ece4d2"/><rect x="1028" y="178" width="114" height="28" fill="#b0201a"/><g stroke="#b0201a" stroke-width="3">${Array.from({length:20},(_,i)=>{const cx=1040+(i%5)*22,cy=218+Math.floor(i/5)*26;return i<18?`<path d="M${cx},${cy} l12,14 m-12,0 l12,-14"/>`:'';}).join('')}</g><circle cx="1124" cy="300" r="12" fill="none" stroke="#b0201a" stroke-width="3"/>`)+
+  hot('fridge',`<rect x="1228" y="150" width="184" height="488" rx="12" fill="#d8dcdc"/><line x1="1228" y1="330" x2="1412" y2="330" stroke="#000" stroke-opacity=".2" stroke-width="3"/><rect x="1390" y="200" width="8" height="70" rx="3" fill="#999"/><rect x="1390" y="360" width="8" height="90" rx="3" fill="#999"/><circle cx="1270" cy="200" r="9" fill="#c03030"/><circle cx="1320" cy="230" r="9" fill="#3050c0"/><rect x="1260" y="380" width="80" height="64" fill="#efe6cf" transform="rotate(5 1300 412)"/>`)+
+  `<path d="M548,642 h544 l-22,94 h-500z" fill="#8a2e2e"/><rect x="556" y="632" width="528" height="16" fill="#7a5a3a"/><rect x="700" y="600" width="36" height="34" rx="4" fill="#eee"/><rect x="880" y="600" width="36" height="34" rx="4" fill="#eee"/><path d="M790,632 q0,-50 34,-50 q34,0 34,50z" fill="#c9b8a0"/>
+   <line x1="820" y1="80" x2="820" y2="228" stroke="#111" stroke-width="3"/><path d="M756,262 L884,262 L852,226 L788,226Z" fill="#2a2a2a"/><ellipse cx="820" cy="264" rx="22" ry="6" fill="#ffe6a0"/><polygon points="770,264 870,264 1040,640 600,640" fill="#ffd890" opacity=".09"/><ellipse cx="820" cy="420" rx="420" ry="300" fill="url(#warm)" opacity=".5"/>`+
+  (mike?hot('mike',kid(1120,800,.95,{sw:'#8a2a2a',hair:'#1a1410',creepy:1})):'')+
+  exitL();
+ },
+ bed(){
+  return shell({w:'#4a2630',w2:'#220f15',f:'#3a2a1e',f2:'#1a120c'})+
+  `<rect x="1000" y="150" width="250" height="240" fill="#3a1218"/><g stroke="#000" stroke-opacity=".3" stroke-width="6">${[1040,1080,1125,1170,1210].map(x=>`<line x1="${x}" y1="150" x2="${x}" y2="390"/>`).join('')}</g><rect x="1122" y="150" width="6" height="240" fill="#cfe0ff" opacity=".35"/>
+   <rect x="190" y="180" width="200" height="458" fill="#3a2618"/><line x1="290" y1="190" x2="290" y2="630" stroke="#000" stroke-opacity=".3" stroke-width="4"/>
+   <rect x="900" y="380" width="520" height="110" rx="20" fill="#4a2a1a"/><polygon points="900,480 1420,480 1442,664 878,664" fill="#6a3a3a"/><ellipse cx="1010" cy="486" rx="80" ry="24" fill="#ddd6c8"/><ellipse cx="1300" cy="486" rx="80" ry="24" fill="#ddd6c8"/><path d="M880,580 q200,-60 380,10 q100,30 182,-20 l0,94 h-564z" fill="#5a2a2a"/>`+
+  hot('pbed',`<rect x="740" y="520" width="120" height="120" fill="#3a2416"/><rect x="752" y="506" width="44" height="16" fill="#e8dcc0" transform="rotate(-8 774 514)"/><rect x="800" y="508" width="44" height="16" fill="#e8dcc0" transform="rotate(6 822 516)"/>`)+
+  hot('parents',sitter(470,820,.82,{sw:'#6a4a7a',hair:'#5a3a20',long:1})+sitter(660,830,.84,{sw:'#3a4a5a',hair:'#222'}))+
+  exitL();
+ }
+};
+const DOTS={shoes:[300,640,'hall'],tools:[1260,690,'hall'],beddoor:[1095,300,'hall'],shelf:[1263,250,'living'],sofa:[840,610,'living'],remote:[402,646,'living'],plant:[1330,540,'living'],desk:[1100,440,'misha'],mbed:[430,690,'misha'],teddy:[575,420,'misha'],mirror:[1265,330,'bath'],sink:[965,520,'bath'],cal:[1085,160,'kitchen'],parents:[565,380,'bed']};
+function want(id){
+ const I=S.items,f=S.f,c=S.clues,lit=!!I.torch;
+ return {shoes:!c.shoes,tools:!f.toolsOpen&&(!f.toolsSeen||!!I.smallkey),beddoor:!!I.key&&!f.bedOpen,shelf:!c.photo,sofa:!c.phone,remote:!f.bat,plant:!!I.tea,desk:!c.diary,mbed:!f.box,teddy:!f.teddy&&!!I.scissors,mirror:lit&&(!c.mirror||(f.chase&&!!I.hammer)),sink:lit&&!f.sc,cal:!c.cal,parents:!S.parentsFree}[id];
+}
+
+/* ================= RENDER ================= */
+const sceneEl=$('scene');
+function render(){
+ let s=SC[S.room]();
+ const pos=S.room==='hall'?[1515,800,.72]:[110,850,.92];
+ if(S.mikeAt===S.room)s+=hot('mike',kid(pos[0],pos[1],pos[2],{sw:'#8a2a2a',hair:'#1a1410',creepy:1}));
+ if((S.f.chase&&S.ct<11&&!S.f.broken)||S.mode==='bad')s+=`<g${RM?'':' class="shake"'}>${kid(pos[0],pos[1],pos[2]*1.05,{other:1})}</g>`;
+ for(const k in DOTS){const d=DOTS[k];if(d[2]===S.room&&want(k))s+=`<circle class="dot" cx="${d[0]}" cy="${d[1]}" r="11"/>`;}
+ sceneEl.innerHTML=`<svg viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice">${s}</svg>`;
+ $('room').textContent=flat(NAMES[S.room]);$('back').hidden=S.room==='hall';
+}
+function go(room){
+ if(S.dlg||S.mode!=='play')return;
+ SX.steps();if(room!=='hall'||S.room==='bed')SX.creak();
+ sceneEl.style.opacity=0;$('hint').classList.remove('on');
+ setTimeout(()=>{S.room=room;render();setAmb(room);sceneEl.style.opacity=1;
+  if(room==='bath'&&!S.items.torch&&!S.f.bathDark){S.f.bathDark=1;SX.lock();say([L('Click, click. The light does not work.','Щёлк, щёлк. Свет не включается.'),L('It is very, very dark here. You need a light.','Здесь очень-очень темно. Нужен фонарик.')],hud);}
+  if(room==='kitchen'&&!S.f.kit&&!S.f.chase&&S.mikeAt===null){S.f.kit=1;say([[MIKE,L('Shh. The tea is not ready. Go and look around.','Тсс. Чай ещё не готов. Иди погуляй.')]]);}
+ },230);
+}
+
+/* ================= DIALOG / UI ================= */
+const dlgEl=$('dlg'),whoEl=dlgEl.querySelector('.who'),txtEl=dlgEl.querySelector('.txt'),subEl=dlgEl.querySelector('.sub');
+let Q=[],onEnd=null,full='',shown=0,cur=null;
+function say(lines,cb){Q=lines.slice();onEnd=cb||null;next();}
+function next(){
+ while(Q.length&&typeof Q[0]==='function')Q.shift()();
+ if(!Q.length){dlgEl.style.display='none';S.dlg=false;cur=null;const c=onEnd;onEnd=null;if(c)c();return;}
+ let e=Q.shift();if(!Array.isArray(e))e=['',e];
+ cur=e;shown=0;showLine();dlgEl.style.display='block';S.dlg=true;
+}
+function showLine(){
+ const [who,t,cls]=cur;
+ whoEl.textContent=one(who);whoEl.style.display=who?'block':'none';
+ txtEl.className='txt'+(cls?' '+cls:'');subEl.className='sub'+(cls==='note'?' note':'');
+ full=one(t);subEl.textContent='';
+ if(shown>=full.length)finishLine();else txtEl.textContent=full.slice(0,shown|0);
+}
+function finishLine(){txtEl.textContent=full;subEl.textContent=sub(cur[1]);}
+function advance(){if(shown<full.length){shown=full.length;finishLine();}else next();}
+dlgEl.addEventListener('click',advance);
+function when(fn){if(S.dlg||S.code||S.mode!=='play')setTimeout(()=>when(fn),400);else fn();}
+let tT=0;
+function toast(t){const h=$('hint');h.textContent=t;h.classList.add('on');h.dataset.t=1;clearTimeout(tT);tT=setTimeout(()=>{h.classList.remove('on');h.dataset.t='';},2400);}
+const nClues=()=>Object.keys(S.clues).length;
+const NCL=8;
+function objText(){
+ const I=S.items,f=S.f;
+ if(f.chase){
+  if(I.hammer)return L('Run to the bathroom! Tap the hammer, then tap the mirror. Quick!','Беги в ванную! Нажми на молоток, потом на зеркало. Скорее!');
+  if(I.smallkey)return L('Open the tool box with the small key. Take the hammer! Quick!','Открой ящик с инструментами маленьким ключиком. Возьми молоток! Скорее!');
+  return L('The key for the tool box is inside the teddy bear! Cut it open. Quick!','Ключ от ящика с инструментами — внутри плюшевого мишки! Разрежь его. Скорее!');
+ }
+ if(f.bedOpen&&!S.parentsFree)return I.scissors?L('Use the scissors on the ropes.','Разрежь верёвки ножницами.'):L('Find something to cut the ropes.','Найди, чем разрезать верёвки.');
+ if(I.key)return L('Use the key on the bedroom door.','Открой спальню ключом.');
+ if(f.bathDark&&!I.torch)return I.torch0&&I.batteries?L('Put the batteries in the torch: tap one, then the other.','Вставь батарейки в фонарик: нажми на одно, потом на другое.'):L('The bathroom is too dark. Make the torch work.','В ванной слишком темно. Почини фонарик.');
+ if(f.ev2&&!f.box)return S.clues.diary?L('Find the bedroom key. The diary talks about a box…','Найди ключ от спальни. В дневнике что-то было про шкатулку…'):L('Find the bedroom key.','Найди ключ от спальни.');
+ return L('Look around the flat. Something is wrong.','Осмотри квартиру. Что-то здесь не так.');
+}
+function hud(){
+ const o=$('obj'),t=objText(),b=document.createElement('b');b.textContent=Ub('goal')+': ';
+ o.replaceChildren(b,one(t));const s=sub(t);if(s){const sp=document.createElement('span');sp.className='sl';sp.textContent=s;o.append(sp);}
+ $('bJ').textContent=Ub('clues')+' '+nClues()+'/'+NCL;
+ $('bM').textContent=Ub('music')+': '+Ub(S.musicOn?'on':'off');
+ $('bS').textContent=Ub('sounds')+': '+Ub(S.soundOn?'on':'off');
+ $('bL').textContent={en:'EN',ru:'RU',both:'EN + RU'}[LANG];
+ renderBar();
+}
+function renderBar(){
+ const box=$('slots'),have=Object.keys(S.items);box.replaceChildren();
+ if(S.sel&&!S.items[S.sel])S.sel=null;
+ for(let i=0;i<8;i++){
+  const k=have[i],b=document.createElement('button');b.className='slot'+(k?' full':'');
+  if(k){b.innerHTML=`<svg viewBox="0 0 64 64">${ICON[k]}</svg>`;b.dataset.k=k;b.title=flat(ITEMS[k]);b.setAttribute('aria-label',flat(ITEMS[k]));b.setAttribute('aria-pressed',S.sel===k);if(S.newIt===k)b.classList.add('new');}
+  else{b.disabled=true;b.setAttribute('aria-label',Ub('empty'));}
+  box.append(b);
+ }
+ S.newIt=null;
+ $('held').innerHTML=S.sel?`<svg viewBox="0 0 64 64">${ICON[S.sel]}</svg>`:'';
+ $('held').style.display=S.sel&&S.mouse?'block':'none';
+ setT($('barL'),UI.bag);
+}
+const tip=k=>S.items[k]?[L(`Tip: tap the ${ITEMS[k].en} in your backpack, then tap here.`,`Подсказка: нажми на «${ITEMS[k].ru}» в рюкзаке, а потом сюда.`)]:[];
+const CL={
+ shoes:[L('The shoes are here','Обувь на месте'),L('Mom and Dad\'s shoes and coats are at home. They did not go away.','Обувь и куртки родителей дома. Никуда они не уезжали.')],
+ photo:[L('The photo','Фотография'),L('Jason\'s face is crossed out. On the back: birthday — '+BEN+'.','Лицо Джейсона зачёркнуто. На обороте: день рождения — '+BRU+'.')],
+ phone:[L('Mom\'s phone','Мамин телефон'),L('Mom wrote: "He is not our son. He never blinks."','Мама написала: «Это не наш сын. Он не моргает».')],
+ cal:[L('The calendar','Календарь'),L('All days from November 6 are crossed out. Today says: "GUEST. NEW ME."','Все дни с 6 ноября зачёркнуты. На сегодня написано: «ГОСТЬ. НОВЫЙ Я».')],
+ diary:[L('Jason\'s diary','Дневник Джейсона'),L('Jason was afraid of the old mirror. The last page is in different writing: the code is "my birthday".','Джейсон боялся старого зеркала. Последняя страница написана чужим почерком: код — «мой день рождения».')],
+ tea:[L('The silver tea','Серебряный чай'),L('Jason\'s tea is mirror water. If you drink it, you go into the mirror.','Чай Джейсона — это зеркальная вода. Кто её выпьет, попадёт в зеркало.')],
+ mirror:[L('The boy in the mirror','Мальчик в зеркале'),L('The real Jason is in the mirror. He wants help.','Настоящий Джейсон в зеркале. Он просит о помощи.')],
+ teddy:[L('Jason\'s note','Записка Джейсона'),L('The real Jason wrote: "It came out of the mirror. It wants a guest — a new kid for the mirror. Don\'t drink anything it gives you!"','Настоящий Джейсон написал: «Оно вышло из зеркала. Оно ждёт гостя — нового ребёнка для зеркала. Не пей ничего, что оно даст!»')],
+};
+function clue(id){if(S.clues[id])return;S.clues[id]=1;SX.clue();toast(Ub('newclue')+': '+flat(CL[id][0]));hud();render();}
+function item(id){S.items[id]=1;S.newIt=id;SX.pick();toast(Ub('got')+': '+flat(ITEMS[id]));hud();render();}
+function afterClue(){
+ const n=nClues(),f=S.f;
+ if(n>=2&&!f.ev1){f.ev1=1;setTimeout(()=>when(event1),900);}
+ else if(n>=3&&!f.evT){f.evT=1;setTimeout(()=>when(eventTea),1100);}
+ else if(n>=5&&!f.ev2){f.ev2=1;setTimeout(()=>when(event2),1100);}
+}
+const later=()=>setTimeout(()=>when(afterClue),1800);
+
+/* ================= STORY ================= */
+function intro(){
+ render();setAmb('hall');
+ say([[MIKE,L('Come in! Come in!','Заходи! Заходи!')],()=>{SX.lock();S.flick=.3;},
+  L('Click. Jason locks the front door. He puts the key in his pocket.','Щёлк. Джейсон запирает входную дверь и кладёт ключ в карман.'),
+  [MIKE,L('Mom and Dad say I must lock the door.','Мама с папой велят всегда запирать дверь.')],
+  [MIKE,L('They are at the summer house. Nobody is home. Nobody at all.','Они на даче. Дома никого нет. Совсем никого.')],
+  [MIKE,L('I am going to make tea. You can look around.','Пойду поставлю чай. А ты пока осмотрись.')],
+  L('You put your backpack down. Things you find go into it.','Ты снимаешь рюкзак. Всё, что найдёшь, будет попадать в него.')
+ ],()=>{SX.steps();S.mikeAt=null;render();hud();});
+}
+function event1(){
+ S.mikeAt=S.room;render();SX.sting();S.flick=1;
+ say([[MIKE,L('Are you looking for something?','Ты что-то ищешь?')],[MIKE,L('Don\'t look for things. The tea is almost ready.','Не надо ничего искать. Чай почти готов.')],L('Jason smiles. You see that he never blinks.','Джейсон улыбается. И ты замечаешь: он совсем не моргает.')],
+  ()=>{S.mikeAt=null;SX.steps();render();later();});
+}
+function eventTea(){
+ S.mikeAt=S.room;render();SX.steps();S.flick=.4;
+ say([[MIKE,L('Here is your tea.','Вот твой чай.')],L('Jason gives you a cup. The tea is cold. It shines like silver.','Джейсон протягивает тебе чашку. Чай холодный и блестит, как серебро.'),
+  [MIKE,L('Drink it. Drink it all. Then we can play together. Forever.','Выпей. Выпей до дна. И мы будем играть вместе. Всегда.')],
+  L('You say: "Later, please." Jason does not blink.','Ты говоришь: «Потом, ладно?» Джейсон не моргает.')],
+  ()=>{S.mikeAt=null;SX.steps();render();item('tea');later();});
+}
+function event2(){
+ SX.knock();S.flick=.6;S.music='tense';
+ say([L('Knock. Knock. Knock.','Тук. Тук. Тук.'),L('The sound comes from the locked bedroom. Somebody is in there!','Стук идёт из запертой спальни. Там кто-то есть!')],()=>{hud();render();});
+}
+const ML=[L('The tea is not ready. Go and play.','Чай ещё не готов. Иди поиграй.'),L('Why are you looking at me? I am Jason. Just Jason.','Чего ты так смотришь? Я Джейсон. Просто Джейсон.'),L('Don\'t go into the bedroom. There is nothing in there.','Не ходи в спальню. Там ничего нет.'),L('Do you like mirrors? I love mirrors.','Ты любишь зеркала? А я очень люблю.'),L('Stay with us. Stay forever.','Оставайся у нас. Навсегда.')];
+const mikeNear=()=>S.room==='kitchen'&&!S.f.chase&&S.mikeAt===null;
+const note=t=>['',t,'note'];
+const DARK=L('It is too dark. You cannot see anything.','Слишком темно. Ничего не видно.');
+
+function interact(id){
+ const I=S.items,f=S.f;
+ if(S.room==='bath'&&!I.torch&&!f.broken&&['tub','sink','mirror'].includes(id)){say([DARK].concat(I.torch0?[L('Your torch does not work. It needs batteries.','Фонарик не работает. Нужны батарейки.')]:[]));return;}
+ switch(id){
+ case 'mike':say([[MIKE,I.tea?L('Where is your tea? Drink it. Drink it now.','Где твой чай? Пей. Пей до дна.'):ML[S.mi++%ML.length]]]);break;
+ case 'shoes':say([L('Mom\'s boots. Dad\'s shoes. Their coats are here too.','Мамины сапоги. Папины ботинки. И куртки тоже тут.'),L('They are at the summer house… but their shoes are here?','Они на даче… а обувь дома?')]
+   .concat(f.torch0?[]:[L('In Dad\'s coat pocket you find a torch. It does not work.','В кармане папиной куртки лежит фонарик. Он не работает.')]),
+  ()=>{clue('shoes');if(!f.torch0){f.torch0=1;item('torch0');}afterClue();});break;
+ case 'shelf':say([L('A family photo: Mom, Dad and Jason.','Семейное фото: мама, папа и Джейсон.'),()=>SX.creak(),L('Somebody crossed out Jason\'s face with a black pen.','Кто-то зачеркнул лицо Джейсона чёрной ручкой.'),L('On the back it says: "Our Jason. Birthday: '+BEN+'" (month/day)','На обороте написано: «Наш Джейсон. День рождения: '+BRU+'»')],()=>{clue('photo');afterClue();});break;
+ case 'sofa':say([L('There is a phone on the sofa. It is Mom\'s phone.','На диване лежит телефон. Это мамин телефон.'),L('There is a message to Dad. She did not send it:','В нём сообщение папе. Мама так и не отправила его:'),note(L('"He is not our son. Look at his eyes. He never blinks."','«Это не наш сын. Посмотри на его глаза. Он не моргает»'))],()=>{clue('phone');afterClue();});break;
+ case 'remote':if(f.bat)say([L('The TV remote. There are no batteries in it now.','Пульт от телевизора. Батареек в нём больше нет.')]);
+  else say([L('The TV remote.','Пульт от телевизора.'),L('You open it and take out the batteries.','Ты открываешь его и достаёшь батарейки.')],()=>{f.bat=1;item('batteries');});break;
+ case 'plant':say([f.glass?L('The plant is made of glass now. It rings softly: ting… ting…','Цветок теперь стеклянный. Он тихонько звенит: дзинь… дзинь…'):L('A green plant in a pot. The soil is dry. It needs water.','Зелёный цветок в горшке. Земля сухая. Его надо полить.')]);break;
+ case 'clock':say([L('An old clock. It says '+CLK+'.','Старые часы. На них '+CLK+'.'),L('The hands do not move. But you can hear it: tick… tock… tick…','Стрелки стоят на месте. Но часы всё равно тикают: тик… так… тик…')]);break;
+ case 'tv':say([L('The TV is on, but it only shows grey snow.','Телевизор включён, но показывает только серую рябь.'),()=>SX.whisper(-.6),L('A voice whispers: "…it is… not… me…"','Кто-то шепчет: «…это… не… я…»')]);break;
+ case 'desk':say([L('It is Jason\'s diary.','Это дневник Джейсона.'),
+   note(L('"November 3. Dad found an old mirror in the basement. Now it is in the bathroom."','«3 ноября. Папа нашёл в подвале старое зеркало. Теперь оно стоит в ванной»')),
+   note(L('"November 5. My face in the mirror blinks late. I checked ten times."','«5 ноября. Моё отражение моргает позже меня. Я проверял десять раз»')),
+   note(L('"November 6. It smiled at me. But I did not smile. I hid my secret in Teddy."','«6 ноября. Оно мне улыбнулось. А я не улыбался. Свой секрет я спрятал в мишке»')),
+   L('The next page has different handwriting. The letters are big and ugly:','Дальше — другой почерк. Буквы большие и корявые:'),
+   note(L('"The bedroom key is in the box under the bed. The code is my birthday. But what is my birthday? I was born last week."','«Ключ от спальни в шкатулке под кроватью. Код — мой день рождения. Только какой у меня день рождения? Я родился на прошлой неделе»'))
+  ],()=>{clue('diary');afterClue();hud();});break;
+ case 'drawing':say([L('Jason\'s drawing: Mom, Dad and Jason. Everybody is smiling.','Рисунок Джейсона: мама, папа и Джейсон. Все улыбаются.'),()=>SX.whisper(.5),L('But there is one more person behind Jason. It is all black.','Но за Джейсоном стоит кто-то ещё. Он весь чёрный.')]);break;
+ case 'teddy':
+  if(f.teddy){say([L('Poor teddy. It is empty now.','Бедный мишка. Теперь он пустой.')]);break;}
+  say([L('Jason\'s teddy bear. It is looking at the wall.','Плюшевый мишка Джейсона. Он смотрит в стену.'),L('You turn it around. You look away…','Ты поворачиваешь его к себе. Отводишь взгляд…'),()=>SX.creak(),L('…and it is looking at the wall again.','…а он снова смотрит в стену.'),
+   L('It is heavy. There is something hard inside it. You need to cut it open.','Он тяжёлый. Внутри что-то твёрдое. Его надо разрезать.')].concat(tip('scissors')));break;
+ case 'mbox':say([L('A music box. You open it…','Музыкальная шкатулка. Ты открываешь её…'),()=>SX.musicBox(),L('It plays a sad song. The little dancer has no face.','Играет грустная песенка. У маленькой балерины нет лица.')]);break;
+ case 'mward':say([L('Jason\'s clothes are in the wardrobe.','В шкафу одежда Джейсона.'),L('One shirt is wet and very cold. Cold like glass.','Одна рубашка мокрая и ледяная. Холодная, как стекло.')].concat(f.ev1?[L('In the dark gap… two little lights. Eyes? You blink. They are gone.','В тёмной щели… два огонька. Глаза? Ты моргаешь — их уже нет.')]:[]));break;
+ case 'mbed':if(f.box)say([L('The box under the bed is empty.','Шкатулка под кроватью пустая.')]);else say([L('Something is under the bed. A metal box with a code lock: four numbers.','Под кроватью что-то есть. Железная шкатулка с кодовым замком на четыре цифры.')],openCode);break;
+ case 'mirror':
+  if(f.chase){say([L('Quick! Break it!','Скорее! Разбей его!')].concat(I.hammer?tip('hammer'):[L('You need the hammer! It is in the tool box in the hallway.','Нужен молоток! Он в ящике с инструментами в коридоре.')]));break;}
+  if(S.clues.mirror){say([L('You don\'t want to look again.','Тебе не хочется снова туда смотреть.')]);break;}
+  say([L('A big old mirror. There is a white sheet on it.','Большое старое зеркало. Оно завешено белой простынёй.'),L('You lift the sheet a little…','Ты чуть-чуть приподнимаешь простыню…'),()=>{SX.sting();S.flick=1.2;f.peek=1;render();},
+   L('Jason is in the mirror! He is scared. He hits the glass and shouts, but you cannot hear him.','В зеркале Джейсон! Ему страшно. Он стучит по стеклу и кричит, но ничего не слышно.'),
+   L('You blink. Now you only see yourself.','Ты моргаешь — и видишь в зеркале только себя.'),L('But Jason is in the kitchen… isn\'t he?','Но ведь Джейсон сейчас на кухне… правда?')],()=>{clue('mirror');afterClue();});break;
+ case 'tub':say([L('The bath is dry and dusty. Nobody uses it.','Ванна сухая и пыльная. Ею давно никто не пользуется.')]);break;
+ case 'sink':if(f.sc)say([L('Drip… drip… There is nothing more here.','Кап… кап… Здесь больше ничего нет.')]);else say([L('Drip… drip… drip…','Кап… кап… кап…'),L('Under the sink you find scissors.','Под раковиной лежат ножницы.')],()=>{f.sc=1;item('scissors');});break;
+ case 'cal':say([L('A calendar. All the days from November 6 are crossed out in red.','Календарь. Все дни с 6 ноября зачёркнуты красным.'),L('Today has big red letters:','На сегодняшнем дне большие красные буквы:'),note(L('"GUEST. NEW ME."','«ГОСТЬ. НОВЫЙ Я»'))].concat(mikeNear()?[[MIKE,L('It is just a calendar. Don\'t touch my things.','Это просто календарь. Не трогай мои вещи.')]]:[]),()=>{clue('cal');afterClue();});break;
+ case 'stove':say([L('There is a kettle on the cooker. It is cold.','На плите чайник. Он холодный.'),L('The cooker is not on.','Плита даже не включена.')].concat(mikeNear()?[[MIKE,L('The tea is almost ready. Wait a little.','Чай почти готов. Подожди ещё чуть-чуть.')]]:[]));break;
+ case 'fridge':say([L('The fridge is almost empty. There is only some milk.','Холодильник почти пустой. Только пакет молока.'),L('The milk is one week old.','Молоко стоит уже неделю.')]);break;
+ case 'tools':if(f.toolsOpen)say([L('Nails and tape. Nothing more.','Гвозди и изолента. Больше ничего.')]);
+  else{f.toolsSeen=1;render();say([L('A red tool box. It has a small lock.','Красный ящик с инструментами. На нём маленький замочек.'),L('Through a gap you can see a big hammer inside.','В щёлку видно, что внутри большой молоток.')].concat(tip('smallkey')));}break;
+ case 'front':say([f.chase?L('It is locked! He has the key!','Заперто! Ключ у него!'):L('The front door is locked. Jason has the key.','Входная дверь заперта. Ключ у Джейсона.')]);break;
+ case 'pbed':say([L('There are two train tickets to the summer house.','На тумбочке два билета на электричку до дачи.'),L('Nobody used them.','Ими никто не воспользовался.')]);break;
+ case 'beddoor':SX.lock();say([f.ev2?L('It is locked. Somebody is knocking inside.','Заперто. Внутри кто-то стучит.'):L('It is locked. Jason says there is nothing in there.','Заперто. Джейсон говорит, что там ничего нет.')].concat(tip('key')));break;
+ case 'parents':
+  if(S.parentsFree){say([[MOM,L('Break the mirror! Save our son!','Разбей зеркало! Спаси нашего сына!')]]);break;}
+  say([L('Jason\'s mom and dad shake their heads. "Mmm! Mmm!"','Мама и папа Джейсона мотают головами: «Ммм! Ммм!»'),L('The ropes are too strong. You need something to cut them.','Верёвки слишком крепкие. Нужно чем-то их разрезать.')].concat(tip('scissors')),hud);break;
+ }
+}
+function openBed(){
+ SX.lock();
+ say([L('The key turns. The door opens slowly…','Ключ поворачивается. Дверь медленно открывается…'),()=>SX.creak()],()=>{S.f.bedOpen=1;hud();S.room='bed';render();setAmb('bed');
+  when(()=>{SX.sting();S.flick=.8;say([L('A man and a woman are on two chairs. Ropes hold them. There is tape on their mouths.','На двух стульях сидят мужчина и женщина. Они связаны верёвками, рты заклеены скотчем.'),L('It is Jason\'s mom and dad! They did not go away.','Это мама и папа Джейсона! Они никуда не уезжали.')],hud);});});
+}
+function openTeddy(){
+ S.f.teddy=1;
+ say([L('You cut the teddy bear open with the scissors. Sorry, Teddy.','Ты разрезаешь мишку ножницами. Прости, мишка.'),()=>{SX.whisper();render();},
+  L('Inside there is a tiny key and a note. It is Jason\'s writing — the real Jason:','Внутри маленький ключик и записка. Это почерк Джейсона — настоящего Джейсона:'),
+  note(L('"It came out of the mirror. It looks like me, but it is not me. It wants a guest — a new kid for the mirror. Don\'t drink anything it gives you!"','«Оно вышло из зеркала. Оно похоже на меня, но это не я. Оно ждёт гостя — нового ребёнка для зеркала. Не пей ничего, что оно тебе даст!»')),
+  note(L('"P.S. The tiny key opens Dad\'s tool box."','«P.S. Маленький ключик — от папиного ящика с инструментами»'))
+ ],()=>{clue('teddy');item('smallkey');afterClue();});
+}
+function teaPlant(){
+ say([L('You pour the tea on the plant.','Ты выливаешь чай в цветок.'),()=>{S.f.glass=1;SX.glass();render();},
+  L('The green leaves turn grey… then hard… then they turn to glass!','Зелёные листья сереют… твердеют… и превращаются в стекло!'),
+  L('This is not tea. It is mirror water. If you drink it, you go into the mirror.','Это не чай. Это зеркальная вода. Кто её выпьет — попадёт в зеркало.')],()=>{clue('tea');afterClue();});
+}
+const WR=[L('That does not work here.','Здесь это не поможет.'),L('Hmm… no.','Хм… нет.'),L('Nothing happens.','Ничего не происходит.')];
+function useOn(it,id){
+ const I=S.items,f=S.f;S.sel=null;renderBar();
+ if(S.room==='bath'&&!I.torch&&!f.broken){say([DARK]);return;}
+ switch(it+'>'+id){
+ case 'scissors>teddy':if(f.teddy)break;openTeddy();return;
+ case 'scissors>parents':if(S.parentsFree)break;freeParents();return;
+ case 'smallkey>tools':delete I.smallkey;f.toolsOpen=1;SX.lock();render();hud();say([L('The tiny key fits! Click!','Ключик подошёл! Щёлк!'),L('Inside there is a big hammer.','Внутри большой молоток.')],()=>item('hammer'));return;
+ case 'key>beddoor':delete I.key;hud();openBed();return;
+ case 'hammer>mirror':if(f.chase){breakMirror();return;}say([L('Not now. Jason can hear you. And you do not know the whole truth yet.','Не сейчас. Джейсон услышит. И ты ещё не знаешь всей правды.')]);return;
+ case 'tea>plant':delete I.tea;hud();teaPlant();return;
+ case 'tea>sink':delete I.tea;hud();say([L('You pour the tea into the sink.','Ты выливаешь чай в раковину.'),()=>SX.glass(),L('It shines like liquid silver… and it does not go down. You can see your face in it.','Он блестит, как жидкое серебро… и не утекает. В нём видно твоё лицо.')],()=>{clue('tea');afterClue();});return;
+ case 'tea>mike':say([[MIKE,L('Why are you holding it? DRINK IT.','Почему ты не пьёшь? ПЕЙ.')]]);return;
+ case 'torch>mike':say([L('You shine the torch on Jason.','Ты светишь фонариком на Джейсона.'),[MIKE,L('Turn it off! TURN IT OFF!','Выключи! ВЫКЛЮЧИ!')],L('On the wall behind him there is no shadow.','На стене за ним нет тени.')]);return;
+ case 'torch>mirror':interact('mirror');return;
+ case 'hammer>front':say([L('The door is made of iron. The hammer does not help.','Дверь железная. Молоток не помогает.')]);return;
+ case 'hammer>tv':say([L('No! That is not a good idea.','Нет! Это плохая идея.')]);return;
+ case 'scissors>tools':say([L('The lock is too strong for scissors.','Замок слишком крепкий для ножниц.')]);return;
+ case 'key>tools':case 'smallkey>beddoor':case 'key>mbed':say([L('The key is the wrong size.','Ключ не подходит по размеру.')]);return;
+ case 'smallkey>mbed':say([L('This box has a code lock. It needs numbers, not a key.','У этой шкатулки кодовый замок. Нужны цифры, а не ключ.')]);return;
+ case 'batteries>remote':say([L('No. The batteries are more useful in your backpack.','Нет. Батарейки нужнее в рюкзаке.')]);return;
+ }
+ SX.wrong();say([WR[Math.random()*WR.length|0]]);
+}
+function combine(a,b){
+ if([a,b].sort().join('+')==='batteries+torch0'){
+  delete S.items.batteries;delete S.items.torch0;S.items.torch=1;S.newIt='torch';SX.lock();SX.clue();hud();
+  say([L('You put the batteries in the torch. Click! It works!','Ты вставляешь батарейки в фонарик. Щёлк! Работает!'),L('Now dark places are not so dark.','Теперь в темноте видно больше.')]);return;
+ }
+ SX.wrong();renderBar();say([L('These two things do not go together.','Эти две вещи не соединить.')]);
+}
+function pickSlot(k){
+ if(S.mode!=='play'||S.dlg||S.code||S.jr)return;
+ if(S.sel&&S.sel!==k){const a=S.sel;S.sel=null;combine(a,k);return;}
+ if(S.sel===k){S.sel=null;renderBar();say([ITEM_D[k]]);return;}
+ S.sel=k;SX.sel();renderBar();
+ toast(flat(L(ITEMS[k].en+' — now tap where to use it',ITEMS[k].ru+' — теперь нажми, где применить')));
+}
+function freeParents(){
+ const I=S.items;
+ say([L('You cut the ropes with the scissors. You take off the tape.','Ты разрезаешь верёвки ножницами и снимаешь скотч.'),()=>{S.parentsFree=1;render();},
+  [MOM,L('Shh! He can hear us…','Тише! Он может услышать…')],
+  [MOM,L('That is not our son. Last week Dad found an old mirror. Jason looked into it…','Это не наш сын. На прошлой неделе папа нашёл старое зеркало. Джейсон заглянул в него…')],
+  [DAD,L('…and a different boy came out. He has Jason\'s face. He locked us in here.','…и оттуда вышел другой мальчик. С лицом Джейсона. Он запер нас здесь.')]]
+  .concat(S.f.evT&&!S.clues.tea?[[MOM,L('Did he give you tea? Don\'t drink it! It is mirror water!','Он давал тебе чай? Не пей! Это зеркальная вода!')]]:[])
+  .concat([[MOM,L('The real Jason is inside the mirror. Break the mirror and he can come back!','Настоящий Джейсон остался в зеркале. Разбей зеркало, и он вернётся!')],
+  [DAD,I.hammer?L('You have a hammer? Good! Run to the bathroom!','У тебя есть молоток? Отлично! Беги в ванную!')
+   :I.smallkey?L('Take the hammer from my tool box! That tiny key opens it. Run!','Возьми молоток из моего ящика! Его открывает тот маленький ключик. Беги!')
+   :L('Take the hammer from my tool box! Jason hid the tiny key in his teddy bear. Run!','Возьми молоток из моего ящика! Джейсон спрятал ключик в своего плюшевого мишку. Беги!')],
+  ()=>{SX.sting();S.flick=1.6;S.music='off';},
+  L('The lights go out. In the kitchen, a cup breaks.','Гаснет свет. На кухне разбивается чашка.'),
+  ()=>SX.scream(),
+  [L('???','???'),L('YOU SAID YOU WANTED TO PLAY. SO LET\'S PLAY.','ДАВАЙ ПОИГРАЕМ. ПРЯМО СЕЙЧАС.'),'scream']
+ ]),startChase);
+}
+function startChase(){S.f.chase=1;S.mikeAt='none';S.ctMax=S.items.hammer?30:S.items.smallkey?40:50;S.ct=S.ctMax;S.fs=1;S.hb=0;S.music='chase';AU.next=AU.c?AU.c.currentTime+.1:0;hud();render();}
+function breakMirror(){
+ S.f.chase=0;S.music='off';$('timer').style.display='none';
+ say([L('You pull off the sheet. The real Jason is in the mirror. His hands are on the glass.','Ты срываешь простыню. В зеркале настоящий Джейсон. Он прижимает ладони к стеклу.'),
+  ()=>{SX.crash();S.flash=1;S.f.broken=1;render();},
+  L('CRASH! The mirror breaks into a hundred pieces.','ДЗЫНЬ! Зеркало разлетается на сотню осколков.'),
+  ()=>SX.scream(),
+  L('Behind you, the other Jason screams. Then he turns into dust.','За спиной визжит второй Джейсон. И рассыпается в пыль.'),
+  ()=>{S.music='end';},
+  L('Now it is quiet. A boy sits on the bathroom floor. He is pale and scared. It is the real Jason.','Становится тихо. На полу ванной сидит мальчик, бледный и испуганный. Это настоящий Джейсон.'),
+  [MIKE,L('I knocked and knocked for so long… Thank you.','Я так долго стучал… Спасибо тебе.')],
+  [MOM,L('Jason! My boy!','Джейсон! Сыночек!')]
+ ],()=>showEnd(true));
+}
+function caught(){S.mode='bad';S.music='off';render();SX.scream();setTimeout(()=>showEnd(false),1400);}
+let endGood=null;
+function fillEnd(){
+ const good=endGood,n=nClues();
+ setT($('eT'),good?L('You found the truth','Правда раскрыта'):L('Now YOU are in the mirror','Теперь в зеркале — ты'));
+ setT($('eP'),good
+  ?L('Last week Jason looked into an old mirror. A boy from the mirror took his place. He tied up Mom and Dad and made silver "tea" for a guest — a new kid for the mirror. But you broke the mirror, and the real Jason is home again.','На прошлой неделе Джейсон заглянул в старое зеркало, и его место занял мальчик из отражения. Он связал маму с папой и приготовил серебряный «чай» для гостя — нового ребёнка для зеркала. Но зеркало разбито, и настоящий Джейсон снова дома.')
+  :L('A cold hand is on your shoulder. "Stay with us forever," says the boy with Jason\'s face. Try again! Be quick: get the hammer, then go to the mirror.','Холодная рука ложится на плечо. «Оставайся с нами навсегда», — шепчет мальчик с лицом Джейсона. Попробуй ещё раз! Быстро возьми молоток и беги к зеркалу.'));
+ if(good)setT($('eS'),L('Clues found: '+n+' of '+NCL+'. '+(n===NCL?'You are a real detective!':'Play again and find them all.'),'Найдено улик: '+n+' из '+NCL+'. '+(n===NCL?'Ты настоящий детектив!':'Сыграй ещё раз и найди все.')));else $('eS').textContent='';
+ $('eB').textContent=flat(good?L('Play again','Играть снова'):L('Try again','Ещё раз'));
+}
+function showEnd(good){
+ S.mode='end';$('timer').style.display='none';endGood=good;fillEnd();
+ $('eB').onclick=good?()=>location.reload():retry;
+ $('end').classList.add('on');$('eB').focus();
+}
+function retry(){
+ $('end').classList.remove('on');endGood=null;S.mode='play';S.room='bed';S.f.chase=1;S.ct=S.ctMax;S.fs=1;S.music='chase';render();setAmb('bed');hud();
+}
+
+/* ================= CODE LOCK ================= */
+let code='';
+const kp=['1','2','3','4','5','6','7','8','9','⌫','0','OK'];
+$('keys').innerHTML=kp.map(k=>`<button data-c="${k}">${k}</button>`).join('');
+$('keys').addEventListener('click',e=>{const b=e.target.closest('button');if(b)press(b.dataset.c);});
+function openCode(){S.code=true;code='';rcode();$('code').classList.add('on');}
+function closeCode(){S.code=false;$('code').classList.remove('on');}
+function rcode(){const d=$('codeD');d.classList.remove('bad');d.textContent=(code+'____').slice(0,4);}
+function press(k){
+ if(k==='⌫')code=code.slice(0,-1);else if(k==='OK'){check();return;}else if(code.length<4){code+=k;SX.tick(now(),1);}
+ rcode();if(code.length===4)setTimeout(check,250);
+}
+function check(){
+ if(code.length<4)return;
+ if(CODES.includes(code)){closeCode();S.f.box=1;SX.lock();say([L('Click! The box opens.','Щёлк! Шкатулка открылась.'),L('Inside there is an old key. It says "Bedroom".','Внутри старый ключ с биркой «Спальня».')],()=>item('key'));}
+ else{SX.wrong();code='';const d=$('codeD');d.textContent=Ub('no');d.classList.add('bad');}
+}
+$('bCx').onclick=closeCode;
+
+/* ================= CLUES / BUTTONS / LANGUAGE ================= */
+function fillJ(){
+ const ul=$('jlist');ul.replaceChildren();
+ for(const k of Object.keys(CL)){const li=document.createElement('li');
+  if(S.clues[k]){const b=document.createElement('b');b.textContent=flat(CL[k][0]);li.append(b,one(CL[k][1]));const s=sub(CL[k][1]);if(s){const sp=document.createElement('span');sp.className='sl';sp.textContent=s;li.append(sp);}}
+  else{li.className='no';li.textContent=flat(UI.notyet);}
+  ul.append(li);}
+}
+function openJ(){if(S.mode!=='play')return;fillJ();S.jr=true;$('jr').classList.add('on');$('bJx').focus();}
+function closeJ(){S.jr=false;$('jr').classList.remove('on');}
+function applyLang(){
+ document.documentElement.lang=LANG==='ru'?'ru':'en';
+ document.querySelectorAll('[data-u]').forEach(el=>setT(el,UI[el.dataset.u]));
+ document.querySelectorAll('[data-b]').forEach(el=>el.textContent=Ub(el.dataset.b));
+ document.querySelectorAll('[data-lang]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.lang===LANG));
+ hud();
+ if(S.mode!=='title')render();
+ if(cur)showLine();
+ if(S.jr)fillJ();
+ if(endGood!==null)fillEnd();
+}
+function setLang(l){LANG=l;try{localStorage.setItem('nih-lang',l);}catch(e){}applyLang();}
+document.querySelectorAll('[data-lang]').forEach(b=>b.onclick=()=>setLang(b.dataset.lang));
+$('bL').onclick=()=>setLang({en:'ru',ru:'both',both:'en'}[LANG]);
+$('bJ').onclick=openJ;$('bJx').onclick=closeJ;
+$('bM').onclick=()=>{S.musicOn=!S.musicOn;if(AU.mus)AU.mus.gain.value=S.musicOn?.6:0;hud();};
+$('bS').onclick=()=>{S.soundOn=!S.soundOn;if(AU.sfx){AU.sfx.gain.value=S.soundOn?1:0;AU.amb.gain.value=S.soundOn?.9:0;}hud();};
+$('back').onclick=()=>go('hall');
+$('bGo').onclick=()=>{aInit();if(AU.c&&AU.c.resume)AU.c.resume();$('start').classList.remove('on');S.mode='play';hud();intro();};
+
+/* ================= INPUT ================= */
+const stage=$('stage');
+sceneEl.addEventListener('click',e=>{
+ if(S.mode!=='play'||S.code||S.jr)return;
+ if(S.dlg){advance();return;}
+ const h=e.target.closest('[data-id],[data-go]');if(!h)return;
+ if(h.dataset.go)go(h.dataset.go);else if(S.sel)useOn(S.sel,h.dataset.id);else interact(h.dataset.id);
+});
+sceneEl.addEventListener('pointerover',e=>{
+ const el=$('hint');if(el.dataset.t)return;
+ const h=e.target.closest('[data-id],[data-go]');
+ if(h&&!S.dlg&&e.pointerType==='mouse'){const nm=flat(h.dataset.go?NAMES[h.dataset.go]:HN[h.dataset.id]);el.textContent=S.sel&&h.dataset.id?flat(ITEMS[S.sel])+' → '+nm:nm;el.classList.add('on');}else el.classList.remove('on');
+});
+sceneEl.addEventListener('pointerleave',()=>{if(!$('hint').dataset.t)$('hint').classList.remove('on');});
+$('slots').addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(b)pickSlot(b.dataset.k);});
+function aim(e){const r=stage.getBoundingClientRect();S.lx=(e.clientX-r.left)/r.width*100;S.ly=(e.clientY-r.top)/r.height*100;
+ const hd=$('held');S.mouse=e.pointerType==='mouse';hd.style.display=S.sel&&S.mouse?'block':'none';hd.style.left=(e.clientX-r.left+10)+'px';hd.style.top=(e.clientY-r.top+10)+'px';}
+stage.addEventListener('pointermove',e=>{if(e.pointerType==='mouse')aim(e);});
+stage.addEventListener('pointerdown',aim);
+addEventListener('keydown',e=>{
+ if(S.code){if(/^(Digit|Numpad)\d$/.test(e.code))press(e.code.slice(-1));else if(e.code==='Backspace')press('⌫');else if(e.code==='Escape')closeCode();return;}
+ if(S.jr){if(['Escape','KeyQ','Tab'].includes(e.code)){e.preventDefault();closeJ();}return;}
+ if(S.mode!=='play')return;
+ if(['KeyE','Space','Enter'].includes(e.code)&&S.dlg&&e.target.tagName!=='BUTTON'){e.preventDefault();if(!e.repeat)advance();}
+ if(e.code==='KeyQ'||e.code==='Tab'){e.preventDefault();openJ();}
+ if(/^Digit[1-8]$/.test(e.code)&&!S.dlg){const k=Object.keys(S.items)[+e.code.slice(-1)-1];if(k)pickSlot(k);}
+ if(e.code==='Escape'&&S.sel){S.sel=null;renderBar();return;}
+ if(e.code==='Escape'&&S.room!=='hall'&&!S.dlg)go('hall');
+});
+
+/* ================= LOOP ================= */
+const darkEl=$('dark'),timerEl=$('timer');
+const DK={hall:.84,living:.8,misha:.82,bath:.82,kitchen:.42,bed:.84};
+let last=performance.now();
+function loop(t){
+ const dt=Math.min(.05,(t-last)/1000);last=t;
+ S.flick=Math.max(0,S.flick-dt);S.flash=Math.max(0,S.flash-dt*.7);
+ if(S.dlg&&shown<full.length){shown=Math.min(full.length,shown+dt*50);if(shown>=full.length)finishLine();else txtEl.textContent=full.slice(0,shown|0);}
+ if(S.f.chase&&S.mode==='play'&&!S.dlg&&!S.code&&!S.jr){
+  const before=S.ct;S.ct-=dt;const k=Math.max(0,S.ct/S.ctMax);
+  S.fs-=dt;if(S.fs<=0){SX.step(now(),.25+.7*(1-k),Math.random()*1.4-.7);S.fs=.28+k*.7;}
+  S.hb-=dt;if(S.hb<=0){SX.heart(.4+.4*(1-k));S.hb=.38+k*.55;}
+  if(before>=11&&S.ct<11)render();
+  if(S.ct<=0)caught();
+ }
+ timerEl.style.display=S.f.chase&&S.mode==='play'?'block':'none';timerEl.style.width=Math.max(0,S.ct/S.ctMax*100)+'%';
+ const lit=!!S.items.torch,pitch=S.room==='bath'&&!lit&&!S.f.broken;
+ let a=DK[S.room]||.8;if(lit)a*=.93;if(S.f.chase)a=Math.min(.92,a+.08);if(S.f.broken)a=.3;if(pitch)a=.985;
+ const r=stage.clientWidth*(pitch?.11:lit?.33:.26);
+ if(S.flick>0)a=RM?Math.min(.97,a+.1):(Math.random()<.5?.98:a*.75);
+ const red=S.f.chase&&S.mode==='play'?`,radial-gradient(ellipse at center,rgba(0,0,0,0) 45%,rgba(140,0,0,${.3+.15*Math.sin(t/160)}) 100%)`:'';
+ const white=S.flash>0?`linear-gradient(rgba(255,255,255,${S.flash}),rgba(255,255,255,${S.flash})),`:'';
+ darkEl.style.background=`${white}radial-gradient(circle ${r}px at ${S.lx}% ${S.ly}%,rgba(0,0,0,0) 0%,rgba(0,0,0,${a*.4}) 60%,rgba(0,0,0,${a}) 100%)${red}`;
+ requestAnimationFrame(loop);
+}
+applyLang();render();requestAnimationFrame(loop);
+$('bGo').focus();
+}
+</script>
+</body>
+</html>
