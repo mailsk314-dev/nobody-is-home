@@ -197,9 +197,11 @@ const HN={mike:L('Jason','Джейсон'),shoes:L('Shoes and coats','Обувь
  mbed:L("Jason's bed",'Кровать Джейсона'),teddy:L('Teddy bear','Плюшевый мишка'),desk:L('Desk','Письменный стол'),mbox:L('Music box','Музыкальная шкатулка'),tub:L('Bath','Ванна'),sink:L('Sink','Раковина'),
  mirror:L('Big mirror','Большое зеркало'),stove:L('Cooker and kettle','Плита и чайник'),cal:L('Calendar','Календарь'),fridge:L('Fridge','Холодильник'),pbed:L('Nightstand','Тумбочка'),parents:L('The people on the chairs','Люди на стульях')};
 HN.remote=L('TV remote','Пульт от телевизора');HN.plant=L('Plant','Цветок');
-NAMES.secret=L('Secret room','Тайная комната');
+NAMES.secret=L('Secret room','Тайная комната');NAMES.cellar=L('Basement','Подвал');
+Object.assign(HN,{trap:L('Door in the floor','Люк в полу'),bulb:L('Light bulb','Лампочка'),trunk:L('Old trunk','Старый сундук'),jars:L('Jars on a shelf','Банки на полке'),mspot:L('Clean place on the wall','Чистое место на стене'),pipes:L('Old pipes','Старые трубы')});
 /* Version history: newest first. Add a line here with every update. */
 const VERSIONS=[
+ ['8','14.12.2026',L('New room: the basement under the secret room, 12 clues','Новая комната: подвал под тайной комнатой, 12 улик')],
  ['7','14.12.2026',L('Room name and exit button moved above the picture, so they do not cover things','Название комнаты и кнопка выхода теперь над картинкой и не закрывают предметы')],
  ['6','14.12.2026',L('Version number and this list of changes','Номер версии и этот список изменений')],
  ['5','14.12.2026',L('New secret room behind Jason\'s wardrobe, 10 clues','Новая тайная комната за шкафом Джейсона, 10 улик')],
@@ -385,6 +387,7 @@ function setAmb(room){
  if(room==='misha')A(loopNoise({f:450,q:1.4,v:.09,lfo:.12,lfoA:260}));
  if(room==='bath')A(loopNoise({ft:'highpass',f:5000,v:.006}));
  if(room==='secret'){A(loopNoise({f:260,q:2,v:.07,lfo:.08,lfoA:120}));A(loopOsc(36,.03));}
+ if(room==='cellar'){A(loopNoise({ft:'lowpass',f:140,v:.09,lfo:.05,lfoA:60}));A(loopOsc(30,.04));A(loopOsc(45,.015));}
 }
 function every(k,n,min,max,fn){if(!(k in AU.an))AU.an[k]=n+Math.random()*min;if(n>=AU.an[k]){fn(n+.05);AU.an[k]=n+min+Math.random()*(max-min);}}
 function ambTick(n){
@@ -395,6 +398,7 @@ function ambTick(n){
  if(r==='kitchen'&&!S.f.chase)every('clink',n,4,8,SX.clink);
  if(r==='misha')every('thunder',n,14,26,SX.thunder);
  if(r==='hall')every('creak',n,8,15,()=>SX.creak());
+ if(r==='cellar'){every('cdrip',n,1.5,3.5,SX.drip);every('pipe',n,9,18,SX.settle);every('cwhisp',n,8,16,()=>SX.whisper(Math.random()*1.6-.8));every('cscut',n,5,10,()=>SX.rustle());}
  if(r==='secret'){every('scuttle',n,4,9,()=>SX.rustle());every('swhisp',n,10,20,()=>SX.whisper(Math.random()*1.6-.8));every('sdrip',n,2,4,SX.drip);}
  if(r==='hall'&&S.f.ev2&&!S.f.bedOpen)every('knock',n,9,15,()=>SX.knock());
  if(r==='bed'&&!S.parentsFree)every('mmm',n,3,6,SX.mmm);
@@ -563,15 +567,30 @@ const SC={
    :`<rect x="992" y="258" width="100" height="50" fill="#5a3e30"/><rect x="992" y="258" width="100" height="50" fill="none" stroke="#000" stroke-opacity=".6" stroke-width="5"/><rect x="1000" y="264" width="84" height="8" fill="#fff" opacity=".07"/>`)+
   `<rect x="900" y="540" width="200" height="100" fill="#4a3424"/><g stroke="#2a1c12" stroke-width="5"><line x1="900" y1="573" x2="1100" y2="573"/><line x1="900" y1="606" x2="1100" y2="606"/></g><rect x="985" y="500" width="22" height="42" fill="#e8dcc0"/><path d="M985,512 q-6,10 0,18 M1007,506 q6,12 0,20" stroke="#e8dcc0" stroke-width="4" fill="none"/>`+
   hot('suitcase',`<rect x="250" y="560" width="300" height="150" rx="14" fill="#5a3420"/><rect x="250" y="560" width="300" height="24" fill="#3a2014"/><rect x="370" y="538" width="60" height="26" rx="8" fill="none" stroke="#2a1810" stroke-width="8"/><rect x="290" y="600" width="12" height="100" fill="#c9a24a" opacity=".6"/><rect x="498" y="600" width="12" height="100" fill="#c9a24a" opacity=".6"/>${S.clues.news?'':'<g transform="rotate(-8 420 556)"><rect x="350" y="530" width="150" height="40" fill="#d6c79a"/><g stroke="#6a5a40" stroke-width="3"><line x1="360" y1="542" x2="440" y2="542"/><line x1="360" y1="552" x2="490" y2="552"/><line x1="360" y1="561" x2="470" y2="561"/></g></g>'}`)+
+  (f.trap?goTo('cellar',`<polygon points="610,700 870,700 905,810 575,810" fill="#050303"/><g fill="#3a2a1a">${[0,1,2].map(i=>`<rect x="${640+i*6}" y="${715+i*30}" width="${200-i*12}" height="12"/>`).join('')}</g><polygon points="610,700 870,700 880,640 600,640" fill="#4a3424"/>`)
+   :hot('trap',`<polygon points="610,700 870,700 905,810 575,810" fill="#3a2a1c"/><g stroke="#1a120c" stroke-width="5"><line x1="660" y1="700" x2="650" y2="810"/><line x1="740" y1="700" x2="740" y2="810"/><line x1="820" y1="700" x2="830" y2="810"/></g><circle cx="740" cy="760" r="16" fill="none" stroke="#888" stroke-width="6"/>`))+
   hot('mouse',`<path d="M1190,640 v-30 a28,28 0 0 1 56,0 v30z" fill="#050303"/><g fill="#ffe9a0" filter="url(#glowf)"><circle cx="1210" cy="618" r="3"/><circle cx="1226" cy="618" r="3"/></g>`)+
   (f.hatch?goTo('kitchen',`<polygon points="1468,330 1562,300 1562,760 1468,676" fill="#1a120c"/><polygon points="1480,348 1550,324 1550,740 1480,664" fill="#3a2810"/><ellipse cx="1515" cy="520" rx="80" ry="220" fill="url(#warm)"/>`)
    :hot('hatch',`<polygon points="1468,330 1562,300 1562,760 1468,676" fill="#1a120c"/><polygon points="1480,348 1550,324 1550,740 1480,664" fill="#4a3526"/><g stroke="#2a1e14" stroke-width="4"><line x1="1480" y1="440" x2="1550" y2="420"/><line x1="1480" y1="560" x2="1550" y2="560"/></g><rect x="1488" y="490" width="34" height="12" fill="#888"/><circle cx="1530" cy="496" r="7" fill="#777"/><rect x="1480" y="660" width="70" height="6" fill="#ffcf7a" opacity=".35"/>`));
+ },
+ cellar(){
+  const f=S.f,on=f.lightOn;
+  const ghosts=on?`<g opacity=".55">${[[300,640,.55],[520,650,.6],[930,645,.5],[1130,655,.62],[1350,640,.52],[720,660,.45]].map(([x,y,s])=>kid(x,y,s,{other:1})).join('')}</g>`:'';
+  return shell({w:'#33302c',w2:'#141210',f:'#26221e',f2:'#0c0a08',c:'#050404',tile:1,tf:1})+
+  `<g stroke="#4a4038" stroke-width="16" fill="none"><path d="M160,120 H1440"/><path d="M1300,120 V640"/></g><g fill="#5a4e44"><rect x="600" y="104" width="22" height="32"/><rect x="1100" y="104" width="22" height="32"/></g>`+
+  hot('pipes',`<rect x="160" y="96" width="1280" height="48" fill="#000" opacity="0"/><rect x="1284" y="120" width="32" height="520" fill="#000" opacity="0"/><path d="M1240,300 h60" stroke="#5a4e44" stroke-width="12"/><circle cx="1236" cy="300" r="14" fill="#7a2a20"/>`)+
+  hot('mspot',`<rect x="640" y="190" width="230" height="430" rx="16" fill="#5a544c" opacity=".55"/><rect x="640" y="190" width="230" height="430" rx="16" fill="none" stroke="#000" stroke-opacity=".3" stroke-width="4" stroke-dasharray="14 10"/><g stroke="#000" stroke-opacity=".45" stroke-width="4"><path d="M660,650 L430,840"/><path d="M850,650 L600,860"/></g>`)+
+  ghosts+
+  goTo('secret',`<polygon points="160,640 420,640 420,700 160,760" fill="#000" opacity="0"/>${Array.from({length:8},(_,i)=>`<rect x="${170+i*8}" y="${600-i*62}" width="${260-i*16}" height="20" fill="#5a4030"/><rect x="${170+i*8}" y="${620-i*62}" width="${260-i*16}" height="42" fill="#1a120c"/>`).join('')}<rect x="200" y="80" width="200" height="40" fill="#ffcf7a" opacity=".25"/><ellipse cx="300" cy="120" rx="140" ry="90" fill="url(#warm)" opacity=".45"/>`)+
+  hot('jars',`<rect x="1000" y="250" width="260" height="14" fill="#3a2a1a"/><rect x="1000" y="370" width="260" height="14" fill="#3a2a1a"/>${[[1020,200],[1075,195],[1130,205],[1190,198],[1030,320],[1100,315],[1170,322]].map(([x,y],i)=>`<rect x="${x}" y="${y}" width="40" height="${i===6?48:52}" rx="6" fill="${i===6?'#22262a':'#9fb0bf'}" fill-opacity="${i===6?.5:.75}" stroke="#cfe" stroke-opacity=".4" stroke-width="2"/><rect x="${x+4}" y="${y+18}" width="32" height="14" fill="#e8dcc0" opacity=".8"/>`).join('')}`)+
+  hot('trunk',`<rect x="1000" y="540" width="270" height="130" rx="8" fill="#4a2e1a"/><path d="M1000,560 q135,-60 270,0 v20 h-270z" fill="#5a3a22"/><g fill="#8a7040"><rect x="1030" y="540" width="14" height="130"/><rect x="1226" y="540" width="14" height="130"/></g><rect x="1122" y="580" width="26" height="30" rx="3" fill="#8a7040"/>${f.trunk?'<path d="M1020,540 h230 l-20,-40 h-190z" fill="#e8e4da" opacity=".7"/>':''}`)+
+  hot('bulb',`<line x1="800" y1="80" x2="800" y2="200" stroke="#111" stroke-width="3"/><circle cx="800" cy="214" r="16" fill="${on?'#fff6c0':f.bulb?'#333':'#776'}"/>${on?'<circle cx="800" cy="214" r="260" fill="url(#warm)"/>':''}<line x1="814" y1="214" x2="814" y2="300" stroke="#aaa" stroke-width="2"/><circle cx="814" cy="304" r="5" fill="#aaa"/>`);
  }
 };
-const DOTS={shoes:[300,640,'hall'],tools:[1260,690,'hall'],beddoor:[1095,300,'hall'],shelf:[1263,250,'living'],sofa:[840,610,'living'],remote:[402,646,'living'],plant:[1330,540,'living'],desk:[1100,440,'misha'],mbed:[430,690,'misha'],teddy:[575,420,'misha'],mirror:[1265,330,'bath'],sink:[965,520,'bath'],cal:[1085,160,'kitchen'],parents:[565,380,'bed'],mward:[775,330,'misha'],suitcase:[400,620,'secret'],brick:[1042,283,'secret'],hatch:[1515,560,'secret']};
+const DOTS={shoes:[300,640,'hall'],tools:[1260,690,'hall'],beddoor:[1095,300,'hall'],shelf:[1263,250,'living'],sofa:[840,610,'living'],remote:[402,646,'living'],plant:[1330,540,'living'],desk:[1100,440,'misha'],mbed:[430,690,'misha'],teddy:[575,420,'misha'],mirror:[1265,330,'bath'],sink:[965,520,'bath'],cal:[1085,160,'kitchen'],parents:[565,380,'bed'],mward:[775,330,'misha'],suitcase:[400,620,'secret'],brick:[1042,283,'secret'],hatch:[1515,560,'secret'],trap:[740,740,'secret'],trunk:[1135,600,'cellar'],bulb:[800,214,'cellar']};
 function want(id){
  const I=S.items,f=S.f,c=S.clues,lit=!!I.torch;
- return {shoes:!c.shoes,tools:!f.toolsOpen&&(!f.toolsSeen||!!I.smallkey),beddoor:!!I.key&&!f.bedOpen,shelf:!c.photo,sofa:!c.phone,remote:!f.bat,plant:!!I.tea,desk:!c.diary,mbed:!f.box,teddy:!f.teddy&&!!I.scissors,mirror:lit&&(!c.mirror||(f.chase&&!!I.hammer)),sink:lit&&!f.sc,cal:!c.cal,parents:!S.parentsFree,mward:lit&&!f.secret,suitcase:!c.news,brick:!f.brick,hatch:!f.hatch}[id];
+ return {shoes:!c.shoes,tools:!f.toolsOpen&&(!f.toolsSeen||!!I.smallkey),beddoor:!!I.key&&!f.bedOpen,shelf:!c.photo,sofa:!c.phone,remote:!f.bat,plant:!!I.tea,desk:!c.diary,mbed:!f.box,teddy:!f.teddy&&!!I.scissors,mirror:lit&&(!c.mirror||(f.chase&&!!I.hammer)),sink:lit&&!f.sc,cal:!c.cal,parents:!S.parentsFree,mward:lit&&!f.secret,suitcase:!c.news,brick:!f.brick,hatch:!f.hatch,trap:!f.trap,trunk:!c.trunk,bulb:!f.bulb}[id];
 }
 
 /* ================= RENDER ================= */
@@ -584,7 +603,7 @@ function render(){
  for(const k in DOTS){const d=DOTS[k];if(d[2]===S.room&&want(k))s+=`<circle class="dot" cx="${d[0]}" cy="${d[1]}" r="11"/>`;}
  sceneEl.innerHTML=`<svg viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice">${s}</svg>`;
  $('room').textContent=flat(NAMES[S.room]);$('back').hidden=S.room==='hall';
- $('back').textContent=S.room==='secret'?'◀ '+(LANG==='ru'?NAMES.misha.ru:NAMES.misha.en):Ub('back');
+ {const b=backOf();$('back').textContent=b==='hall'?Ub('back'):'◀ '+(LANG==='ru'?NAMES[b].ru:NAMES[b].en);}
 }
 function go(room){
  if(S.dlg||S.mode!=='play')return;
@@ -592,6 +611,7 @@ function go(room){
  sceneEl.style.opacity=0;$('hint').classList.remove('on');
  setTimeout(()=>{S.room=room;render();setAmb(room);sceneEl.style.opacity=1;
   if(room==='bath'&&!S.items.torch&&!S.f.bathDark){S.f.bathDark=1;SX.lock();say([L('Click, click. The light does not work.','Щёлк, щёлк. Свет не включается.'),L('It is very, very dark here. You need a light.','Здесь очень-очень темно. Нужен фонарик.')],hud);}
+  if(room==='cellar'&&!S.f.inCellar){S.f.inCellar=1;SX.sting();say([L('The basement. It is cold and wet. Water drips somewhere.','Подвал. Холодно и сыро. Где-то капает вода.'),L('Jason\'s diary said: "Dad found an old mirror in the basement." So it was here…','В дневнике Джейсона было: «Папа нашёл в подвале старое зеркало». Значит, оно стояло здесь…')]);}
   if(room==='secret'&&!S.f.inSecret){S.f.inSecret=1;SX.sting();say([L('A small secret room between the walls. It smells of dust and old paper.','Маленькая тайная комната между стенами. Пахнет пылью и старой бумагой.'),L('Nobody has been here for a long, long time… or have they?','Сюда давно-давно никто не заходил… или заходил?')]);}
   if(room==='kitchen'&&!S.f.kit&&!S.f.chase&&S.mikeAt===null){S.f.kit=1;say([[MIKE,L('Shh. The tea is not ready. Go and look around.','Тсс. Чай ещё не готов. Иди погуляй.')]]);}
  },230);
@@ -621,7 +641,7 @@ function when(fn){if(S.dlg||S.code||S.mode!=='play')setTimeout(()=>when(fn),400)
 let tT=0;
 function toast(t){const h=$('hint');h.textContent=t;h.classList.add('on');h.dataset.t=1;clearTimeout(tT);tT=setTimeout(()=>{h.classList.remove('on');h.dataset.t='';},2400);}
 const nClues=()=>Object.keys(S.clues).length;
-const NCL=10;
+const NCL=12;
 function objText(){
  const I=S.items,f=S.f;
  if(f.chase){
@@ -670,6 +690,8 @@ const CL={
  teddy:[L('Jason\'s note','Записка Джейсона'),L('The real Jason wrote: "It came out of the mirror. It wants a guest — a new kid for the mirror. Don\'t drink anything it gives you!"','Настоящий Джейсон написал: «Оно вышло из зеркала. Оно ждёт гостя — нового ребёнка для зеркала. Не пей ничего, что оно даст!»')],
  news:[L('The old newspaper','Старая газета'),L('1975: a boy called Tom went missing from this flat. Only an old mirror was left.','1975 год: из этой квартиры пропал мальчик Том. Осталось только старое зеркало.')],
  tom:[L('Tom\'s letter','Письмо Тома'),L('Tom drank the silver tea and went into the mirror. It has done this before!','Том выпил серебряный чай и попал в зеркало. Это уже случалось раньше!')],
+ trunk:[L('Letter from Tom\'s dad','Письмо папы Тома'),L('In 1975 Tom\'s dad hid the mirror in the basement under a sheet. He wrote: "Don\'t look into it. Break it!"','В 1975 году папа Тома спрятал зеркало в подвале под простынёй. Он написал: «Не смотри в него. Разбей его!»')],
+ shadows:[L('The shadows','Тени'),L('In the light you saw the shadows of many children. The mirror took them all.','При свете ты увидел тени многих детей. Зеркало забрало их всех.')],
 };
 function clue(id){if(S.clues[id])return;S.clues[id]=1;SX.clue();toast(Ub('newclue')+': '+flat(CL[id][0]));hud();render();}
 function item(id){S.items[id]=1;S.newIt=id;SX.pick();toast(Ub('got')+': '+flat(ITEMS[id]));hud();render();}
@@ -716,7 +738,7 @@ const DARK=L('It is too dark. You cannot see anything.','Слишком темн
 function interact(id){
  const I=S.items,f=S.f;
  if(S.room==='bath'&&!I.torch&&!f.broken&&['tub','sink','mirror'].includes(id)){say([DARK].concat(I.torch0?[L('Your torch does not work. It needs batteries.','Фонарик не работает. Нужны батарейки.')]:[]));return;}
- const fx={shoes:'rustle',sofa:'springs',remote:'drawer',clock:'chime',tv:'static',desk:'paper',drawing:'paper',teddy:'squeak',mward:'drawer',mbed:'drawer',tub:'plop',cal:'paper',stove:'kettle',fridge:'fridge',tools:'rattle',front:'handle',beddoor:'handle',pbed:'paper',suitcase:'drawer',brick:'rattle',chalk:'paper',hatch:'handle',plant:f.glass?'glass':'rustle'}[id];
+ const fx={shoes:'rustle',sofa:'springs',remote:'drawer',clock:'chime',tv:'static',desk:'paper',drawing:'paper',teddy:'squeak',mward:'drawer',mbed:'drawer',tub:'plop',cal:'paper',stove:'kettle',fridge:'fridge',tools:'rattle',front:'handle',beddoor:'handle',pbed:'paper',suitcase:'drawer',brick:'rattle',trunk:'drawer',trap:'handle',chalk:'paper',hatch:'handle',plant:f.glass?'glass':'rustle'}[id];
  if(fx)SX[fx]();if(id==='sofa'&&!S.clues.phone)SX.buzz();
  switch(id){
  case 'mike':say([[MIKE,I.tea?L('Where is your tea? Drink it. Drink it now.','Где твой чай? Пей. Пей до дна.'):ML[S.mi++%ML.length]]]);break;
@@ -754,6 +776,20 @@ function interact(id){
    note(L('"Now I live in the glass. If you find this — don\'t drink the tea! Break the glass!"','«Теперь я живу в стекле. Если ты это нашёл — не пей чай! Разбей стекло!»')),
    ()=>{SX.glass();S.flick=.5;},L('The paper is very old. And cold like ice.','Бумага очень старая. И холодная, как лёд.')],()=>{f.brick=1;render();clue('tom');afterClue();});break;
  case 'chalk':say([L('Somebody counted days on the wall with chalk. Many, many lines.','Кто-то считал дни мелом на стене. Много-много палочек.'),()=>SX.whisper(),L('Under them: "TOM 1975". And a new name with a question mark: "JASON?"','Под ними: «ТОМ 1975». И новое имя со знаком вопроса: «ДЖЕЙСОН?»')]);break;
+ case 'trap':say([L('There is a square door in the floor. It has an iron ring.','В полу квадратный люк с железным кольцом.'),()=>SX.creak(),L('You pull the ring. The door opens slowly…','Ты тянешь за кольцо. Люк медленно открывается…'),L('Old stairs go down into the dark. Cold air comes up. It smells of water and rust.','Старые ступеньки уходят вниз, в темноту. Оттуда тянет холодом, водой и ржавчиной.')],()=>{f.trap=1;render();});break;
+ case 'bulb':if(f.bulb){say([L('The bulb is broken. It is dark again.','Лампочка разбита. Снова темно.')]);break;}
+  say([L('A light bulb with a string. You pull it…','Лампочка со шнурком. Ты дёргаешь за него…'),()=>{SX.lock();f.lightOn=1;render();},L('Click! Yellow light!','Щёлк! Жёлтый свет!'),
+   ()=>{SX.sting();SX.whisper();},L('On the walls there are shadows. Children\'s shadows. Many, many children… but nobody is here!','На стенах тени. Детские тени. Много-много детей… но здесь никого нет!'),
+   L('One small shadow waves at you. Is it Tom?','Одна маленькая тень машет тебе рукой. Это Том?'),
+   ()=>{SX.glass();f.lightOn=0;f.bulb=1;S.flick=.6;render();},L('POP! The bulb breaks. Dark again.','ХЛОП! Лампочка лопается. Снова темно.')],()=>{clue('shadows');afterClue();});break;
+ case 'trunk':if(S.clues.trunk){say([L('An old white sheet. It is just like the sheet on the bathroom mirror.','Старая белая простыня. Точно такая же висит на зеркале в ванной.')]);break;}
+  say([L('An old wooden trunk. The lid is heavy.','Старый деревянный сундук. Крышка тяжёлая.'),()=>{SX.creak();f.trunk=1;render();},L('Inside there is an old white sheet and a letter.','Внутри старая белая простыня и письмо.'),
+   note(L('"1975. This mirror took my son, Tom. I was too scared to break it."','«1975 год. Это зеркало забрало моего сына Тома. Мне было страшно его разбить»')),
+   note(L('"So I put a sheet on it and hid it here, in the basement. If you find it — don\'t look into it. BREAK IT!"','«Поэтому я завесил его простынёй и спрятал здесь, в подвале. Если ты его найдёшь — не смотри в него. РАЗБЕЙ ЕГО!»')),
+   L('And last week Jason\'s dad found the mirror and took it upstairs…','А на прошлой неделе папа Джейсона нашёл это зеркало и унёс наверх…')],()=>{clue('trunk');afterClue();});break;
+ case 'jars':say([L('Old glass jars on a shelf. They are full of something silver.','Старые стеклянные банки на полке. В них что-то серебряное.'),()=>SX.tinks(now()),L('Every label says the same thing: "TEA".','На каждой этикетке одно и то же слово: «ЧАЙ».'),L('One jar is empty. Its label says: "FOR THE GUEST".','Одна банка пустая. На этикетке написано: «ДЛЯ ГОСТЯ».')]);break;
+ case 'mspot':say([L('There is a clean place on the dusty wall. It is tall, like a big mirror.','На пыльной стене чистое место. Высокое, как большое зеркало.'),L('Lines on the floor go to the stairs. Somebody pulled something heavy up.','По полу к лестнице тянутся полосы. Кто-то волок наверх что-то тяжёлое.')]);break;
+ case 'pipes':say([()=>SX.knock(),L('BANG… BANG… The old pipes make noises.','БУМ… БУМ… Старые трубы шумят.'),L('It is only the pipes. Only the pipes… right?','Это просто трубы. Просто трубы… правда?')]);break;
  case 'mouse':say([L('A little mouse hole. Two tiny eyes look at you.','Маленькая мышиная норка. Из неё смотрят два крошечных глаза.'),()=>SX.squeak(),L('Squeak! The mouse runs away. Even the mice are scared here.','Пи-пи! Мышка убегает. Тут даже мышам страшно.')]);break;
  case 'hatch':say([L('A little wooden door with an old latch. You can see warm light under it.','Маленькая деревянная дверца со старой задвижкой. Под ней видна тёплая полоска света.'),()=>SX.lock(),L('You open the latch. The door opens into… the kitchen! It was behind the fridge.','Ты отодвигаешь задвижку. Дверца ведёт… на кухню! Она была за холодильником.')],()=>{f.hatch=1;render();});break;
  case 'mbed':if(f.box)say([L('The box under the bed is empty.','Шкатулка под кроватью пустая.')]);else say([L('Something is under the bed. A metal box with a code lock: four numbers.','Под кроватью что-то есть. Железная шкатулка с кодовым замком на четыре цифры.')],openCode);break;
@@ -934,7 +970,7 @@ $('bL').onclick=()=>setLang({en:'ru',ru:'both',both:'en'}[LANG]);
 $('bJ').onclick=openJ;$('bJx').onclick=closeJ;
 $('bM').onclick=()=>{S.musicOn=!S.musicOn;if(AU.mus)AU.mus.gain.value=S.musicOn?.6:0;hud();};
 $('bS').onclick=()=>{S.soundOn=!S.soundOn;if(AU.sfx){AU.sfx.gain.value=S.soundOn?1:0;AU.amb.gain.value=S.soundOn?.9:0;}hud();};
-const backOf=()=>S.room==='secret'?'misha':'hall';
+const backOf=()=>({secret:'misha',cellar:'secret'})[S.room]||'hall';
 $('back').onclick=()=>go(backOf());
 $('bGo').onclick=()=>{aInit();if(AU.c&&AU.c.resume)AU.c.resume();$('start').classList.remove('on');S.mode='play';hud();intro();};
 
@@ -972,7 +1008,7 @@ addEventListener('keydown',e=>{
 
 /* ================= LOOP ================= */
 const darkEl=$('dark'),timerEl=$('timer');
-const DK={hall:.84,living:.8,misha:.82,bath:.82,kitchen:.42,bed:.84,secret:.9};
+const DK={hall:.84,living:.8,misha:.82,bath:.82,kitchen:.42,bed:.84,secret:.9,cellar:.94};
 let last=performance.now();
 function loop(t){
  const dt=Math.min(.05,(t-last)/1000);last=t;
@@ -988,7 +1024,7 @@ function loop(t){
  }
  timerEl.style.display=S.f.chase&&S.mode==='play'?'block':'none';timerEl.style.width=Math.max(0,S.ct/S.ctMax*100)+'%';
  const lit=!!S.items.torch,pitch=S.room==='bath'&&!lit&&!S.f.broken;
- let a=DK[S.room]||.8;if(lit)a*=.93;if(S.f.chase)a=Math.min(.92,a+.08);if(S.f.broken)a=.3;if(pitch)a=.985;
+ let a=DK[S.room]||.8;if(lit)a*=.93;if(S.f.chase)a=Math.min(.92,a+.08);if(S.f.broken)a=.3;if(pitch)a=.985;if(S.room==='cellar'&&S.f.lightOn)a=.3;
  const r=stage.clientWidth*(pitch?.11:lit?.33:.26);
  if(S.flick>0)a=RM?Math.min(.97,a+.1):(Math.random()<.5?.98:a*.75);
  const red=S.f.chase&&S.mode==='play'?`,radial-gradient(ellipse at center,rgba(0,0,0,0) 45%,rgba(140,0,0,${.3+.15*Math.sin(t/160)}) 100%)`:'';
