@@ -87,6 +87,11 @@ button:focus-visible{outline:2px solid #fff;outline-offset:2px}
 @media (max-height:560px){h1,.help{display:none}#game{width:min(100%,calc((100svh - 160px)*16/9))}#bar{height:62px;padding:4px 8px}.slot{width:50px;height:50px;padding:3px}#dlg{bottom:84px}body{gap:6px;padding:6px}}
 @media (orientation:portrait) and (max-width:760px){#dlg{position:relative;left:0;right:0;bottom:0;margin-top:8px;max-height:none}#rot{display:block}}
 @media (prefers-reduced-motion:reduce){.swing,.shake,.knock,.dot,#codeD.bad{animation:none}#scene{transition:none}}
+#ver{margin-top:12px;font-size:13px;color:var(--dim);text-align:left}
+#ver summary{cursor:pointer;text-align:center}
+#ver ul{margin:8px 0 0;padding-left:18px;max-height:150px;overflow:auto}
+#ver li{margin:4px 0}
+#verS{font-size:12px;opacity:.7}
 </style>
 </head>
 <body>
@@ -115,6 +120,7 @@ button:focus-visible{outline:2px solid #fff;outline-offset:2px}
 </div>
 <p id="rot" data-b="rot"></p>
 <p class="help" data-b="help"></p>
+<p class="help" id="verS"></p>
 
 <div class="over on" id="start"><div class="card">
   <h2 data-u="title"></h2>
@@ -127,6 +133,7 @@ button:focus-visible{outline:2px solid #fff;outline-offset:2px}
   <p data-u="intro2"></p>
   <button class="main" id="bGo" data-b="go"></button>
   <small data-u="small"></small>
+  <details id="ver"><summary></summary><ul></ul></details>
 </div></div>
 
 <div class="over" id="code"><div class="card">
@@ -191,6 +198,22 @@ const HN={mike:L('Jason','Джейсон'),shoes:L('Shoes and coats','Обувь
  mirror:L('Big mirror','Большое зеркало'),stove:L('Cooker and kettle','Плита и чайник'),cal:L('Calendar','Календарь'),fridge:L('Fridge','Холодильник'),pbed:L('Nightstand','Тумбочка'),parents:L('The people on the chairs','Люди на стульях')};
 HN.remote=L('TV remote','Пульт от телевизора');HN.plant=L('Plant','Цветок');
 NAMES.secret=L('Secret room','Тайная комната');
+/* Version history: newest first. Add a line here with every update. */
+const VERSIONS=[
+ ['6','14.12.2026',L('Version number and this list of changes','Номер версии и этот список изменений')],
+ ['5','14.12.2026',L('New secret room behind Jason\'s wardrobe, 10 clues','Новая тайная комната за шкафом Джейсона, 10 улик')],
+ ['4','14.12.2026',L('Many new sounds','Много новых звуков')],
+ ['3','14.12.2026',L('The box code is different every game','Код шкатулки каждый раз новый')],
+ ['2','14.12.2026',L('Backpack, items and harder puzzles; the boy is Jason','Рюкзак, предметы и новые загадки; мальчика зовут Джейсон')],
+ ['1','14.12.2026',L('First version of the game','Первая версия игры')]];
+const verName=v=>(LANG==='ru'?'Версия ':'Version ')+v[0];
+function fillVer(){
+ const v=VERSIONS[0],d=$('ver');
+ d.querySelector('summary').textContent=verName(v)+' · '+v[1]+' — '+(LANG==='ru'?'что нового?':'what\'s new?');
+ const ul=d.querySelector('ul');ul.replaceChildren();
+ for(const x of VERSIONS){const li=document.createElement('li');const b=document.createElement('b');b.textContent=verName(x)+': ';li.append(b,one(x[2]));const s=sub(x[2]);if(s){const sp=document.createElement('span');sp.className='sl';sp.textContent=s;li.append(sp);}ul.append(li);}
+ $('verS').textContent=verName(v)+' · '+v[1];
+}
 Object.assign(HN,{suitcase:L('Old suitcase','Старый чемодан'),brick:L('Loose brick','Шатающийся кирпич'),chalk:L('Chalk marks','Следы мела'),mouse:L('Little hole','Маленькая норка'),hatch:L('Little door','Маленькая дверца')});
 const ITEMS={torch0:L('torch (no batteries)','фонарик (без батареек)'),batteries:L('batteries','батарейки'),torch:L('torch','фонарик'),scissors:L('scissors','ножницы'),smallkey:L('tiny key','маленький ключик'),key:L('bedroom key','ключ от спальни'),hammer:L('hammer','молоток'),tea:L('cup of tea','чашка чая')};
 const ITEM_D={torch0:L('Dad\'s old torch. It does not work. Maybe it needs batteries?','Папин старый фонарик. Не работает. Может, нужны батарейки?'),
@@ -902,6 +925,7 @@ function applyLang(){
  if(cur)showLine();
  if(S.jr)fillJ();
  if(endGood!==null)fillEnd();
+ fillVer();
 }
 function setLang(l){LANG=l;try{localStorage.setItem('nih-lang',l);}catch(e){}applyLang();}
 document.querySelectorAll('[data-lang]').forEach(b=>b.onclick=()=>setLang(b.dataset.lang));
