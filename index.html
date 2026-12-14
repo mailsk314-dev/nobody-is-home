@@ -201,6 +201,7 @@ NAMES.secret=L('Secret room','Тайная комната');NAMES.cellar=L('Base
 Object.assign(HN,{trap:L('Door in the floor','Люк в полу'),bulb:L('Light bulb','Лампочка'),trunk:L('Old trunk','Старый сундук'),jars:L('Jars on a shelf','Банки на полке'),mspot:L('Clean place on the wall','Чистое место на стене'),pipes:L('Old pipes','Старые трубы')});
 /* Version history: newest first. Add a line here with every update. */
 const VERSIONS=[
+ ['9','14.12.2026',L('Secret ending: find all of Tom\'s secrets and save all the lost children','Секретная концовка: найди все тайны Тома и спаси всех пропавших детей')],
  ['8','14.12.2026',L('New room: the basement under the secret room, 12 clues','Новая комната: подвал под тайной комнатой, 12 улик')],
  ['7','14.12.2026',L('Room name and exit button moved above the picture, so they do not cover things','Название комнаты и кнопка выхода теперь над картинкой и не закрывают предметы')],
  ['6','14.12.2026',L('Version number and this list of changes','Номер версии и этот список изменений')],
@@ -901,17 +902,28 @@ function breakMirror(){
   L('Now it is quiet. A boy sits on the bathroom floor. He is pale and scared. It is the real Jason.','Становится тихо. На полу ванной сидит мальчик, бледный и испуганный. Это настоящий Джейсон.'),
   [MIKE,L('I knocked and knocked for so long… Thank you.','Я так долго стучал… Спасибо тебе.')],
   [MOM,L('Jason! My boy!','Джейсон! Сыночек!')]
- ],()=>showEnd(true));
+ ].concat(allTom()?[
+  ()=>{SX.glass();SX.whisper();S.flick=.8;},
+  L('But wait… the pieces of the mirror are shining. Little voices come out of them.','Но постой… осколки зеркала светятся. Из них доносятся тоненькие голоса.'),
+  L('You remember Tom\'s letter, the trunk and the shadows in the basement. You say his name: "Tom! Come home!"','Ты вспоминаешь письмо Тома, сундук и тени в подвале. И зовёшь: «Том! Иди домой!»'),
+  ()=>{SX.chime(3);S.flash=.8;},
+  L('Light comes out of the glass. One by one, children step out: a girl with a red bow, two brothers, a boy in old school clothes…','Из стекла льётся свет. Один за другим выходят дети: девочка с красным бантом, два брата, мальчик в старой школьной форме…'),
+  [L('Tom','Том'),L('Is it 1975? I want to go home to my dad.','Сейчас 1975 год? Я хочу домой, к папе.')],
+  L('All the lost children are free. The mirror can never take anybody again.','Все пропавшие дети свободны. Зеркало больше никого и никогда не заберёт.')
+ ]:[]),()=>showEnd(allTom()?'best':true));
 }
+const allTom=()=>!!(S.clues.tom&&S.clues.trunk&&S.clues.shadows);
 function caught(){S.mode='bad';S.music='off';render();SX.scream();setTimeout(()=>showEnd(false),1400);}
 let endGood=null;
 function fillEnd(){
- const good=endGood,n=nClues();
- setT($('eT'),good?L('You found the truth','Правда раскрыта'):L('Now YOU are in the mirror','Теперь в зеркале — ты'));
- setT($('eP'),good
+ const good=endGood,n=nClues(),best=good==='best';
+ setT($('eT'),best?L('Secret ending: Everybody came home','Секретная концовка: все вернулись домой'):good?L('You found the truth','Правда раскрыта'):L('Now YOU are in the mirror','Теперь в зеркале — ты'));
+ setT($('eP'),best
+  ?L('You broke the mirror and saved Jason. And because you learned Tom\'s secret, you saved ALL the lost children too. Tom is still ten years old. His little sister is a grandma now. Tomorrow she will meet her big brother again.','Ты разбил зеркало и спас Джейсона. А раз ты узнал тайну Тома, то спас и ВСЕХ пропавших детей. Тому до сих пор десять лет. Его младшая сестрёнка теперь уже бабушка. Завтра она снова увидит своего старшего брата.')
+  :good
   ?L('Last week Jason looked into an old mirror. A boy from the mirror took his place. He tied up Mom and Dad and made silver "tea" for a guest — a new kid for the mirror. But you broke the mirror, and the real Jason is home again.','На прошлой неделе Джейсон заглянул в старое зеркало, и его место занял мальчик из отражения. Он связал маму с папой и приготовил серебряный «чай» для гостя — нового ребёнка для зеркала. Но зеркало разбито, и настоящий Джейсон снова дома.')
   :L('A cold hand is on your shoulder. "Stay with us forever," says the boy with Jason\'s face. Try again! Be quick: get the hammer, then go to the mirror.','Холодная рука ложится на плечо. «Оставайся с нами навсегда», — шепчет мальчик с лицом Джейсона. Попробуй ещё раз! Быстро возьми молоток и беги к зеркалу.'));
- if(good)setT($('eS'),L('Clues found: '+n+' of '+NCL+'. '+(n===NCL?'You are a real detective!':'Play again and find them all.'),'Найдено улик: '+n+' из '+NCL+'. '+(n===NCL?'Ты настоящий детектив!':'Сыграй ещё раз и найди все.')));else $('eS').textContent='';
+ if(good)setT($('eS'),L('Clues found: '+n+' of '+NCL+'. '+(n===NCL?'You are a real detective!':'Play again and find them all.')+(best?' You found the secret ending!':' There is a secret ending. Find all of Tom\'s secrets before the end!'),'Найдено улик: '+n+' из '+NCL+'. '+(n===NCL?'Ты настоящий детектив!':'Сыграй ещё раз и найди все.')+(best?' Ты нашёл секретную концовку!':' Есть секретная концовка. Найди все тайны Тома до конца игры!')));else $('eS').textContent='';
  $('eB').textContent=flat(good?L('Play again','Играть снова'):L('Try again','Ещё раз'));
 }
 function showEnd(good){
