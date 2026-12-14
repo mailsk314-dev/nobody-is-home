@@ -270,6 +270,28 @@ const SX={
  scream(){const t=now();voice(t,720,{type:'sawtooth',to:220,dur:1.3,v:.09,a:.05,lp:3000,wob:7,wobA:40});voice(t,760,{type:'sawtooth',to:200,dur:1.3,v:.07,a:.05,lp:2500});nz(t,{f:1600,q:2,dur:1.2,v:.2,a:.05});},
  wrong(){voice(now(),120,{type:'square',dur:.25,v:.04});},
  sel(){const t=now();voice(t,880,{type:'triangle',dur:.08,v:.05});voice(t+.05,1320,{type:'triangle',dur:.08,v:.04});},
+ rustle(){const t=now();for(let i=0;i<6;i++)nz(t+i*.07+Math.random()*.04,{f:2500+Math.random()*2500,q:1.5,dur:.08,v:.12});},
+ paper(){const t=now();nz(t,{f:4000,f2:2000,q:.8,dur:.35,v:.12,a:.03});nz(t+.25,{f:3000,f2:5000,q:.8,dur:.25,v:.08,a:.02});},
+ buzz(){const t=now()+.4;[0,.45].forEach(d=>voice(t+d,150,{type:'square',dur:.3,v:.05,lp:400,wob:30,wobA:15}));},
+ springs(){const t=now();voice(t,90,{type:'sawtooth',to:70,dur:.5,v:.05,lp:600,wob:14,wobA:10});voice(t+.05,1400,{type:'triangle',to:1200,dur:.25,v:.012,wob:18,wobA:60});},
+ squeak(){const t=now();voice(t,900,{to:1400,dur:.25,v:.06,wob:22,wobA:80});voice(t+.3,1300,{to:800,dur:.3,v:.05,wob:22,wobA:80});},
+ chime(n){const t=now();for(let i=0;i<(n||3);i++){const s=t+i*1.1;[1,2.76,5.4].forEach((h,j)=>voice(s,196*h,{dur:2.2/(j+1),v:.07/(j+1),a:.003}));}},
+ static(){nz(now(),{ft:'highpass',f:1500,dur:.9,v:.15,a:.02});},
+ fridge(){const t=now();nz(t,{ft:'lowpass',f:300,dur:.15,v:.3});voice(t+.05,60,{dur:1.2,v:.06,a:.1});nz(t+.1,{f:6000,q:.5,dur:.5,v:.03,a:.1});},
+ rattle(){const t=now();for(let i=0;i<8;i++){const s=t+i*.06+Math.random()*.03;nz(s,{f:1800+Math.random()*1500,q:5,dur:.05,v:.15});voice(s,2000+Math.random()*2000,{type:'triangle',dur:.08,v:.015});}},
+ handle(){const t=now();for(let i=0;i<4;i++){nz(t+i*.13,{ft:'highpass',f:2200,dur:.04,v:.35});voice(t+i*.13,900,{type:'square',dur:.03,v:.015});}nz(t+.55,{ft:'lowpass',f:200,dur:.15,v:.4});},
+ drawer(){const t=now();nz(t,{ft:'lowpass',f:700,f2:300,dur:.6,v:.18,a:.05});voice(t,120,{type:'sawtooth',to:90,dur:.5,v:.02,lp:500,wob:20,wobA:10});},
+ kettle(){const t=now();voice(t,1800,{type:'triangle',dur:.4,v:.05});voice(t+.12,2300,{type:'triangle',dur:.3,v:.03});},
+ plop(){voice(now(),700,{to:300,dur:.2,v:.1});},
+ snip(){const t=now();[0,.22].forEach(d=>{nz(t+d,{ft:'highpass',f:4000,dur:.05,v:.4});voice(t+d,3200,{type:'triangle',to:2400,dur:.08,v:.03});});},
+ pour(){const t=now();for(let i=0;i<14;i++)nz(t+i*.1+Math.random()*.05,{f:700+Math.random()*900,q:6,dur:.12,v:.12});nz(t,{ft:'lowpass',f:500,dur:1.5,v:.08,a:.2});},
+ laugh(pan){const t=now();for(let i=0;i<5;i++){const s=t+i*.16;voice(s,520-i*25,{type:'triangle',to:430-i*25,dur:.12,v:.05,a:.01,pan,lp:1800});nz(s,{f:1800,q:3,dur:.1,v:.06,pan});}},
+ breath(){const t=now();nz(t,{ft:'lowpass',f:900,dur:1.1,v:.1,a:.5});nz(t+1.3,{ft:'lowpass',f:700,dur:1.2,v:.08,a:.3});},
+ tinks(t){for(let i=0;i<3;i++)voice(t+i*.28,2900+Math.random()*200,{type:'triangle',dur:.15,v:.05,pan:.35,dest:AU.amb});},
+ settle(t){voice(t,140+Math.random()*60,{type:'sawtooth',to:110,dur:.7,v:.035,a:.06,lp:700,wob:11,wobA:20,dest:AU.amb,pan:Math.random()*1.6-.8});},
+ slam(t){nz(t,{ft:'lowpass',f:140,dur:.5,v:.55,dest:AU.amb,pan:Math.random()*1.6-.8});},
+ hover(){voice(now(),1500,{type:'sine',dur:.04,v:.012});},
+ blip(deep){voice(now(),deep?150+Math.random()*20:420+Math.random()*60,{type:deep?'square':'triangle',dur:.035,v:deep?.012:.01,lp:deep?700:2500});},
  glass(){const t=now();[88,93,96,100,105].forEach((m,i)=>voice(t+i*.08,mtof(m),{dur:1.4,v:.045,a:.003}));},
  tick(t,hi){nz(t,{ft:'highpass',f:hi?3500:2600,dur:.025,v:.35,dest:AU.amb});},
  drip(t){voice(t,1400,{to:600,dur:.14,v:.12,dest:AU.amb,pan:.1});},
@@ -331,7 +353,8 @@ function setAmb(room){
  AU.loops=[];AU.an={};
  const A=x=>AU.loops.push(x);
  A(loopNoise({ft:'lowpass',f:180,v:.05}));
- if(room==='living')A(loopNoise({f:3200,q:.6,v:.018}));
+ if(room==='living'){A(loopNoise({f:3200,q:.6,v:.018}));A(loopNoise({f:500,q:.8,v:.035,lfo:.07,lfoA:250}));}
+ if(room==='bed')A(loopOsc(41,.03));
  if(room==='kitchen'){A(loopOsc(50,.035));A(loopOsc(100,.018));}
  if(room==='misha')A(loopNoise({f:450,q:1.4,v:.09,lfo:.12,lfoA:260}));
  if(room==='bath')A(loopNoise({ft:'highpass',f:5000,v:.006}));
@@ -348,6 +371,11 @@ function ambTick(n){
  if(r==='hall'&&S.f.ev2&&!S.f.bedOpen)every('knock',n,9,15,()=>SX.knock());
  if(r==='bed'&&!S.parentsFree)every('mmm',n,3,6,SX.mmm);
  if(S.f.ev1&&!S.f.chase&&S.mode==='play')every('whisper',n,22,40,()=>SX.whisper());
+ if(S.mode==='play'&&!S.f.chase)every('settle',n,15,35,SX.settle);
+ if(S.f.ev1&&!S.f.chase&&S.mode==='play')every('laugh',n,35,70,()=>SX.laugh(Math.random()*1.6-.8));
+ if(S.f.ev2&&!S.f.chase&&S.mode==='play')every('slam',n,40,80,SX.slam);
+ if(r==='bath'&&S.clues.mirror&&!S.f.broken)every('tinks',n,5,11,SX.tinks);
+ if(S.f.chase&&S.mode==='play'){every('breath',n,3,5,()=>SX.breath());every('claugh',n,6,10,()=>SX.laugh(Math.random()*1.6-.8));}
 }
 
 /* ================= DRAWING ================= */
@@ -640,6 +668,8 @@ const DARK=L('It is too dark. You cannot see anything.','Слишком темн
 function interact(id){
  const I=S.items,f=S.f;
  if(S.room==='bath'&&!I.torch&&!f.broken&&['tub','sink','mirror'].includes(id)){say([DARK].concat(I.torch0?[L('Your torch does not work. It needs batteries.','Фонарик не работает. Нужны батарейки.')]:[]));return;}
+ const fx={shoes:'rustle',sofa:'springs',remote:'drawer',clock:'chime',tv:'static',desk:'paper',drawing:'paper',teddy:'squeak',mward:'drawer',mbed:'drawer',tub:'plop',cal:'paper',stove:'kettle',fridge:'fridge',tools:'rattle',front:'handle',beddoor:'handle',pbed:'paper',plant:f.glass?'glass':'rustle'}[id];
+ if(fx)SX[fx]();if(id==='sofa'&&!S.clues.phone)SX.buzz();
  switch(id){
  case 'mike':say([[MIKE,I.tea?L('Where is your tea? Drink it. Drink it now.','Где твой чай? Пей. Пей до дна.'):ML[S.mi++%ML.length]]]);break;
  case 'shoes':say([L('Mom\'s boots. Dad\'s shoes. Their coats are here too.','Мамины сапоги. Папины ботинки. И куртки тоже тут.'),L('They are at the summer house… but their shoes are here?','Они на даче… а обувь дома?')]
@@ -682,7 +712,7 @@ function interact(id){
   else{f.toolsSeen=1;render();say([L('A red tool box. It has a small lock.','Красный ящик с инструментами. На нём маленький замочек.'),L('Through a gap you can see a big hammer inside.','В щёлку видно, что внутри большой молоток.')].concat(tip('smallkey')));}break;
  case 'front':say([f.chase?L('It is locked! He has the key!','Заперто! Ключ у него!'):L('The front door is locked. Jason has the key.','Входная дверь заперта. Ключ у Джейсона.')]);break;
  case 'pbed':say([L('There are two train tickets to the summer house.','На тумбочке два билета на электричку до дачи.'),L('Nobody used them.','Ими никто не воспользовался.')]);break;
- case 'beddoor':SX.lock();say([f.ev2?L('It is locked. Somebody is knocking inside.','Заперто. Внутри кто-то стучит.'):L('It is locked. Jason says there is nothing in there.','Заперто. Джейсон говорит, что там ничего нет.')].concat(tip('key')));break;
+ case 'beddoor':say([f.ev2?L('It is locked. Somebody is knocking inside.','Заперто. Внутри кто-то стучит.'):L('It is locked. Jason says there is nothing in there.','Заперто. Джейсон говорит, что там ничего нет.')].concat(tip('key')));break;
  case 'parents':
   if(S.parentsFree){say([[MOM,L('Break the mirror! Save our son!','Разбей зеркало! Спаси нашего сына!')]]);break;}
   say([L('Jason\'s mom and dad shake their heads. "Mmm! Mmm!"','Мама и папа Джейсона мотают головами: «Ммм! Ммм!»'),L('The ropes are too strong. You need something to cut them.','Верёвки слишком крепкие. Нужно чем-то их разрезать.')].concat(tip('scissors')),hud);break;
@@ -694,7 +724,7 @@ function openBed(){
   when(()=>{SX.sting();S.flick=.8;say([L('A man and a woman are on two chairs. Ropes hold them. There is tape on their mouths.','На двух стульях сидят мужчина и женщина. Они связаны верёвками, рты заклеены скотчем.'),L('It is Jason\'s mom and dad! They did not go away.','Это мама и папа Джейсона! Они никуда не уезжали.')],hud);});});
 }
 function openTeddy(){
- S.f.teddy=1;
+ S.f.teddy=1;SX.snip();
  say([L('You cut the teddy bear open with the scissors. Sorry, Teddy.','Ты разрезаешь мишку ножницами. Прости, мишка.'),()=>{SX.whisper();render();},
   L('Inside there is a tiny key and a note. It is Jason\'s writing — the real Jason:','Внутри маленький ключик и записка. Это почерк Джейсона — настоящего Джейсона:'),
   note(L('"It came out of the mirror. It looks like me, but it is not me. It wants a guest — a new kid for the mirror. Don\'t drink anything it gives you!"','«Оно вышло из зеркала. Оно похоже на меня, но это не я. Оно ждёт гостя — нового ребёнка для зеркала. Не пей ничего, что оно тебе даст!»')),
@@ -716,8 +746,8 @@ function useOn(it,id){
  case 'smallkey>tools':delete I.smallkey;f.toolsOpen=1;SX.lock();render();hud();say([L('The tiny key fits! Click!','Ключик подошёл! Щёлк!'),L('Inside there is a big hammer.','Внутри большой молоток.')],()=>item('hammer'));return;
  case 'key>beddoor':delete I.key;hud();openBed();return;
  case 'hammer>mirror':if(f.chase){breakMirror();return;}say([L('Not now. Jason can hear you. And you do not know the whole truth yet.','Не сейчас. Джейсон услышит. И ты ещё не знаешь всей правды.')]);return;
- case 'tea>plant':delete I.tea;hud();teaPlant();return;
- case 'tea>sink':delete I.tea;hud();say([L('You pour the tea into the sink.','Ты выливаешь чай в раковину.'),()=>SX.glass(),L('It shines like liquid silver… and it does not go down. You can see your face in it.','Он блестит, как жидкое серебро… и не утекает. В нём видно твоё лицо.')],()=>{clue('tea');afterClue();});return;
+ case 'tea>plant':delete I.tea;hud();SX.pour();teaPlant();return;
+ case 'tea>sink':delete I.tea;hud();SX.pour();say([L('You pour the tea into the sink.','Ты выливаешь чай в раковину.'),()=>SX.glass(),L('It shines like liquid silver… and it does not go down. You can see your face in it.','Он блестит, как жидкое серебро… и не утекает. В нём видно твоё лицо.')],()=>{clue('tea');afterClue();});return;
  case 'tea>mike':say([[MIKE,L('Why are you holding it? DRINK IT.','Почему ты не пьёшь? ПЕЙ.')]]);return;
  case 'torch>mike':say([L('You shine the torch on Jason.','Ты светишь фонариком на Джейсона.'),[MIKE,L('Turn it off! TURN IT OFF!','Выключи! ВЫКЛЮЧИ!')],L('On the wall behind him there is no shadow.','На стене за ним нет тени.')]);return;
  case 'torch>mirror':interact('mirror');return;
@@ -745,7 +775,7 @@ function pickSlot(k){
  toast(flat(L(ITEMS[k].en+' — now tap where to use it',ITEMS[k].ru+' — теперь нажми, где применить')));
 }
 function freeParents(){
- const I=S.items;
+ const I=S.items;SX.snip();
  say([L('You cut the ropes with the scissors. You take off the tape.','Ты разрезаешь верёвки ножницами и снимаешь скотч.'),()=>{S.parentsFree=1;render();},
   [MOM,L('Shh! He can hear us…','Тише! Он может услышать…')],
   [MOM,L('That is not our son. Last week Dad found an old mirror. Jason looked into it…','Это не наш сын. На прошлой неделе папа нашёл старое зеркало. Джейсон заглянул в него…')],
@@ -787,7 +817,7 @@ function fillEnd(){
  $('eB').textContent=flat(good?L('Play again','Играть снова'):L('Try again','Ещё раз'));
 }
 function showEnd(good){
- S.mode='end';$('timer').style.display='none';endGood=good;fillEnd();
+ S.mode='end';$('timer').style.display='none';endGood=good;fillEnd();if(good)SX.chime(2);
  $('eB').onclick=good?()=>location.reload():retry;
  $('end').classList.add('on');$('eB').focus();
 }
@@ -852,9 +882,11 @@ sceneEl.addEventListener('click',e=>{
  const h=e.target.closest('[data-id],[data-go]');if(!h)return;
  if(h.dataset.go)go(h.dataset.go);else if(S.sel)useOn(S.sel,h.dataset.id);else interact(h.dataset.id);
 });
+let lastH=null;
 sceneEl.addEventListener('pointerover',e=>{
  const el=$('hint');if(el.dataset.t)return;
  const h=e.target.closest('[data-id],[data-go]');
+ if(h&&!S.dlg&&e.pointerType==='mouse'&&h!==lastH)SX.hover();lastH=h;
  if(h&&!S.dlg&&e.pointerType==='mouse'){const nm=flat(h.dataset.go?NAMES[h.dataset.go]:HN[h.dataset.id]);el.textContent=S.sel&&h.dataset.id?flat(ITEMS[S.sel])+' → '+nm:nm;el.classList.add('on');}else el.classList.remove('on');
 });
 sceneEl.addEventListener('pointerleave',()=>{if(!$('hint').dataset.t)$('hint').classList.remove('on');});
@@ -881,7 +913,8 @@ let last=performance.now();
 function loop(t){
  const dt=Math.min(.05,(t-last)/1000);last=t;
  S.flick=Math.max(0,S.flick-dt);S.flash=Math.max(0,S.flash-dt*.7);
- if(S.dlg&&shown<full.length){shown=Math.min(full.length,shown+dt*50);if(shown>=full.length)finishLine();else txtEl.textContent=full.slice(0,shown|0);}
+ if(S.dlg&&shown<full.length){const ps=shown|0;shown=Math.min(full.length,shown+dt*50);
+  if((shown|0)>ps&&(shown|0)%3===0&&cur&&cur[2]!=='scream'&&full[shown|0]&&full[shown|0]!==' ')SX.blip(cur[0]===MIKE);if(shown>=full.length)finishLine();else txtEl.textContent=full.slice(0,shown|0);}
  if(S.f.chase&&S.mode==='play'&&!S.dlg&&!S.code&&!S.jr){
   const before=S.ct;S.ct-=dt;const k=Math.max(0,S.ct/S.ctMax);
   S.fs-=dt;if(S.fs<=0){SX.step(now(),.25+.7*(1-k),Math.random()*1.4-.7);S.fs=.28+k*.7;}
