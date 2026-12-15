@@ -241,11 +241,12 @@ const HN={mike:L('Jason','Джейсон','Jason'),shoes:L('Shoes and coats','О
  clock:L('Wall clock','Часы','Reloj de pared'),tv:L('TV','Телевизор','Tele'),shelf:L('Family photo','Семейное фото','Foto de familia'),sofa:L('Sofa','Диван','Sofá'),drawing:L("Jason's drawing",'Рисунок Джейсона','Dibujo de Jason'),mward:L('Wardrobe','Шкаф','Armario'),
  mbed:L("Jason's bed",'Кровать Джейсона','Cama de Jason'),cbox:L('Metal box','Железная шкатулка','Caja de metal'),teddy:L('Teddy bear','Плюшевый мишка','Osito de peluche'),desk:L('Desk','Письменный стол','Escritorio'),mbox:L('Music box','Музыкальная шкатулка','Caja de música'),tub:L('Bath','Ванна','Bañera'),sink:L('Sink','Раковина','Lavabo'),
  mirror:L('Big mirror','Большое зеркало','Espejo grande'),stove:L('Cooker and kettle','Плита и чайник','Cocina y tetera'),cal:L('Calendar','Календарь','Calendario'),fridge:L('Fridge','Холодильник','Nevera'),pbed:L('Nightstand','Тумбочка','Mesita de noche'),parents:L('The people on the chairs','Люди на стульях','Las personas en las sillas')};
-HN.remote=L('TV remote','Пульт от телевизора','Mando de la tele');HN.plant=L('Plant','Цветок','Planta');
+HN.mwrite=L('Strange letters','Странные буквы','Letras raras');HN.stash=L('Your things','Твои вещи','Tus cosas');HN.remote=L('TV remote','Пульт от телевизора','Mando de la tele');HN.plant=L('Plant','Цветок','Planta');
 NAMES.secret=L('Secret room','Тайная комната','Cuarto secreto');NAMES.attic=L('Attic','Чердак','Desván');NAMES.up=L('Upstairs','Второй этаж','Piso de arriba');
 Object.assign(HN,{trap:L('Door in the ceiling','Люк в потолке','Puerta en el techo'),bulb:L('Light bulb','Лампочка','Bombilla'),trunk:L('Old trunk','Старый сундук','Baúl viejo'),jars:L('Jars on a shelf','Банки на полке','Tarros en una estantería'),mspot:L('Clean place on the wall','Чистое место на стене','Sitio limpio en la pared'),pipes:L('Old roof beams','Старые балки','Vigas viejas del tejado')});
 /* Version history: newest first. Add a line here with every update. */
 const VERSIONS=[
+ ['17.1','15.12.2026',L('HARD: backwards writing in the secret room (read it in a mirror shard); the photo is torn into 4 pieces — one hides in the mirror\'s reflection, one in Jason\'s pocket','ХАРД: надпись задом наперёд в тайной комнате (читай через осколок зеркала); фото порвано на 4 кусочка — один прячется в отражении зеркала, другой в кармане Джейсона','DIFÍCIL: escritura al revés en el cuarto secreto (léela con un trozo de espejo); la foto está rota en 4 trozos — uno se esconde en el reflejo del espejo, otro en el bolsillo de Jason')],
  ['17','15.12.2026',L('HARD mode (choose it on the title screen): knock code from the bedroom, two locks on the tool box, a song for the music box, and Jason walks around the house and takes your things','Режим ХАРД (выбирается на заставке): код стуком из спальни, два замка на ящике с инструментами, песенка для шкатулки, а Джейсон ходит по дому и отбирает вещи','Modo DIFÍCIL (elígelo al inicio): código con golpes desde el dormitorio, dos candados en la caja de herramientas, una canción para la caja de música, y Jason camina por la casa y te quita cosas')],
  ['16.10','15.12.2026',L('The mouse always gives you its half of the photo, even if you visit it before you find the first half','Мышка всегда отдаёт свою половинку фото, даже если прийти к ней раньше, чем найдена первая половинка','El ratón siempre te da su mitad de la foto, aunque vayas antes de encontrar la primera mitad')],
  ['16.9','15.12.2026',L('Spanish version! Languages now: English, Русский, Español (the mixed English + Russian mode is gone)','Испанская версия! Теперь языки: English, Русский, Español (смешанный режим английский + русский убран)','¡Versión en español! Idiomas: English, Русский, Español (el modo mixto inglés + ruso ya no está)')],
@@ -1033,16 +1034,28 @@ const DARK=L('It is too dark. You cannot see anything.','Слишком темн
 let HARD=false;try{HARD=localStorage.getItem('nih-hard')==='1';}catch(e){}
 const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
 /* idea 1: the parents knock the tool box code (three groups of knocks) */
+const MW=L('DAY FIRST|THEN MONTH','СНАЧАЛА ЧИСЛО|ПОТОМ МЕСЯЦ','PRIMERO EL DÍA|LUEGO EL MES');
 const KN=[rnd(2,5),rnd(1,4),rnd(2,5)];
 function knockCode(){const t=now()+.3;let x=t;KN.forEach(n=>{for(let i=0;i<n;i++){SX.knock1(x);x+=.36;}x+=1.2;});return x-t;}
 const TOOLLOCK={len:3,t:L('The second lock','Второй замок','El segundo candado'),p:L('Three numbers. Somebody in this house knows them…','Три цифры. Кто-то в этом доме их знает…','Tres números. Alguien en esta casa los sabe…'),
  ok:c=>c===KN.join(''),
  done(){S.f.toolsOpen=1;SX.lock();render();say([L('Click! The second lock opens too.','Щёлк! Второй замок тоже открылся.','¡Clic! El segundo candado también se abre.'),L('Inside there is a big hammer.','Внутри большой молоток.','Dentro hay un martillo grande.')],()=>item('hammer'));}};
+/* ideas 5+8: in HARD the photo is torn into 4 pieces, each with one digit */
+function applyHard(){
+ if(!HARD)return;const m=p2(BM),d=p2(BD),pm=L('piece of photo (month)','кусочек фото (месяц)','trozo de foto (mes)'),pd=L('piece of photo (day)','кусочек фото (число)','trozo de foto (día)');
+ Object.assign(ITEMS,{photo1:pm,photo3:pm,photo2:pd,photo4:pd});
+ Object.assign(ITEM_D,{photo1:L('A piece of the photo. On the back: "month '+m[0]+'…"','Кусочек фото. На обороте: «месяц '+m[0]+'…»','Un trozo de la foto. Detrás: «mes '+m[0]+'…»'),
+  photo3:L('A piece of the photo from behind the tile: "…'+m[1]+'" — the end of the month.','Кусочек фото из-за плитки: «…'+m[1]+'» — конец месяца.','Un trozo de la foto de detrás del azulejo: «…'+m[1]+'» — el final del mes.'),
+  photo2:L('A piece of the photo from the mouse: "day '+d[0]+'…"','Кусочек фото от мышки: «число '+d[0]+'…»','Un trozo de la foto del ratón: «día '+d[0]+'…»'),
+  photo4:L('A piece of the photo from Jason\'s pocket: "…'+d[1]+'" — the end of the day.','Кусочек фото из кармана Джейсона: «…'+d[1]+'» — конец числа.','Un trozo de la foto del bolsillo de Jason: «…'+d[1]+'» — el final del día.')});
+ ICON.photo1=`<g transform="rotate(-8 32 32)">${phHalf('l',m[0]+'·')}</g>`;ICON.photo3=`<g transform="rotate(5 32 32)">${phHalf('r','·'+m[1])}</g>`;
+ ICON.photo2=`<g transform="rotate(7 32 32)">${phHalf('l',d[0]+'·')}</g>`;ICON.photo4=`<g transform="rotate(-6 32 32)">${phHalf('r','·'+d[1])}</g>`;
+}
 /* idea 2: four bells in the music box; Jason hums the melody */
 const BELLS=[67,71,74,79];
 const MELH=(()=>{const a=[];while(a.length<5){const n=rnd(0,3);if(n!==a[a.length-1])a.push(n);}return a;})();
 let bseq=[];
-function hum(){const t=now()+.2;MELH.forEach((n,i)=>{voice(t+i*.55,mtof(BELLS[n]-12),{type:'triangle',dur:.5,v:.09,a:.06,lp:900,wob:5,wobA:3,dest:AU.sfx,pan:-.2});});}
+function hum(){S.humT=Date.now()+8000;const t=now()+.2;MELH.forEach((n,i)=>{voice(t+i*.55,mtof(BELLS[n]-12),{type:'triangle',dur:.5,v:.09,a:.06,lp:900,wob:5,wobA:3,dest:AU.sfx,pan:-.2});});}
 function openBells(){S.code=true;bseq=[];$('bells').classList.add('on');}
 function closeBells(){S.code=false;$('bells').classList.remove('on');}
 function bell(n){
@@ -1071,6 +1084,8 @@ setInterval(patrol,1000);
 function extras(){
  let s='';
  if(S.room==='kitchen'&&S.stash.length&&S.mikeAt!==S.room)s+=hot('stash',`<rect x="740" y="560" width="${80*S.stash.length+30}" height="110" fill="transparent"/>`+S.stash.map((k,i)=>`<g transform="translate(${755+i*80} 575) scale(1.25)">${ICON[k]}</g>`).join(''));
+ /* idea 4: backwards writing on the secret room wall, readable only in the mirror shard */
+ if(HARD&&S.room==='secret'){const w=one(MW).split('|');s+=hot('mwrite',hz('960,385 1280,385 1280,535 960,535')+`<g transform="translate(2240 0) scale(-1 1)" font-family="Neucha,cursive" font-size="30" fill="#d9cdb8" opacity=".55" text-anchor="middle">`+w.map((l,i)=>`<text x="1120" y="${440+i*42}">${l}</text>`).join('')+'</g>');}
  return s;
 }
 
@@ -1084,7 +1099,7 @@ function interact(id){
  case 'shoes':say([L('Mom\'s boots. Dad\'s shoes. Their coats are here too.','Мамины сапоги. Папины ботинки. И куртки тоже тут.','Las botas de mamá. Los zapatos de papá. Sus abrigos también están aquí.'),L('They are at the summer house… but their shoes are here?','Они на даче… а обувь дома?','Están en la casa de campo… ¿pero sus zapatos están aquí?')]
    .concat(f.torch0?[]:[L('In Dad\'s coat pocket you find a torch. It does not work.','В кармане папиной куртки лежит фонарик. Он не работает.','En el bolsillo del abrigo de papá encuentras una linterna. No funciona.')]),
   ()=>{clue('shoes');if(!f.torch0){f.torch0=1;item('torch0');}afterClue();});break;
- case 'shelf':say([L('A family photo: Mom, Dad and Jason.','Семейное фото: мама, папа и Джейсон.','Una foto de familia: mamá, papá y Jason.'),()=>SX.creak(),L('Somebody crossed out Jason\'s face with a black pen.','Кто-то зачеркнул лицо Джейсона чёрной ручкой.','Alguien tachó la cara de Jason con un boli negro.'),L('You turn it over. The photo is torn! Only half is left.','Ты переворачиваешь фото. Оно порвано! Осталась только половинка.','Le das la vuelta. ¡La foto está rota! Solo queda la mitad.'),note(L('"Our Jason. Birthday: month '+p2(BM)+', day…"','«Наш Джейсон. День рождения: месяц '+p2(BM)+', число…»','«Nuestro Jason. Cumpleaños: mes '+p2(BM)+', día…»')),L('The rest is gone. The edge has little teeth marks. A mouse?','Дальше оторвано. На краю следы маленьких зубок. Мышь?','El resto no está. El borde tiene marcas de dientecitos. ¿Un ratón?'),L('You put the half of the photo in your backpack.','Ты кладёшь половинку фото в рюкзак.','Guardas la mitad de la foto en la mochila.')],()=>{clue('photo');if(!S.f.box)item('photo1');afterClue();});break;
+ case 'shelf':say([L('A family photo: Mom, Dad and Jason.','Семейное фото: мама, папа и Джейсон.','Una foto de familia: mamá, papá y Jason.'),()=>SX.creak(),L('Somebody crossed out Jason\'s face with a black pen.','Кто-то зачеркнул лицо Джейсона чёрной ручкой.','Alguien tachó la cara de Jason con un boli negro.'),L('You turn it over. The photo is torn! Only half is left.','Ты переворачиваешь фото. Оно порвано! Осталась только половинка.','Le das la vuelta. ¡La foto está rota! Solo queda la mitad.'),note(HARD?L('"Our Jason. Birthday: month '+p2(BM)[0]+'…"','«Наш Джейсон. День рождения: месяц '+p2(BM)[0]+'…»','«Nuestro Jason. Cumpleaños: mes '+p2(BM)[0]+'…»'):L('"Our Jason. Birthday: month '+p2(BM)+', day…"','«Наш Джейсон. День рождения: месяц '+p2(BM)+', число…»','«Nuestro Jason. Cumpleaños: mes '+p2(BM)+', día…»')),L('The rest is gone. The edge has little teeth marks. A mouse?','Дальше оторвано. На краю следы маленьких зубок. Мышь?','El resto no está. El borde tiene marcas de dientecitos. ¿Un ratón?'),L('You put the half of the photo in your backpack.','Ты кладёшь половинку фото в рюкзак.','Guardas la mitad de la foto en la mochila.')],()=>{clue('photo');if(!S.f.box)item('photo1');afterClue();});break;
  case 'sofa':say([L('There is a phone on the sofa. It is Mom\'s phone.','На диване лежит телефон. Это мамин телефон.','Hay un móvil en el sofá. Es el móvil de mamá.'),L('There is a message to Dad. She did not send it:','В нём сообщение папе. Мама так и не отправила его:','Hay un mensaje para papá. No lo envió:'),note(L('"He is not our son. Look at his eyes. He never blinks."','«Это не наш сын. Посмотри на его глаза. Он не моргает»','«No es nuestro hijo. Mírale los ojos. Nunca parpadea».'))],()=>{clue('phone');afterClue();});break;
  case 'remote':if(f.bat)say([L('The TV remote. There are no batteries in it now.','Пульт от телевизора. Батареек в нём больше нет.','El mando de la tele. Ya no tiene pilas.')]);
   else say([L('The TV remote.','Пульт от телевизора.','El mando de la tele.'),L('You open it and take out the batteries.','Ты открываешь его и достаёшь батарейки.','Lo abres y sacas las pilas.')],()=>{f.bat=1;item('batteries');});break;
@@ -1103,6 +1118,7 @@ function interact(id){
   if(f.teddy){say([L('Poor teddy. It is empty now.','Бедный мишка. Теперь он пустой.','Pobre osito. Ahora está vacío.')]);break;}
   say([L('Jason\'s teddy bear. It is looking right at you.','Плюшевый мишка Джейсона. Он смотрит прямо на тебя.','El osito de Jason. Te está mirando.'),L('You turn it to the wall. You look away…','Ты отворачиваешь его к стене. Отводишь взгляд…','Lo giras hacia la pared. Miras a otro lado…'),()=>SX.creak(),L('…and it is looking at you again.','…а он снова смотрит на тебя.','…y te vuelve a mirar.'),
    L('It is heavy. There is something hard inside it. You need to cut it open.','Он тяжёлый. Внутри что-то твёрдое. Его надо разрезать.','Pesa. Dentro hay algo duro. Tienes que abrirlo cortando.')].concat(tip('scissors')));break;
+ case 'mwrite':if(I.shard){useOn('shard','mwrite');return;}say([L('Strange scratched letters. You cannot read them. They look… backwards.','Странные процарапанные буквы. Их не прочитать. Они какие-то… задом наперёд.','Letras raras rayadas. No puedes leerlas. Parecen… al revés.')]);break;
  case 'stash':S.stash.forEach(k=>S.items[k]=1);S.stash=[];SX.pick();hud();render();say([L('You take your things back from the table. Quick, before he sees!','Ты забираешь свои вещи со стола. Быстро, пока он не видит!','Recuperas tus cosas de la mesa. ¡Rápido, antes de que te vea!')]);break;
  case 'mbox':if(HARD&&!f.mboxOpen){say([L('A music box. Inside there are four little bells.','Музыкальная шкатулка. Внутри четыре маленьких колокольчика.','Una caja de música. Dentro hay cuatro campanitas.'),L('Maybe they play a song? Which song?','Может, на них можно сыграть песенку? Но какую?','¿Quizás tocan una canción? ¿Cuál?')],openBells);break;}if(HARD){say([L('The music box is open. The bottom is empty now.','Шкатулка открыта. Двойное дно теперь пустое.','La caja de música está abierta. El fondo ya está vacío.')]);break;}say([L('A music box. You open it…','Музыкальная шкатулка. Ты открываешь её…','Una caja de música. La abres…'),()=>SX.musicBox(),L('It plays a sad song. The little dancer has no face.','Играет грустная песенка. У маленькой балерины нет лица.','Suena una canción triste. La bailarina no tiene cara.')]);break;
  case 'mward':say([L('Jason\'s clothes are in the wardrobe.','В шкафу одежда Джейсона.','La ropa de Jason está en el armario.'),L('One shirt is wet and very cold. Cold like glass.','Одна рубашка мокрая и ледяная. Холодная, как стекло.','Una camisa está mojada y muy fría. Fría como el cristal.')].concat(f.ev1?[L('In the dark gap… two little lights. Eyes? You blink. They are gone.','В тёмной щели… два огонька. Глаза? Ты моргаешь — их уже нет.','En el hueco oscuro… dos lucecitas. ¿Ojos? Parpadeas. Ya no están.')]:[]).concat(f.secret?[]:[()=>SX.whisper(),L('Cold air comes from the back of the wardrobe. Is there something behind it? It is too dark to see.','Из глубины шкафа тянет холодом. Там что-то есть? Слишком темно, не видно.','Sale aire frío del fondo del armario. ¿Hay algo detrás? Está demasiado oscuro para ver.')].concat(I.torch?tip('torch'):I.torch0?[L('Your torch does not work yet.','Твой фонарик пока не работает.','Tu linterna todavía no funciona.')]:[])));break;
@@ -1135,7 +1151,7 @@ function interact(id){
    say([hole,()=>SX.squeak(),L('Squeak! The mouse runs away.','Пи-пи! Мышка убегает.','¡Iii! El ratón sale corriendo.'),
     known?L('In its nest there is a piece of paper. It is the other half of the photo!','В её гнёздышке лежит клочок бумаги. Это вторая половинка фотографии!','En su nido hay un trozo de papel. ¡Es la otra mitad de la foto!')
      :L('In its nest there is a piece of paper. It is half of a torn photo!','В её гнёздышке лежит клочок бумаги. Это половинка порванной фотографии!','En su nido hay un trozo de papel. ¡Es la mitad de una foto rota!'),
-    note(L('"…day '+p2(BD)+'."','«…число '+p2(BD)+'»','«…día '+p2(BD)+'»')),
+    note(HARD?L('"…day '+p2(BD)[0]+'…"','«…число '+p2(BD)[0]+'…»','«…día '+p2(BD)[0]+'…»'):L('"…day '+p2(BD)+'."','«…число '+p2(BD)+'»','«…día '+p2(BD)+'»')),
     known?L('You take it. Now you can put the two halves together in your backpack.','Ты забираешь её. Теперь в рюкзаке можно сложить две половинки вместе.','Te lo llevas. Ahora puedes juntar las dos mitades en la mochila.')
      :L('You take it. Where is the other half?','Ты забираешь её. А где же вторая половинка?','Te lo llevas. ¿Dónde está la otra mitad?')],
     ()=>{clue('scrap');if(!f.box)item('photo2');afterClue();});break;}
@@ -1146,6 +1162,7 @@ function interact(id){
  case 'cbox':if(f.box)say([L('The metal box is open and empty.','Железная шкатулка открыта и пуста.','La caja de metal está abierta y vacía.')]);else say([L('A metal box on the floor. It was under Jason\'s bed before!','На полу железная шкатулка. Раньше она стояла под кроватью Джейсона!','Una caja de metal en el suelo. ¡Antes estaba debajo de la cama de Jason!'),L('It has a code lock: four numbers.','На ней кодовый замок на четыре цифры.','Tiene un candado de código: cuatro números.')],openCode);break;
  case 'mirror':
   if(f.chase){say([L('Quick! Break it!','Скорее! Разбей его!','¡Rápido! ¡Rómpelo!')].concat(I.hammer?tip('hammer'):[L('You need the hammer! It is in the tool box downstairs, in the hallway.','Нужен молоток! Он в ящике с инструментами внизу, в коридоре.','¡Necesitas el martillo! Está en la caja de herramientas de abajo, en el pasillo.')]));break;}
+  if(HARD&&S.clues.mirror&&!f.refl){f.refl=1;say([L('You look into the mirror again. Your shadow… and the bathroom behind it.','Ты снова смотришь в зеркало. Твоя тень… и ванная за ней.','Vuelves a mirar el espejo. Tu sombra… y el baño detrás.'),()=>SX.glass(),L('In the reflection, there is a little box on the shelf above the sink. But on the real shelf there is NOTHING.','В отражении на полке над раковиной стоит маленькая коробочка. А на настоящей полке — НИЧЕГО.','En el reflejo hay una cajita en la estantería sobre el lavabo. Pero en la estantería de verdad NO HAY NADA.'),L('You touch the wall under the real shelf… one tile is loose! Behind it there is a piece of the photo.','Ты трогаешь стену под настоящей полкой… одна плитка шатается! За ней кусочек фотографии.','Tocas la pared bajo la estantería de verdad… ¡un azulejo se mueve! Detrás hay un trozo de la foto.')],()=>item('photo3'));break;}
   if(S.clues.mirror){say([L('In the mirror you see only your shadow. It is dark. It does not move when you move.','В зеркале только твоя тень. Тёмная. Она не двигается, когда двигаешься ты.','En el espejo solo ves tu sombra. Es oscura. No se mueve cuando tú te mueves.'),L('You don\'t want to look again.','Тебе не хочется снова туда смотреть.','No quieres volver a mirar.')]);break;}
   say([L('A big old mirror. There is a white sheet on it.','Большое старое зеркало. Оно завешено белой простынёй.','Un espejo grande y viejo. Tiene una sábana blanca encima.'),L('You lift the sheet a little…','Ты чуть-чуть приподнимаешь простыню…','Levantas un poco la sábana…'),()=>{SX.sting();S.flick=1.2;f.peek=1;render();},
    L('Jason is in the mirror! He is scared. He hits the glass and shouts, but you cannot hear him.','В зеркале Джейсон! Ему страшно. Он стучит по стеклу и кричит, но ничего не слышно.','¡Jason está en el espejo! Tiene miedo. Golpea el cristal y grita, pero no lo oyes.'),
@@ -1153,7 +1170,11 @@ function interact(id){
  case 'tub':say([L('The bath is dry and dusty. Nobody uses it.','Ванна сухая и пыльная. Ею давно никто не пользуется.','La bañera está seca y llena de polvo. Nadie la usa.')]);break;
  case 'sink':if(f.sc)say([L('Drip… drip… There is nothing more here.','Кап… кап… Здесь больше ничего нет.','Plic… plic… Aquí no hay nada más.')]);else say([L('Drip… drip… drip…','Кап… кап… кап…','Plic… plic… plic…'),L('Under the sink you find scissors.','Под раковиной лежат ножницы.','Debajo del lavabo encuentras unas tijeras.')],()=>{f.sc=1;item('scissors');});break;
  case 'cal':say([L('A calendar. All the days from November 6 are crossed out in red.','Календарь. Все дни с 6 ноября зачёркнуты красным.','Un calendario. Todos los días desde el 6 de noviembre están tachados en rojo.'),L('Today has big red letters:','На сегодняшнем дне большие красные буквы:','Hoy tiene letras rojas y grandes:'),note(L('"GUEST. NEW ME."','«ГОСТЬ. НОВЫЙ Я»','«INVITADO. NUEVO YO».'))].concat(mikeNear()?[[MIKE,L('It is just a calendar. Don\'t touch my things.','Это просто календарь. Не трогай мои вещи.','Solo es un calendario. No toques mis cosas.')]]:[]),()=>{clue('cal');afterClue();});break;
- case 'stove':say([L('There is a kettle on the cooker. It is cold.','На плите чайник. Он холодный.','Hay una tetera en la cocina. Está fría.'),L('The cooker is not on.','Плита даже не включена.','La cocina no está encendida.')].concat(mikeNear()?[[MIKE,L('The tea is almost ready. Wait a little.','Чай почти готов. Подожди ещё чуть-чуть.','El té está casi listo. Espera un poco.')]]:[]));break;
+ case 'stove':if(HARD&&mikeNear()&&!f.pocket){
+   if(Date.now()<(S.humT||0)){f.pocket=1;say([L('Jason hums and looks at the kettle. A piece of paper sticks out of his pocket…','Джейсон напевает и смотрит на чайник. Из его кармана торчит бумажка…','Jason tararea y mira la tetera. Un papel sale de su bolsillo…'),L('Slowly… slowly… You take it! He did not notice.','Медленно… медленно… Ты вытаскиваешь её! Он не заметил.','Despacio… despacio… ¡Lo sacas! No se dio cuenta.')],()=>item('photo4'));}
+   else{SX.sting();S.pc=Math.min(S.pc,20);say([L('A piece of paper sticks out of Jason\'s pocket. You reach for it…','Из кармана Джейсона торчит бумажка. Ты тянешь руку…','Un papel sale del bolsillo de Jason. Alargas la mano…'),[MIKE,L('What are you doing?','Что ты делаешь?','¿Qué haces?')],L('He turns around too fast. Maybe when he is busy humming his song…','Он слишком быстро оборачивается. Может, когда он занят своей песенкой…','Se da la vuelta muy rápido. Quizás cuando esté ocupado tarareando…')]);}
+   break;}
+  say([L('There is a kettle on the cooker. It is cold.','На плите чайник. Он холодный.','Hay una tetera en la cocina. Está fría.'),L('The cooker is not on.','Плита даже не включена.','La cocina no está encendida.')].concat(mikeNear()?[[MIKE,L('The tea is almost ready. Wait a little.','Чай почти готов. Подожди ещё чуть-чуть.','El té está casi listo. Espera un poco.')]]:[]));break;
  case 'fridge':say([L('The fridge is almost empty. There is only some milk.','Холодильник почти пустой. Только пакет молока.','La nevera está casi vacía. Solo hay un poco de leche.'),L('The milk is one week old.','Молоко стоит уже неделю.','La leche es de hace una semana.')]);break;
  case 'tools':if(HARD&&!f.toolsOpen){if(f.toolsKey){say([L('The second lock has three numbers.','На втором замке три цифры.','El segundo candado tiene tres números.')],()=>openCode(TOOLLOCK));}else{f.toolsSeen=1;render();say([L('A red tool box. It has TWO locks: a small key lock and a number lock.','Красный ящик с инструментами. На нём ДВА замка: маленький под ключик и кодовый.','Una caja de herramientas roja. Tiene DOS candados: uno pequeño de llave y otro de números.'),L('Through a gap you can see a big hammer inside.','В щёлку видно, что внутри большой молоток.','Por una rendija ves un martillo grande dentro.')].concat(tip('smallkey')));}break;}
  if(f.toolsOpen)say([L('Nails and tape. Nothing more.','Гвозди и изолента. Больше ничего.','Clavos y cinta. Nada más.')]);
@@ -1191,6 +1212,7 @@ function useOn(it,id){
  switch(it+'>'+id){
  case 'scissors>teddy':if(f.teddy)break;openTeddy();return;
  case 'scissors>parents':if(S.parentsFree)break;freeParents();return;
+ case 'shard>mwrite':S.f.mread=1;SX.glass();SX.clue();say([L('You look at the letters in the mirror shard. Now you can read them!','Ты смотришь на буквы через осколок зеркала. Теперь их можно прочитать!','Miras las letras en el trozo de espejo. ¡Ahora puedes leerlas!'),note(L('"The box code: DAY FIRST, THEN MONTH. — J."','«Код шкатулки: СНАЧАЛА ЧИСЛО, ПОТОМ МЕСЯЦ. — Д.»','«El código de la caja: PRIMERO EL DÍA, LUEGO EL MES. — J.»')),L('The letters were written from the other side of a mirror. By the real Jason?','Буквы писали с той стороны зеркала. Настоящий Джейсон?','Las letras se escribieron desde el otro lado de un espejo. ¿El Jason de verdad?')]);return;
  case 'smallkey>tools':if(HARD){delete I.smallkey;f.toolsKey=1;SX.lock();render();hud();say([L('The tiny key opens the first lock! Click!','Ключик открыл первый замок! Щёлк!','¡La llave pequeñita abre el primer candado! ¡Clic!'),L('But there is a second lock with three numbers.','Но есть ещё второй замок — на три цифры.','Pero hay un segundo candado de tres números.')],()=>openCode(TOOLLOCK));return;}delete I.smallkey;f.toolsOpen=1;SX.lock();render();hud();say([L('The tiny key fits! Click!','Ключик подошёл! Щёлк!','¡La llave pequeñita encaja! ¡Clic!'),L('Inside there is a big hammer.','Внутри большой молоток.','Dentro hay un martillo grande.')],()=>item('hammer'));return;
  case 'key>beddoor':delete I.key;hud();openBed();return;
  case 'hammer>mirror':if(f.chase){breakMirror();return;}say([L('Not now. Jason can hear you. And you do not know the whole truth yet.','Не сейчас. Джейсон услышит. И ты ещё не знаешь всей правды.','Ahora no. Jason puede oírte. Y todavía no sabes toda la verdad.')]);return;
@@ -1212,6 +1234,12 @@ function useOn(it,id){
  SX.wrong();say([WR[Math.random()*WR.length|0]]);
 }
 function combine(a,b){
+ if(HARD&&/^photo\d$/.test(a)&&/^photo\d$/.test(b)){
+  const have=['photo1','photo2','photo3','photo4'].filter(k=>S.items[k]);
+  if(have.length<4){SX.paper();say([L('You put the pieces together… but some are missing. You have '+have.length+' of 4.','Ты складываешь кусочки… но некоторых не хватает. У тебя '+have.length+' из 4.','Juntas los trozos… pero faltan algunos. Tienes '+have.length+' de 4.')]);return;}
+  have.forEach(k=>delete S.items[k]);S.items.photo=1;S.newIt='photo';SX.paper();SX.clue();hud();
+  say([L('All four pieces fit together. The whole photo!','Все четыре кусочка сошлись. Целое фото!','Las cuatro piezas encajan. ¡La foto entera!'),note(L('"Our Jason. Birthday: month '+p2(BM)+', day '+p2(BD)+'."','«Наш Джейсон. День рождения: месяц '+p2(BM)+', число '+p2(BD)+'»','«Nuestro Jason. Cumpleaños: mes '+p2(BM)+', día '+p2(BD)+'».'))]);return;
+ }
  if([a,b].sort().join('+')==='photo1+photo2'){
   delete S.items.photo1;delete S.items.photo2;S.items.photo=1;S.newIt='photo';SX.paper();SX.clue();hud();
   say([L('You put the two halves together. The whole photo!','Ты складываешь две половинки. Целое фото!','Juntas las dos mitades. ¡La foto entera!'),note(L('"Our Jason. Birthday: month '+p2(BM)+', day '+p2(BD)+'."','«Наш Джейсон. День рождения: месяц '+p2(BM)+', число '+p2(BD)+'»','«Nuestro Jason. Cumpleaños: mes '+p2(BM)+', día '+p2(BD)+'».'))]);return;
@@ -1300,9 +1328,10 @@ const kp=['1','2','3','4','5','6','7','8','9','⌫','0','OK'];
 $('keys').innerHTML=kp.map(k=>`<button data-c="${k}">${k}</button>`).join('');
 $('keys').addEventListener('click',e=>{const b=e.target.closest('button');if(b)press(b.dataset.c);});
 let CK=null;
-const BOXLOCK={len:4,t:UI.box,p:UI.boxp,ok:c=>CODES.includes(c),
- hint(){const I=S.items,m=I.photo||I.photo1,d=I.photo||I.photo2;const M=m?p2(BM):'?',D=d?p2(BD):'?';return (m||d)?flat(L('Your photo: month '+M+', day '+D,'Твоё фото: месяц '+M+', число '+D,'Tu foto: mes '+M+', día '+D)):'';},
- done(){S.f.box=1;delete S.items.photo;delete S.items.photo1;delete S.items.photo2;hud();SX.lock();say([L('Click! The box opens.','Щёлк! Шкатулка открылась.','¡Clic! La caja se abre.'),L('Inside there is an old key. It says "Bedroom".','Внутри старый ключ с биркой «Спальня».','Dentro hay una llave vieja. Pone «Dormitorio».')],()=>item('key'));}};
+const BOXLOCK={len:4,t:UI.box,p:UI.boxp,ok:c=>HARD?c===p2(BD)+p2(BM):CODES.includes(c),
+ hint(){const I=S.items,m=I.photo||I.photo1,d=I.photo||I.photo2;let M=m?p2(BM):'?',D=d?p2(BD):'?';
+  if(HARD&&!I.photo){const a=p2(BM),b=p2(BD);M=(I.photo1?a[0]:'?')+(I.photo3?a[1]:'?');D=(I.photo2?b[0]:'?')+(I.photo4?b[1]:'?');if(M+D==='????')return '';}return (m||d)?flat(L('Your photo: month '+M+', day '+D,'Твоё фото: месяц '+M+', число '+D,'Tu foto: mes '+M+', día '+D)):'';},
+ done(){S.f.box=1;['photo','photo1','photo2','photo3','photo4'].forEach(k=>delete S.items[k]);hud();SX.lock();say([L('Click! The box opens.','Щёлк! Шкатулка открылась.','¡Clic! La caja se abre.'),L('Inside there is an old key. It says "Bedroom".','Внутри старый ключ с биркой «Спальня».','Dentro hay una llave vieja. Pone «Dormitorio».')],()=>item('key'));}};
 function openCode(k){CK=k||BOXLOCK;S.code=true;code='';rcode();
  const o=$('code');setT(o.querySelector('h2'),CK.t);setT(o.querySelector('p'),CK.p);$('codeHint').textContent=CK.hint?CK.hint():'';o.classList.add('on');}
 function closeCode(){S.code=false;$('code').classList.remove('on');}
@@ -1314,7 +1343,7 @@ function press(k){
 function check(){
  if(code.length<CK.len)return;
  if(CK.ok(code)){closeCode();CK.done();}
- else{SX.wrong();code='';const d=$('codeD');d.textContent=Ub('no');d.classList.add('bad');}
+ else{SX.wrong();if(HARD&&CK===BOXLOCK&&++S.bw>=2){S.bw=0;S.pc=Math.min(S.pc,7);toast(flat(L('The lock clicks loudly. Did Jason hear it?','Замок громко щёлкает. Джейсон услышал?','El candado hace mucho ruido. ¿Lo oyó Jason?')));}code='';const d=$('codeD');d.textContent=Ub('no');d.classList.add('bad');}
 }
 $('bellK').addEventListener('click',e=>{const b=e.target.closest('button');if(b)bell(+b.dataset.n);});
 $('bBx').onclick=closeBells;
@@ -1359,7 +1388,7 @@ $('bM').onclick=()=>{S.musicOn=!S.musicOn;if(AU.mus)AU.mus.gain.value=S.musicOn?
 $('bS').onclick=()=>{S.soundOn=!S.soundOn;if(AU.sfx){AU.sfx.gain.value=S.soundOn?1:0;AU.amb.gain.value=S.soundOn?.9:0;}hud();};
 const backOf=()=>({secret:'misha',attic:'secret',misha:'up',bath:'up',bed:'up'})[S.room]||'hall';
 $('back').onclick=()=>go(backOf());
-$('bGo').onclick=()=>{aInit();if(AU.c&&AU.c.resume)AU.c.resume();$('start').classList.remove('on');S.mode='play';hud();intro();};
+$('bGo').onclick=()=>{aInit();if(AU.c&&AU.c.resume)AU.c.resume();$('start').classList.remove('on');S.mode='play';applyHard();hud();intro();};
 
 /* ================= INPUT ================= */
 const stage=$('stage');
