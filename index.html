@@ -277,6 +277,7 @@ NAMES.secret=L('Secret room','Тайная комната','Cuarto secreto');NAM
 Object.assign(HN,{trap:L('Door in the ceiling','Люк в потолке','Puerta en el techo'),bulb:L('Light bulb','Лампочка','Bombilla'),trunk:L('Old trunk','Старый сундук','Baúl viejo'),jars:L('Jars on a shelf','Банки на полке','Tarros en una estantería'),mspot:L('Clean place on the wall','Чистое место на стене','Sitio limpio en la pared'),pipes:L('Old roof beams','Старые балки','Vigas viejas del tejado')});
 /* Version history: newest first. Add a line here with every update. */
 const VERSIONS=[
+ ['18.2','15.12.2026',L('Storm: rain runs in every window (drops roll down the glass), rain sounds in every room; lightning flashes and then thunder rolls; the lights flicker all over the house','Гроза: дождь льёт во всех окнах (капли стекают по стеклу), шум дождя в каждой комнате; вспыхивает молния, а за ней гремит гром; свет мигает по всему дому','Tormenta: llueve en todas las ventanas (las gotas resbalan por el cristal), se oye la lluvia en cada habitación; un relámpago y luego un trueno; las luces parpadean en toda la casa')],
  ['18.1','15.12.2026',L('Even scarier: Jason knows what you found, sometimes he says wrong words, the smile in his drawing grows; a fake freeze with a face, a fake menu, the clue counter lies, the real Jason calls from the mirror, the house gets darker with every clue, and a last surprise after the good ending','Ещё страшнее: Джейсон знает, что ты нашёл, иногда путает слова, улыбка на его рисунке растёт; ложное зависание с лицом, фальшивое меню, счётчик улик врёт, настоящий Джейсон зовёт из зеркала, дом темнеет с каждой уликой, и последний сюрприз после хорошего конца','Aún más miedo: Jason sabe lo que encontraste, a veces dice palabras raras, la sonrisa de su dibujo crece; un falso cuelgue con una cara, un menú falso, el contador de pistas miente, el Jason de verdad llama desde el espejo, la casa se oscurece con cada pista, y una última sorpresa tras el final bueno')],
  ['18','15.12.2026',L('SCARIER (in both modes): sudden silence, the house whispers your name (type it on the title screen), the music box plays backwards by itself, breathing behind you, a call from "Mom", words appear on the walls, a figure in the doorway, eyes in the dark, the drawing looks at you, your reflection waves','СТРАШНЕЕ (в обоих режимах): внезапная тишина, дом шепчет твоё имя (впиши его на заставке), шкатулка сама играет задом наперёд, дыхание за спиной, звонок от «Мамы», надписи на стенах, фигура в дверях, глаза в темноте, рисунок смотрит на тебя, отражение машет','MÁS MIEDO (en los dos modos): silencio de repente, la casa susurra tu nombre (escríbelo en la pantalla de inicio), la caja de música suena al revés sola, respiración detrás de ti, una llamada de «Mamá», palabras en las paredes, una figura en la puerta, ojos en la oscuridad, el dibujo te mira, tu reflejo saluda')],
  ['17.5','15.12.2026',L('HARD: no glowing dots and no tips; the chase is shorter, with fake footsteps; for the secret ending find all 4 secrets of Tom (also the chalk wall) and give Tom his father\'s letter','ХАРД: нет светящихся точек и подсказок; погоня короче, и в ней ложные шаги; для секретной концовки найди все 4 тайны Тома (и стену с мелом) и отдай Тому письмо его папы','DIFÍCIL: sin puntos brillantes ni consejos; la persecución es más corta, con pasos falsos; para el final secreto encuentra los 4 secretos de Tom (también la pared de tiza) y dale a Tom la carta de su padre')],
@@ -349,7 +350,7 @@ const MIKE=L('Jason','Джейсон','Jason'),MOM=L("Jason's Mom",'Мама Д�
 /* ================= STATE ================= */
 const S={mode:'title',room:'hall',clues:{},items:{},f:{},dlg:false,code:false,jr:false,flick:0,flash:0,mi:0,
  mikeAt:'hall',ct:CH,ctMax:CH,sel:null,newIt:null,mouse:false,fs:0,hb:0,lx:50,ly:55,music:'calm',musicOn:true,soundOn:true};
-if(location.hostname==='localhost')window.__dev=()=>({S,render,SX,bar,now,AU,interact,useOn,combine,MELH,KN,bell,go,FAKE,SHD,HH,HM,CD,SCP,SCR,openCode,openTeddy,setCode:v=>{code=v;},check});
+if(location.hostname==='localhost')window.__dev=()=>({S,render,SX,bar,now,AU,interact,useOn,combine,MELH,KN,bell,go,FAKE,SHD,HH,HM,CD,SCP,SCR,storm,flickerLights,openCode,openTeddy,setCode:v=>{code=v;},check});
 
 /* ================= AUDIO ================= */
 const AU={c:null,an:{},loops:[]};
@@ -541,6 +542,8 @@ function setAmb(room){
  AU.loops=[];AU.an={};
  const A=x=>AU.loops.push(x);
  A(loopNoise({ft:'lowpass',f:180,v:.05}));
+ /* rain on the roof and windows in every room */
+ {const rv={hall:.7,up:.8,living:1,kitchen:.85,misha:1,bed:.9,bath:.7,secret:.3,attic:1.2}[room]||.6;A(loopNoise({ft:'highpass',f:3500,v:.02*rv}));A(loopNoise({f:1200,q:.6,v:.03*rv,lfo:.13,lfoA:300}));A(loopNoise({ft:'lowpass',f:320,v:.03*rv}));}
  if(room==='living'){A(loopNoise({f:3200,q:.6,v:.018}));A(loopNoise({f:500,q:.8,v:.035,lfo:.07,lfoA:250}));}
  if(room==='bed')A(loopOsc(41,.03));
  if(room==='up')A(loopNoise({f:420,q:1.2,v:.04,lfo:.06,lfoA:150}));
@@ -557,7 +560,7 @@ function ambTick(n){
  if(r==='living')every('tick',n,1,1,t=>{AU.tk=!AU.tk;SX.tick(t,AU.tk);});
  if(r==='bath')every('drip',n,1.2,2.8,SX.drip);
  if(r==='kitchen'&&!S.f.chase)every('clink',n,4,8,SX.clink);
- if(r==='misha')every('thunder',n,14,26,SX.thunder);
+ if(S.mode==='play'){every('storm',n,16,38,()=>storm());every('flk',n,7,16,()=>flickerLights());every('rdrop',n,.4,1.4,t=>{if(WIN[r])nz(t,{ft:'highpass',f:2500+Math.random()*2500,dur:.02,v:.05+Math.random()*.06,pan:Math.random()*1.6-.8,dest:AU.amb});});}
  if(r==='hall')every('creak',n,8,15,()=>SX.creak());
  if(r==='attic'){every('cdrip',n,1.5,3.5,SX.drip);every('pipe',n,9,18,SX.settle);every('cwhisp',n,8,16,()=>SX.whisper(Math.random()*1.6-.8));every('cscut',n,5,10,()=>SX.rustle());}
  if(r==='secret'){every('scuttle',n,4,9,()=>SX.rustle());every('swhisp',n,10,20,()=>SX.whisper(Math.random()*1.6-.8));every('sdrip',n,2,4,SX.drip);}
@@ -1190,8 +1193,47 @@ function scareTick(){
 }
 setInterval(scareTick,1000);
 /* things drawn on top of every room (stash, scary extras) */
+/* ===== STORM: rain in every window, lightning + thunder, flickering lights ===== */
+const WIN={hall:[[72,160,88,175],[1282,250,83,160]],up:[[1302,182,118,228]],living:[[790,175,282,268]],kitchen:[[762,205,206,245]],misha:[[1125,172,235,273]],bed:[[780,160,185,280]],bath:[[885,105,245,83]],attic:[[729,25,164,164,1]]};
+function rainSVG(){
+ const w=WIN[S.room];if(!w)return '';
+ let s='<defs><pattern id="rp1" width="46" height="96" patternUnits="userSpaceOnUse"><path d="M6 0l-3 20M20 32l-3 22M33 8l-2.5 17M41 58l-3 24M13 64l-2 16M28 80l-2 14" stroke="#c4d8ff" stroke-width="1" stroke-linecap="round" opacity=".5"/></pattern>'
+  +'<pattern id="rp2" width="80" height="150" patternUnits="userSpaceOnUse"><path d="M12 0l-6 42M50 66l-6 46M68 22l-5 34" stroke="#e8f1ff" stroke-width="1.7" stroke-linecap="round" opacity=".45"/></pattern>'
+  +'<linearGradient id="rTr" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#cfe0ff" stop-opacity="0"/><stop offset="1" stop-color="#e8f2ff" stop-opacity=".55"/></linearGradient></defs>';
+ w.forEach(([x,y,ww,hh,c],i)=>{
+  const cid='wc'+i;
+  s+=`<clipPath id="${cid}">${c?`<circle cx="${x+ww/2}" cy="${y+hh/2}" r="${ww/2-6}"/>`:`<rect x="${x}" y="${y}" width="${ww}" height="${hh}"/>`}</clipPath><g clip-path="url(#${cid})" pointer-events="none">`
+   +`<rect x="${x}" y="${y}" width="${ww}" height="${hh}" fill="#0b1a33" opacity=".22"/>`
+   +`<rect x="${x-50}" y="${y-96}" width="${ww+100}" height="${hh+96}" fill="url(#rp1)"><animateTransform attributeName="transform" type="translate" from="0 0" to="-14 96" dur=".46s" repeatCount="indefinite"/></rect>`
+   +`<rect x="${x-80}" y="${y-150}" width="${ww+160}" height="${hh+150}" fill="url(#rp2)"><animateTransform attributeName="transform" type="translate" from="0 0" to="-22 150" dur=".32s" repeatCount="indefinite"/></rect>`;
+  /* drops running down the glass */
+  const n=Math.max(3,Math.round(ww*hh/9000));
+  for(let k=0;k<n;k++){const dx=x+6+((k*53+i*31)%97)/97*(ww-12),d=(3+((k*29)%50)/10).toFixed(1),b=(((k*17)%40)/10).toFixed(1),r=1.6+((k*7)%3)*.6;
+   s+=`<g><rect x="${dx-r*.45}" y="${y}" width="${r*.9}" height="18" fill="url(#rTr)"><animate attributeName="y" from="${y-20}" to="${y+hh}" dur="${d}s" begin="${b}s" repeatCount="indefinite"/></rect><circle cx="${dx}" cy="${y}" r="${r}" fill="#eef5ff" opacity=".7"><animate attributeName="cy" from="${y-2}" to="${y+hh+18}" dur="${d}s" begin="${b}s" repeatCount="indefinite"/></circle></g>`;}
+  s+='</g>';
+ });
+ return s;
+}
+function lightOver(){ /* drawn last: lightning glow and the flicker shade; animated without re-render */
+ const w=WIN[S.room]||[];
+ return '<g id="ltn" opacity="0" pointer-events="none"><rect width="1600" height="900" fill="#b9d0ff" opacity=".22" style="mix-blend-mode:screen"/>'
+  +w.map(([x,y,ww,hh,c])=>c?`<circle cx="${x+ww/2}" cy="${y+hh/2}" r="${ww/2}" fill="#dfeaff" opacity=".8" style="mix-blend-mode:screen"/>`:`<rect x="${x}" y="${y}" width="${ww}" height="${hh}" fill="#dfeaff" opacity=".8" style="mix-blend-mode:screen"/>`).join('')
+  +'</g><rect id="flk" width="1600" height="900" fill="#000" opacity="0" pointer-events="none"/>';
+}
+function setO(id,o){const e=document.getElementById(id);if(e)e.setAttribute('opacity',o);}
+function flickerLights(strong){
+ if(S.mode!=='play')return;
+ const seq=strong?[[0,.6],[70,.1],[130,.75],[260,.2],[330,.85],[520,0]]:[[0,.45],[60,0],[140,.55],[230,0]];
+ seq.forEach(([d,o])=>setTimeout(()=>setO('flk',o),d));
+}
+function storm(){
+ if(S.mode!=='play')return;
+ [[0,.9],[60,.15],[120,1],[210,.35],[330,0]].forEach(([d,o])=>setTimeout(()=>setO('ltn',o),d));
+ const dl=.6+Math.random()*1.9;SX.thunder(now()+dl);
+ setTimeout(()=>flickerLights(true),dl*1000+250);
+}
 function extras(){
- let s='';
+ let s=rainSVG();
  if(S.room==='kitchen'&&S.stash.length&&S.mikeAt!==S.room)s+=hot('stash',`<rect x="740" y="560" width="${80*S.stash.length+30}" height="110" fill="transparent"/>`+S.stash.map((k,i)=>`<g transform="translate(${755+i*80} 575) scale(1.25)">${ICON[k]}</g>`).join(''));
  /* scares 21-25: things that change, glimpses, eyes */
  const nowMs=Date.now();
@@ -1204,6 +1246,7 @@ function extras(){
  /* idea 4: backwards writing on the secret room wall, readable only in the mirror shard */
  if(HARD&&S.room==='secret'){const w=one(MW).split('|');s+=hot('mwrite',hz('960,385 1280,385 1280,535 960,535')+`<g transform="translate(2240 0) scale(-1 1)" font-family="Neucha,cursive" font-size="30" fill="#d9cdb8" opacity=".55" text-anchor="middle">`+w.map((l,i)=>`<text x="1120" y="${440+i*42}">${l}</text>`).join('')+'</g>');}
  if((S.eyes||0)>nowMs){const ex=S.eyeX||800;s+=`<rect width="1600" height="900" fill="#000"/><g fill="#f4f0d8"><ellipse cx="${ex-28}" cy="420" rx="9" ry="5"/><ellipse cx="${ex+28}" cy="420" rx="9" ry="5"/></g>`;}
+ s+=lightOver();
  return s;
 }
 
