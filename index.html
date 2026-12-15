@@ -169,6 +169,7 @@ button:focus-visible{outline:2px solid #fff;outline-offset:2px}
 <div class="over" id="code"><div class="card">
   <h2 data-u="box"></h2>
   <p data-u="boxp"></p>
+  <p id="codeHint" class="author"></p>
   <div id="codeD">____</div>
   <div id="keys"></div>
   <button id="bCx" data-b="close"></button>
@@ -234,6 +235,7 @@ NAMES.secret=L('Secret room','Тайная комната');NAMES.attic=L('Attic
 Object.assign(HN,{trap:L('Door in the ceiling','Люк в потолке'),bulb:L('Light bulb','Лампочка'),trunk:L('Old trunk','Старый сундук'),jars:L('Jars on a shelf','Банки на полке'),mspot:L('Clean place on the wall','Чистое место на стене'),pipes:L('Old roof beams','Старые балки')});
 /* Version history: newest first. Add a line here with every update. */
 const VERSIONS=[
+ ['16.8','15.12.2026',L('The two halves of the photo go into your backpack; put them together to see the whole birthday; the numbers are shown on the code lock','Две половинки фото теперь в рюкзаке; их можно сложить в целое фото с днём рождения; цифры видны на кодовом замке')],
  ['16.7','15.12.2026',L('Deeper, richer music and sounds (strings, choir, deep bass, big echo, drums in the chase); the mirror shows Jason, then your shadow; tired parents; rescued Jason and the children\'s souls in pictures; game by Ariana K.','Музыка и звуки глубже и богаче (струнные, хор, глубокий бас, большое эхо, барабаны в погоне); в зеркале Джейсон, а потом твоя тень; измученные родители; спасённый Джейсон и души детей на картинках; автор игры Ariana K.')],
  ['16.6','15.12.2026',L('New paintings: bedroom with the parents, secret room, attic, title house, all items; things change in pictures (teddy, wardrobe, mirror, doors, trunk, light); cleaner Jason','Новые картины: спальня с родителями, тайная комната, чердак, дом на заставке, все предметы; вещи меняются на картинках (мишка, шкаф, зеркало, двери, сундук, свет); Джейсон без ореола')],
  ['16.5','15.12.2026',L('Jason is bigger now, the right size for the rooms','Джейсон стал больше — теперь он по росту подходит к комнатам')],
@@ -267,7 +269,7 @@ function fillVer(){
  }
 }
 Object.assign(HN,{suitcase:L('Old suitcase','Старый чемодан'),brick:L('Loose brick','Шатающийся кирпич'),chalk:L('Chalk marks','Следы мела'),mouse:L('Little hole','Маленькая норка'),hatch:L('Little door','Маленькая дверца')});
-const ITEMS={torch0:L('torch (no batteries)','фонарик (без батареек)'),batteries:L('batteries','батарейки'),torch:L('torch','фонарик'),scissors:L('scissors','ножницы'),smallkey:L('tiny key','маленький ключик'),key:L('bedroom key','ключ от спальни'),hammer:L('hammer','молоток'),tea:L('cup of tea','чашка чая')};
+const ITEMS={torch0:L('torch (no batteries)','фонарик (без батареек)'),batteries:L('batteries','батарейки'),torch:L('torch','фонарик'),scissors:L('scissors','ножницы'),smallkey:L('tiny key','маленький ключик'),key:L('bedroom key','ключ от спальни'),hammer:L('hammer','молоток'),tea:L('cup of tea','чашка чая'),photo1:L('half of a photo (month)','половинка фото (месяц)'),photo2:L('half of a photo (day)','половинка фото (число)'),photo:L('whole photo (birthday)','целое фото (день рождения)')};
 const ITEM_D={torch0:L('Dad\'s old torch. It does not work. Maybe it needs batteries?','Папин старый фонарик. Не работает. Может, нужны батарейки?'),
  batteries:L('Two batteries from the TV remote.','Две батарейки из пульта.'),
  torch:L('The torch works! Dark rooms are not so dark now.','Фонарик работает! Теперь в тёмных комнатах светлее.'),
@@ -275,8 +277,17 @@ const ITEM_D={torch0:L('Dad\'s old torch. It does not work. Maybe it needs batte
  smallkey:L('A tiny key from the teddy bear. It opens Dad\'s tool box.','Маленький ключик из мишки. Он от папиного ящика с инструментами.'),
  key:L('An old key. It says "Bedroom".','Старый ключ с биркой «Спальня».'),
  hammer:L('A heavy hammer. It can break things.','Тяжёлый молоток. Им можно что-нибудь разбить.'),
- tea:L('Jason\'s tea. It is cold and shines like silver. Do NOT drink it.','Чай Джейсона. Холодный и блестит, как серебро. НЕ пей его.')};
+ tea:L('Jason\'s tea. It is cold and shines like silver. Do NOT drink it.','Чай Джейсона. Холодный и блестит, как серебро. НЕ пей его.'),
+ photo1:L('Half of the family photo. On the back: "Birthday: month '+p2(BM)+', day…" The rest is torn off.','Половинка семейного фото. На обороте: «День рождения: месяц '+p2(BM)+', число…» Дальше оторвано.'),
+ photo2:L('The other half of the photo, from the mouse. On the back: "…day '+p2(BD)+'".','Вторая половинка фото, от мышки. На обороте: «…число '+p2(BD)+'».'),
+ photo:L('The whole photo! Jason\'s birthday: month '+p2(BM)+', day '+p2(BD)+'. Maybe it is a code?','Целое фото! День рождения Джейсона: месяц '+p2(BM)+', число '+p2(BD)+'. Может, это код?')};
+/* torn photo halves: drawn icons with the numbers written on them */
+const PH={l:'M8 12H34L31 18L35 24L30 30L34 36L30 42L33 48L31 52H8Z',r:'M30 12H56V52H30L33 48L29 42L33 36L29 30L34 24L30 18Z'};
+const phHalf=(s,txt,dx)=>`<g transform="translate(${dx||0} 0)"><path d="${PH[s]}" fill="#e9dcbc" stroke="#6b5636" stroke-width="1.2"/><rect x="${s==='l'?12:34}" y="16" width="${s==='l'?18:18}" height="17" fill="#4a3a2a"/><circle cx="${s==='l'?18:40}" cy="22" r="2.6" fill="#c9b28a"/><rect x="${s==='l'?15.5:37.5}" y="25" width="5" height="8" fill="#c9b28a"/><circle cx="${s==='l'?25:47}" cy="23" r="2.2" fill="#c9b28a"/><text x="${s==='l'?20:44}" y="47" text-anchor="middle" font-family="Neucha,cursive" font-size="13" font-weight="bold" fill="#2a1d10">${txt}</text></g>`;
 const ICON=Object.fromEntries(['torch0','batteries','torch','scissors','smallkey','key','hammer','tea'].map(k=>[k,`<image href="img/it-${k}.png" x="-2" y="-2" width="68" height="68"/>`]));
+ICON.photo1=`<g transform="rotate(-8 32 32)">${phHalf('l',p2(BM))}</g>`;
+ICON.photo2=`<g transform="rotate(7 32 32)">${phHalf('r',p2(BD))}</g>`;
+ICON.photo=`<g transform="rotate(-4 32 32)">${phHalf('l',p2(BM),-1)}${phHalf('r',p2(BD),1)}<rect x="26" y="9" width="12" height="7" fill="#f3efe0" opacity=".85" transform="rotate(8 32 12)"/><rect x="26" y="48" width="12" height="7" fill="#f3efe0" opacity=".85" transform="rotate(-6 32 51)"/></g>`;
 const MIKE=L('Jason','Джейсон'),MOM=L("Jason's Mom",'Мама Джейсона'),DAD=L("Jason's Dad",'Папа Джейсона');
 
 /* ================= STATE ================= */
@@ -1010,7 +1021,7 @@ function interact(id){
  case 'shoes':say([L('Mom\'s boots. Dad\'s shoes. Their coats are here too.','Мамины сапоги. Папины ботинки. И куртки тоже тут.'),L('They are at the summer house… but their shoes are here?','Они на даче… а обувь дома?')]
    .concat(f.torch0?[]:[L('In Dad\'s coat pocket you find a torch. It does not work.','В кармане папиной куртки лежит фонарик. Он не работает.')]),
   ()=>{clue('shoes');if(!f.torch0){f.torch0=1;item('torch0');}afterClue();});break;
- case 'shelf':say([L('A family photo: Mom, Dad and Jason.','Семейное фото: мама, папа и Джейсон.'),()=>SX.creak(),L('Somebody crossed out Jason\'s face with a black pen.','Кто-то зачеркнул лицо Джейсона чёрной ручкой.'),L('You turn it over. The photo is torn! Only half is left.','Ты переворачиваешь фото. Оно порвано! Осталась только половинка.'),note(L('"Our Jason. Birthday: month '+p2(BM)+', day…"','«Наш Джейсон. День рождения: месяц '+p2(BM)+', число…»')),L('The rest is gone. The edge has little teeth marks. A mouse?','Дальше оторвано. На краю следы маленьких зубок. Мышь?')],()=>{clue('photo');afterClue();});break;
+ case 'shelf':say([L('A family photo: Mom, Dad and Jason.','Семейное фото: мама, папа и Джейсон.'),()=>SX.creak(),L('Somebody crossed out Jason\'s face with a black pen.','Кто-то зачеркнул лицо Джейсона чёрной ручкой.'),L('You turn it over. The photo is torn! Only half is left.','Ты переворачиваешь фото. Оно порвано! Осталась только половинка.'),note(L('"Our Jason. Birthday: month '+p2(BM)+', day…"','«Наш Джейсон. День рождения: месяц '+p2(BM)+', число…»')),L('The rest is gone. The edge has little teeth marks. A mouse?','Дальше оторвано. На краю следы маленьких зубок. Мышь?'),L('You put the half of the photo in your backpack.','Ты кладёшь половинку фото в рюкзак.')],()=>{clue('photo');if(!S.f.box)item('photo1');afterClue();});break;
  case 'sofa':say([L('There is a phone on the sofa. It is Mom\'s phone.','На диване лежит телефон. Это мамин телефон.'),L('There is a message to Dad. She did not send it:','В нём сообщение папе. Мама так и не отправила его:'),note(L('"He is not our son. Look at his eyes. He never blinks."','«Это не наш сын. Посмотри на его глаза. Он не моргает»'))],()=>{clue('phone');afterClue();});break;
  case 'remote':if(f.bat)say([L('The TV remote. There are no batteries in it now.','Пульт от телевизора. Батареек в нём больше нет.')]);
   else say([L('The TV remote.','Пульт от телевизора.'),L('You open it and take out the batteries.','Ты открываешь его и достаёшь батарейки.')],()=>{f.bat=1;item('batteries');});break;
@@ -1055,7 +1066,7 @@ function interact(id){
  case 'jars':say([L('Old glass jars on a shelf. They are full of something silver.','Старые стеклянные банки на полке. В них что-то серебряное.'),()=>SX.tinks(now()),L('Every label says the same thing: "TEA".','На каждой этикетке одно и то же слово: «ЧАЙ».'),L('One jar is empty. Its label says: "FOR THE GUEST".','Одна банка пустая. На этикетке написано: «ДЛЯ ГОСТЯ».')]);break;
  case 'mspot':say([L('There is a clean place on the dusty wall. It is tall, like a big mirror.','На пыльной стене чистое место. Высокое, как большое зеркало.'),L('Lines in the dust go to the hatch. Somebody pulled something heavy down.','В пыли к люку тянутся полосы. Кто-то тащил вниз что-то тяжёлое.')]);break;
  case 'pipes':say([()=>SX.knock(),L('BANG… BANG… The wind hits the old roof.','БУМ… БУМ… Ветер бьёт по старой крыше.'),L('It is only the wind. Only the wind… right?','Это просто ветер. Просто ветер… правда?')]);break;
- case 'mouse':if(S.clues.photo&&!S.clues.scrap){say([L('A little mouse hole. Two tiny eyes look at you.','Маленькая мышиная норка. Из неё смотрят два крошечных глаза.'),()=>SX.squeak(),L('Squeak! The mouse runs away.','Пи-пи! Мышка убегает.'),L('In its nest there is a piece of paper. It is the other half of the photo!','В её гнёздышке лежит клочок бумаги. Это вторая половинка фотографии!'),note(L('"…day '+p2(BD)+'."','«…число '+p2(BD)+'»'))],()=>{clue('scrap');afterClue();});break;}
+ case 'mouse':if(S.clues.photo&&!S.clues.scrap){say([L('A little mouse hole. Two tiny eyes look at you.','Маленькая мышиная норка. Из неё смотрят два крошечных глаза.'),()=>SX.squeak(),L('Squeak! The mouse runs away.','Пи-пи! Мышка убегает.'),L('In its nest there is a piece of paper. It is the other half of the photo!','В её гнёздышке лежит клочок бумаги. Это вторая половинка фотографии!'),note(L('"…day '+p2(BD)+'."','«…число '+p2(BD)+'»')),L('You take it. Now you can put the two halves together in your backpack.','Ты забираешь её. Теперь в рюкзаке можно сложить две половинки вместе.')],()=>{clue('scrap');if(!S.f.box)item('photo2');afterClue();});break;}
   say([L('A little mouse hole. Two tiny eyes look at you.','Маленькая мышиная норка. Из неё смотрят два крошечных глаза.'),()=>SX.squeak(),L('Squeak! The mouse runs away. Even the mice are scared here.','Пи-пи! Мышка убегает. Тут даже мышам страшно.')].concat(S.clues.scrap?[]:[L('There is some paper in its nest. Pieces of a photo? You do not need it now.','В её гнёздышке какие-то бумажки. Кусочки фотографии? Пока не нужно.')]));break;
  case 'hatch':say([L('A little wooden door with an old latch. You can see dim light under it.','Маленькая деревянная дверца со старой задвижкой. Под ней видна полоска света.'),()=>SX.lock(),L('You open the latch. The door opens onto… the landing upstairs! It was behind an old curtain.','Ты отодвигаешь задвижку. Дверца ведёт… на второй этаж, к лестнице! Она была за старой занавеской.')],()=>{f.hatch=1;render();});break;
  case 'mbed':say([L('You look under the bed. Only dust.','Ты заглядываешь под кровать. Только пыль.'),L('There is a clean square in the dust. Something stood here. Somebody took it away.','В пыли чистый квадрат. Здесь что-то стояло. Кто-то это унёс.')]);break;
@@ -1120,12 +1131,17 @@ function useOn(it,id){
  case 'hammer>tv':say([L('No! That is not a good idea.','Нет! Это плохая идея.')]);return;
  case 'scissors>tools':say([L('The lock is too strong for scissors.','Замок слишком крепкий для ножниц.')]);return;
  case 'key>tools':case 'smallkey>beddoor':case 'key>cbox':say([L('The key is the wrong size.','Ключ не подходит по размеру.')]);return;
+ case 'photo>cbox':case 'photo1>cbox':case 'photo2>cbox':if(f.box)break;say([L('You look at the photo and the code lock.','Ты смотришь на фото и на кодовый замок.')],openCode);return;
  case 'smallkey>cbox':say([L('This box has a code lock. It needs numbers, not a key.','У этой шкатулки кодовый замок. Нужны цифры, а не ключ.')]);return;
  case 'batteries>remote':say([L('No. The batteries are more useful in your backpack.','Нет. Батарейки нужнее в рюкзаке.')]);return;
  }
  SX.wrong();say([WR[Math.random()*WR.length|0]]);
 }
 function combine(a,b){
+ if([a,b].sort().join('+')==='photo1+photo2'){
+  delete S.items.photo1;delete S.items.photo2;S.items.photo=1;S.newIt='photo';SX.paper();SX.clue();hud();
+  say([L('You put the two halves together. The whole photo!','Ты складываешь две половинки. Целое фото!'),note(L('"Our Jason. Birthday: month '+p2(BM)+', day '+p2(BD)+'."','«Наш Джейсон. День рождения: месяц '+p2(BM)+', число '+p2(BD)+'»'))]);return;
+ }
  if([a,b].sort().join('+')==='batteries+torch0'){
   delete S.items.batteries;delete S.items.torch0;S.items.torch=1;S.newIt='torch';SX.lock();SX.clue();hud();
   say([L('You put the batteries in the torch. Click! It works!','Ты вставляешь батарейки в фонарик. Щёлк! Работает!'),L('Now dark places are not so dark.','Теперь в темноте видно больше.')]);return;
@@ -1208,7 +1224,8 @@ let code='';
 const kp=['1','2','3','4','5','6','7','8','9','⌫','0','OK'];
 $('keys').innerHTML=kp.map(k=>`<button data-c="${k}">${k}</button>`).join('');
 $('keys').addEventListener('click',e=>{const b=e.target.closest('button');if(b)press(b.dataset.c);});
-function openCode(){S.code=true;code='';rcode();$('code').classList.add('on');}
+function openCode(){S.code=true;code='';rcode();
+ {const I=S.items,m=I.photo||I.photo1,d=I.photo||I.photo2;const M=m?p2(BM):'?',D=d?p2(BD):'?';$('codeHint').textContent=(m||d)?flat(L('Your photo: month '+M+', day '+D,'Твоё фото: месяц '+M+', число '+D)):'';}$('code').classList.add('on');}
 function closeCode(){S.code=false;$('code').classList.remove('on');}
 function rcode(){const d=$('codeD');d.classList.remove('bad');d.textContent=(code+'____').slice(0,4);}
 function press(k){
@@ -1217,7 +1234,7 @@ function press(k){
 }
 function check(){
  if(code.length<4)return;
- if(CODES.includes(code)){closeCode();S.f.box=1;SX.lock();say([L('Click! The box opens.','Щёлк! Шкатулка открылась.'),L('Inside there is an old key. It says "Bedroom".','Внутри старый ключ с биркой «Спальня».')],()=>item('key'));}
+ if(CODES.includes(code)){closeCode();S.f.box=1;delete S.items.photo;delete S.items.photo1;delete S.items.photo2;hud();SX.lock();say([L('Click! The box opens.','Щёлк! Шкатулка открылась.'),L('Inside there is an old key. It says "Bedroom".','Внутри старый ключ с биркой «Спальня».')],()=>item('key'));}
  else{SX.wrong();code='';const d=$('codeD');d.textContent=Ub('no');d.classList.add('bad');}
 }
 $('bCx').onclick=closeCode;
