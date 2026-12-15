@@ -229,6 +229,7 @@ NAMES.secret=L('Secret room','Тайная комната');NAMES.attic=L('Attic
 Object.assign(HN,{trap:L('Door in the ceiling','Люк в потолке'),bulb:L('Light bulb','Лампочка'),trunk:L('Old trunk','Старый сундук'),jars:L('Jars on a shelf','Банки на полке'),mspot:L('Clean place on the wall','Чистое место на стене'),pipes:L('Old roof beams','Старые балки')});
 /* Version history: newest first. Add a line here with every update. */
 const VERSIONS=[
+ ['16.5','15.12.2026',L('Jason is bigger now, the right size for the rooms','Джейсон стал больше — теперь он по росту подходит к комнатам')],
  ['16.4','15.12.2026',L('The plant really turns to glass now when you pour the tea on it','Цветок теперь по-настоящему становится стеклянным, когда его поливаешь чаем')],
  ['16.3','15.12.2026',L('Jason is a real painted boy now, in 5 stages: the more clues you find, the scarier he looks','Джейсон теперь настоящий нарисованный мальчик в 5 стадиях: чем больше улик, тем он страшнее')],
  ['16.2','15.12.2026',L('No frame around things on the pictures, only a soft light when you point at them','Рамки вокруг предметов на картинах больше нет, только лёгкий свет при наведении')],
@@ -581,7 +582,7 @@ function door(x,w,col,open){const y=190,h=450;
 const exitL=()=>goTo(backOf(),`<polygon points="28,215 138,242 138,662 28,712" fill="#1a120c"/><polygon points="44,238 126,258 126,652 44,692" fill="#0a0809"/><polygon points="44,238 126,258 126,652 44,692" fill="url(#warm)" opacity=".15"/>`);
 
 function kid(x,y,s,o){
- if(o.creepy&&!o.other&&!o.svg){const st=o.stage??jStage(),h=357*s,w=h*2/3;return `<g><ellipse cx="${x}" cy="${y}" rx="${70*s}" ry="${14*s}" fill="#000" opacity=".55"/><image href="img/jason${st}.png" x="${x-w/2}" y="${y-h*.977}" width="${w}" height="${h}" preserveAspectRatio="none"/></g>`;}
+ if(o.creepy&&!o.other&&!o.svg){const st=o.stage??jStage(),h=536*s,w=h*2/3;return `<g><ellipse cx="${x}" cy="${y}" rx="${100*s}" ry="${20*s}" fill="#000" opacity=".55"/><image href="img/jason${st}.png" x="${x-w/2}" y="${y-h*.977}" width="${w}" height="${h}" preserveAspectRatio="none"/></g>`;}
  /* The fake Jason gets creepier as you find clues: stage 0 (friendly) … 3 (almost not a boy any more) */
  const st=o.creepy?Math.min(3,o.stage??jStage()):0;
  const other=o.other,sk=other?'#100d12':['#e2bd98','#d9c0a8','#c9bdb3','#b8b5b8'][st],sw=other?'#08070a':o.sw,hair=other?'#030203':o.hair,legs=other?'#060507':'#1d2230';
@@ -768,7 +769,7 @@ function want(id){
 const sceneEl=$('scene');
 function render(){
  let s=(IMG[S.room]&&SCI[S.room]?SCI:SC)[S.room]();
- const pos=S.room==='hall'?[690,860,1]:S.room==='up'?[1300,840,.8]:[110,850,.92];
+ const pos=S.room==='hall'?[690,860,1]:S.room==='up'?[1300,860,.85]:[210,870,.92];
  if(S.mikeAt===S.room)s+=hot('mike',kid(pos[0],pos[1],pos[2],{sw:'#8a2a2a',hair:'#1a1410',creepy:1}));
  if((S.f.chase&&S.ct<11&&!S.f.broken)||S.mode==='bad')s+=`<g${RM?'':' class="shake"'}>${kid(pos[0],pos[1],pos[2]*1.05,{other:1})}</g>`;
  s+=post();
