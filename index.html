@@ -107,7 +107,7 @@ button:focus-visible{outline:2px solid #fff;outline-offset:2px}
 #rotP{display:none;margin-top:12px}
 /* title screen: the painted house, slow camera, flickering light */
 #start{background:#000;overflow:hidden}
-#start::before{content:'';position:absolute;inset:-5%;background:url(img/hall.jpg) center/cover no-repeat;filter:brightness(.8) saturate(.9);animation:kb 36s ease-in-out infinite alternate}
+#start::before{content:'';position:absolute;inset:-5%;background:url(img/title.jpg) center/cover no-repeat;filter:brightness(.85) saturate(.9);animation:kb 36s ease-in-out infinite alternate}
 #start::after{content:'';position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 42%,#0000 25%,#000b 100%),linear-gradient(#0000 45%,#000d);animation:flk 8s infinite}
 @keyframes kb{from{transform:scale(1)}to{transform:scale(1.09) translate(-1.5%,-1%)}}
 @keyframes flk{0%,90%,100%{opacity:1}91%{opacity:.6}92%{opacity:1}95%{opacity:.75}96%{opacity:1}}
@@ -229,6 +229,7 @@ NAMES.secret=L('Secret room','Тайная комната');NAMES.attic=L('Attic
 Object.assign(HN,{trap:L('Door in the ceiling','Люк в потолке'),bulb:L('Light bulb','Лампочка'),trunk:L('Old trunk','Старый сундук'),jars:L('Jars on a shelf','Банки на полке'),mspot:L('Clean place on the wall','Чистое место на стене'),pipes:L('Old roof beams','Старые балки')});
 /* Version history: newest first. Add a line here with every update. */
 const VERSIONS=[
+ ['16.6','15.12.2026',L('New paintings: bedroom with the parents, secret room, attic, title house, all items; things change in pictures (teddy, wardrobe, mirror, doors, trunk, light); cleaner Jason','Новые картины: спальня с родителями, тайная комната, чердак, дом на заставке, все предметы; вещи меняются на картинках (мишка, шкаф, зеркало, двери, сундук, свет); Джейсон без ореола')],
  ['16.5','15.12.2026',L('Jason is bigger now, the right size for the rooms','Джейсон стал больше — теперь он по росту подходит к комнатам')],
  ['16.4','15.12.2026',L('The plant really turns to glass now when you pour the tea on it','Цветок теперь по-настоящему становится стеклянным, когда его поливаешь чаем')],
  ['16.3','15.12.2026',L('Jason is a real painted boy now, in 5 stages: the more clues you find, the scarier he looks','Джейсон теперь настоящий нарисованный мальчик в 5 стадиях: чем больше улик, тем он страшнее')],
@@ -269,20 +270,13 @@ const ITEM_D={torch0:L('Dad\'s old torch. It does not work. Maybe it needs batte
  key:L('An old key. It says "Bedroom".','Старый ключ с биркой «Спальня».'),
  hammer:L('A heavy hammer. It can break things.','Тяжёлый молоток. Им можно что-нибудь разбить.'),
  tea:L('Jason\'s tea. It is cold and shines like silver. Do NOT drink it.','Чай Джейсона. Холодный и блестит, как серебро. НЕ пей его.')};
-const ICON={
- torch0:'<rect x="6" y="25" width="38" height="16" rx="4" fill="#5d6470"/><path d="M44,19 h12 v28 h-12z" fill="#848c96"/><rect x="16" y="29" width="7" height="8" rx="2" fill="#a33"/>',
- torch:'<path d="M56,22 L64,8 V58 L56,44z" fill="#ffe38a" opacity=".9"/><rect x="6" y="25" width="38" height="16" rx="4" fill="#d0a030"/><path d="M44,19 h12 v28 h-12z" fill="#e8c050"/><rect x="16" y="29" width="7" height="8" rx="2" fill="#3a3"/>',
- batteries:'<rect x="10" y="16" width="18" height="40" rx="3" fill="#2a8a4a"/><rect x="15" y="10" width="8" height="7" fill="#c8c8c8"/><rect x="10" y="40" width="18" height="16" rx="3" fill="#111" opacity=".55"/><rect x="36" y="16" width="18" height="40" rx="3" fill="#2a8a4a"/><rect x="41" y="10" width="8" height="7" fill="#c8c8c8"/><rect x="36" y="40" width="18" height="16" rx="3" fill="#111" opacity=".55"/>',
- scissors:'<g stroke="#d0d4dc" stroke-width="5" stroke-linecap="round"><line x1="16" y1="6" x2="42" y2="42"/><line x1="48" y1="6" x2="22" y2="42"/></g><circle cx="18" cy="50" r="9" fill="none" stroke="#c33" stroke-width="5"/><circle cx="46" cy="50" r="9" fill="none" stroke="#c33" stroke-width="5"/>',
- smallkey:'<g transform="translate(8 12) scale(.75)"><circle cx="18" cy="32" r="12" fill="none" stroke="#d0d4dc" stroke-width="7"/><path d="M30,32 h28 v12 M48,32 v10" stroke="#d0d4dc" stroke-width="7" fill="none"/></g>',
- key:'<circle cx="16" cy="28" r="11" fill="none" stroke="#e0b850" stroke-width="6"/><path d="M27,28 h31 v11 M48,28 v9" stroke="#e0b850" stroke-width="6" fill="none"/><rect x="6" y="42" width="20" height="13" fill="#efe6cf" transform="rotate(-15 16 48)"/>',
- hammer:'<rect x="28" y="22" width="8" height="38" rx="3" fill="#9a6a3a"/><path d="M12,8 h36 v16 h-36z" fill="#a0a6ae"/><path d="M48,8 l10,5 v6 l-10,5z" fill="#7a8088"/>',
- tea:'<path d="M10,24 h36 v18 q0,15 -18,15 q-18,0 -18,-15z" fill="#ece8e0"/><path d="M46,28 q12,0 12,9 q0,10 -12,8" stroke="#ece8e0" stroke-width="5" fill="none"/><ellipse cx="28" cy="25" rx="16" ry="4.5" fill="#cfe0f0"/><path d="M20,18 q-4,-6 2,-12 M32,18 q-4,-6 2,-12" stroke="#bcd" stroke-width="2.5" fill="none" opacity=".7"/>'};
+const ICON=Object.fromEntries(['torch0','batteries','torch','scissors','smallkey','key','hammer','tea'].map(k=>[k,`<image href="img/it-${k}.png" x="-2" y="-2" width="68" height="68"/>`]));
 const MIKE=L('Jason','Джейсон'),MOM=L("Jason's Mom",'Мама Джейсона'),DAD=L("Jason's Dad",'Папа Джейсона');
 
 /* ================= STATE ================= */
 const S={mode:'title',room:'hall',clues:{},items:{},f:{},dlg:false,code:false,jr:false,flick:0,flash:0,mi:0,
  mikeAt:'hall',ct:CH,ctMax:CH,sel:null,newIt:null,mouse:false,fs:0,hb:0,lx:50,ly:55,music:'calm',musicOn:true,soundOn:true};
+if(location.hostname==='localhost')window.__dev=()=>({S,render});
 
 /* ================= AUDIO ================= */
 const AU={c:null,an:{},loops:[]};
@@ -502,11 +496,11 @@ function shell(o){
  <g stroke="#000" stroke-opacity=".5" stroke-width="3"><line x1="160" y1="80" x2="160" y2="640"/><line x1="1440" y1="80" x2="1440" y2="640"/><line x1="160" y1="80" x2="1440" y2="80"/></g>`);
 }
 /* Rooms that have a painted picture (made by the user in ChatGPT). Tap zones are drawn invisible over it. */
-const IMG={hall:'img/hall.jpg',up:'img/up.jpg',living:'img/living.jpg',kitchen:'img/kitchen.jpg',misha:'img/misha.jpg',bath:'img/bath.jpg'};
+const IMG={hall:'img/hall.jpg',up:'img/up.jpg',living:'img/living.jpg',kitchen:'img/kitchen.jpg',misha:'img/misha.jpg',bath:'img/bath.jpg',bed:'img/bed.jpg',secret:'img/secret.jpg',attic:'img/attic.jpg'};
 const hz=d=>d.startsWith('M')?`<path class="hz" d="${d}"/>`:`<polygon class="hz" points="${d}"/>`;
 const exitI=()=>goTo(backOf(),hz('25,35 218,120 218,700 25,780'));
 /* where the hint dots sit on the painted pictures */
-const DOTI={shelf:[1350,235,'living'],sofa:[900,585,'living'],remote:[445,712,'living'],plant:[1425,520,'living'],desk:[1180,500,'misha'],teddy:[480,470,'misha'],mward:[835,400,'misha'],mirror:[1320,420,'bath'],sink:[1000,470,'bath'],cal:[1103,300,'kitchen'],beddoor:[1088,330,'up']};
+const DOTI={shelf:[1350,235,'living'],sofa:[900,585,'living'],remote:[445,712,'living'],plant:[1425,520,'living'],desk:[1180,500,'misha'],teddy:[480,470,'misha'],mward:[835,400,'misha'],mirror:[1320,420,'bath'],sink:[1000,470,'bath'],cal:[1103,300,'kitchen'],beddoor:[1088,330,'up'],parents:[600,300,'bed'],mouse:[1148,690,'secret'],suitcase:[400,640,'secret'],brick:[1048,330,'secret'],hatch:[1462,560,'secret'],trap:[390,242,'secret'],cbox:[1100,690,'attic'],trunk:[1395,620,'attic'],bulb:[952,178,'attic']};
 const SCI={
  up(){
   const knock=S.f.ev2&&!S.f.bedOpen?' class="knock"':'';
@@ -515,9 +509,9 @@ const SCI={
   `<g transform="rotate(-3 494 322)" font-family="Neucha,cursive" font-weight="bold" text-anchor="middle" fill="#c01a1a"><text x="494" y="316" font-size="16">${sign[0]}</text><text x="494" y="338" font-size="15">${sign[1]}</text></g>`+
   goTo('misha',hz('376,152 610,152 610,612 376,612'))+
   goTo('bath',hz('686,152 900,152 900,612 686,612'))+
-  (S.f.bedOpen?goTo('bed',`<rect x="995" y="180" width="185" height="430" fill="#050405"/><polygon points="995,180 1032,198 1032,598 995,612" fill="#4a1c16"/><ellipse cx="1090" cy="450" rx="80" ry="170" fill="url(#warm)" opacity=".35"/>`+hz('966,150 1212,150 1212,614 966,614'))
+  (S.f.bedOpen?goTo('bed',pc('img/up-open.jpg',958,148,264,470)+hz('966,150 1212,150 1212,614 966,614'))
    :hot('beddoor',`<clipPath id="cbd"><rect x="990" y="176" width="195" height="436"/></clipPath><g${knock}><image href="${IMG.up}" width="1600" height="900" preserveAspectRatio="none" clip-path="url(#cbd)"/></g>`+hz('966,150 1212,150 1212,614 966,614')))+
-  (S.f.hatch?goTo('secret',`<rect x="1452" y="400" width="118" height="252" fill="#1a120c"/><rect x="1462" y="412" width="98" height="240" fill="#050405"/><polygon points="1462,412 1438,422 1438,648 1462,652" fill="#4a3526"/><ellipse cx="1510" cy="560" rx="70" ry="120" fill="url(#warm)" opacity=".4"/>`):'')+
+  (S.f.hatch?goTo('secret',pc('img/up-open.jpg',1372,0,228,668)+hz('1380,460 1540,460 1540,630 1380,630')):'')+
   goTo('hall',hz('0,380 292,380 292,700 0,700'));
  },
  living(){
@@ -536,10 +530,11 @@ const SCI={
   return shell({img:IMG.misha})+
   `<clipPath id="cw"><rect x="1122" y="168" width="242" height="276"/></clipPath><g clip-path="url(#cw)" stroke="#9ab" stroke-opacity=".3" stroke-width="2">${Array.from({length:14},(_,i)=>`<line x1="${1127+i*17}" y1="${150+(i*37)%180}" x2="${1117+i*17}" y2="${185+(i*37)%180}"/>`).join('')}${RM?'':'<animateTransform attributeName="transform" type="translate" values="0 -80;0 80" dur=".5s" repeatCount="indefinite"/>'}</g>`+
   hot('drawing',hz('392,283 568,283 568,412 392,412')+'<g opacity=".85" fill="#0d0d0d"><circle cx="516" cy="322" r="10"/><rect x="509" y="332" width="15" height="42" rx="6"/></g>')+
-  (S.f.secret?goTo('secret',`<rect x="712" y="185" width="245" height="450" fill="#050405"/><polygon points="712,185 668,166 668,660 712,635" fill="#4a2e1c"/><polygon points="957,185 1001,166 1001,660 957,635" fill="#4a2e1c"/><g stroke="#2a1e14" stroke-width="5">${[230,300,370,440,510,580].map(y=>`<line x1="730" y1="${y}" x2="940" y2="${y+8}"/>`).join('')}</g><ellipse cx="835" cy="420" rx="80" ry="170" fill="url(#cold)" opacity=".35"/>`)
+  (S.f.teddy?pc('img/misha-open.jpg',418,402,150,148):'')+
+  (S.f.secret?goTo('secret',pc('img/misha-open.jpg',598,140,470,545)+hz('610,150 1055,150 1055,680 610,680'))
    :hot('mward',hz('690,155 978,155 978,680 690,680')+(S.f.ev1?'<g fill="#fff" filter="url(#glowf)" opacity=".8"><circle cx="831" cy="390" r="2.5"/><circle cx="841" cy="390" r="2.5"/></g>':'')))+
   hot('mbed',hz('212,432 640,432 640,720 212,720'))+
-  hot('teddy',hz('428,412 534,412 534,530 428,530')+(S.f.teddy?'<path d="M462,468 L500,500" stroke="#e8dcc0" stroke-width="4"/><path d="M466,478 l6,-5 m6,11 l6,-5 m6,11 l6,-5" stroke="#e8dcc0" stroke-width="2"/>':''))+
+  hot('teddy',hz('428,412 534,412 534,530 428,530'))+
   hot('desk',hz('1072,495 1450,495 1450,690 1072,690'))+
   hot('mbox',hz('1280,418 1352,418 1352,506 1280,506'))+
   exitI();
@@ -547,11 +542,11 @@ const SCI={
  bath(){
   const f=S.f;
   const peek=f.peek&&!f.broken?`<g fill="#3a4a52" opacity=".55"><ellipse cx="1320" cy="450" rx="26" ry="32"/>${[-20,-8,4,16].map(dx=>`<rect x="${1312+dx}" y="380" width="9" height="40" rx="4"/>`).join('')}<rect x="1346" y="435" width="9" height="30" rx="4" transform="rotate(30 1350 450)"/></g>`:'';
-  const br=f.broken?`<rect x="1196" y="196" width="258" height="512" rx="16" fill="#5a3a1a"/><rect x="1216" y="216" width="218" height="472" rx="8" fill="#141c24"/><g stroke="#cfe" stroke-opacity=".7" stroke-width="3" fill="none"><path d="M1325,440 L1230,230 M1325,440 L1420,220 M1325,440 L1430,660 M1325,440 L1225,640 M1325,440 L1325,220 M1325,440 L1222,450 M1325,440 L1432,440"/></g><path d="M1170,712 q80,-40 150,-6 q90,30 160,-2 l10,30 h-330z" fill="#8a8f9a"/><g fill="#9ab">${[[1180,760],[1250,780],[1320,750],[1390,790],[1120,800]].map(([x,y])=>`<polygon points="${x},${y} ${x+18},${y-10} ${x+12},${y+10}"/>`).join('')}</g>`:'';
-  return shell({img:IMG.bath})+
+  const br=f.broken?pc('img/bath-broken.jpg',1172,175,360,590):'';
+  return shell({img:IMG.bath})+br+
   hot('tub',hz('262,125 772,125 772,718 262,718'))+
   hot('sink',hz('878,340 1118,340 1118,712 878,712'))+
-  hot('mirror',hz('1182,200 1462,200 1462,718 1182,718')+br+peek)+
+  hot('mirror',hz('1182,200 1462,200 1462,718 1182,718')+peek)+
   exitI();
  },
  kitchen(){
@@ -562,8 +557,43 @@ const SCI={
   hot('fridge',hz('1210,224 1452,224 1452,702 1210,702'))+
   (mike?hot('mike',kid(1080,830,1,{sw:'#8a2a2a',hair:'#1a1410',creepy:1})):'')+
   exitI();
+ },
+ bed(){
+  const free=S.parentsFree;
+  return shell({img:free?'img/bed-free.jpg':IMG.bed})+
+  hot('pbed',hz('1405,515 1590,515 1590,750 1405,750')+'<g transform="rotate(-6 1520 532)"><rect x="1494" y="524" width="38" height="14" fill="#e8dcc0"/><rect x="1500" y="528" width="20" height="2" fill="#8a3a2a"/></g><g transform="rotate(5 1546 536)"><rect x="1528" y="529" width="38" height="14" fill="#efe4c8"/><rect x="1534" y="533" width="20" height="2" fill="#8a3a2a"/></g>')+
+  hot('parents',free?hz('210,185 505,185 505,780 210,780'):hz('425,320 775,320 775,770 425,770'))+
+  exitI();
+ },
+ secret(){
+  const f=S.f,O='img/secret-open.jpg';
+  return shell({img:IMG.secret})+
+  (f.trap?pc(O,170,0,460,790):'')+(f.brick?pc(O,985,300,125,65):'')+(f.hatch?pc(O,1300,355,300,470):'')+
+  `<g font-family="Neucha,cursive" text-anchor="middle" opacity=".8" style="filter:blur(.4px)"><text x="690" y="440" font-size="36" fill="#ece6da">TOM 1975</text><text x="690" y="486" font-size="34" fill="#ff7a6a" opacity="1.2">JASON ?</text></g>`+
+  goTo('misha',hz('70,140 215,140 215,750 70,800'))+
+  hot('chalk',hz('455,235 935,235 935,500 455,500'))+
+  (f.brick?'':hot('brick',hz('990,305 1105,305 1105,356 990,356')))+
+  (f.trap?goTo('attic',hz('180,20 600,20 480,790 255,790')):hot('trap',hz('180,40 550,40 550,140 425,140 425,268 355,268 355,140 180,140')))+
+  hot('suitcase',hz('255,600 545,600 545,760 255,760'))+
+  hot('mouse',hz('1100,640 1195,640 1195,722 1100,722'))+
+  (f.hatch?goTo('up',hz('1320,355 1560,355 1560,800 1320,800')):hot('hatch',hz('1365,365 1560,365 1560,800 1365,800')));
+ },
+ attic(){
+  const f=S.f,on=f.lightOn,O='img/attic-open.jpg';
+  return shell({img:on?'img/attic-light.jpg':IMG.attic})+
+  (!on&&f.trunk?pc(O,1220,440,380,310):'')+(!on&&f.box?pc(O,990,560,225,200):'')+
+  (f.bulb?'<g fill="#9ab" opacity=".8"><polygon points="948,168 958,176 950,184"/><polygon points="962,170 970,160 972,178"/></g>':'')+
+  hot('pipes',hz('440,222 1100,222 1100,640 1035,640 1035,272 440,272'))+
+  hot('mspot',hz('695,312 905,312 905,645 695,645'))+
+  hot('jars',hz('1150,315 1430,315 1430,500 1150,500'))+
+  hot('trunk',hz('1228,515 1565,515 1565,742 1228,742'))+
+  hot('cbox',hz('998,628 1205,628 1205,758 998,758'))+
+  hot('bulb',hz('915,0 1000,0 1000,285 915,285'))+
+  goTo('secret',hz('0,712 475,712 385,845 0,845'));
  }
 };
+/* a piece of another picture (same room, changed state) laid over the main one */
+const pc=(src,x,y,w,h)=>`<svg x="${x}" y="${y}" width="${w}" height="${h}" viewBox="${x} ${y} ${w} ${h}"><image href="${src}" width="1600" height="900" preserveAspectRatio="none"/></svg>`;
 const WALLH={clock:1,shelf:1,drawing:1,cal:1,brick:1,beddoor:1,jars:1,mbox:1};
 const NOSH={chalk:1,mspot:1,pipes:1,bulb:1,mouse:1,trap:1,hatch:1,front:1,desk:1};
 const hot=(id,inner)=>`<g class="hot" data-id="${id}">${NOSH[id]?inner:`<g filter="url(#${WALLH[id]?'dw':'ds'})">${inner}</g>`}</g>`;
