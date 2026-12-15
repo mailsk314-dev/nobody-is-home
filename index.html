@@ -11,7 +11,7 @@
 :root{color-scheme:dark;--bg:#07080b;--ink:#ece6da;--dim:#948c80;--acc:#d8392c;--panel:#111217}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Rubik,system-ui,sans-serif;overflow-x:clip}
-body{min-height:100svh;display:flex;flex-direction:column;align-items:center;gap:8px;padding:10px;background:radial-gradient(ellipse 80% 50% at 50% 0%,#2a1216 0%,#07080b 70%)}
+body{min-height:100svh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:8px;background:radial-gradient(ellipse 80% 50% at 50% 0%,#2a1216 0%,#07080b 70%)}
 #top{width:100%;max-width:1400px;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
 h1{font-size:clamp(24px,4vw,38px);line-height:1.05;margin:0;font-weight:800}
 .acts{display:flex;gap:6px;flex-wrap:wrap}
@@ -20,11 +20,19 @@ button:hover{background:#24242d}
 button.main{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:600}
 button[aria-pressed=true]{background:#3a1a1c;border-color:var(--acc)}
 button:focus-visible{outline:2px solid #fff;outline-offset:2px}
-#goal{width:100%;max-width:1400px;display:flex;gap:8px;flex-wrap:wrap;font-size:15px}
+#goal{width:100%;display:flex;gap:6px;align-items:center;font-size:14px;margin-bottom:6px}
+#obj{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer;padding:4px 10px}
+#obj .sl{display:none}
+.tb{min-height:0;height:auto;padding:4px 12px;line-height:1.3;flex:none;background:#000c;font-size:15px;white-space:nowrap}
+#bMenu{font-size:18px;padding:2px 14px}
+.mgoal{background:#0006;border:1px solid #ffffff14;border-radius:10px;padding:8px 12px;text-align:start}
+.mgoal b{color:var(--acc)}
+.mrow{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin:12px 0}
+#menu .help{margin-bottom:8px}
 .pill{background:#000b;border:1px solid #ffffff1c;border-radius:10px;padding:4px 12px}
 #obj b{color:var(--acc)}
 .sl{display:block;color:#b9b0a2;font-size:.9em}
-#game{position:relative;width:min(100%,1400px,calc((100svh - 240px)*16/9))}
+#game{position:relative;width:min(100%,1600px,calc((100svh - 150px)*16/9))}
 #bar{display:flex;align-items:center;gap:8px;margin-top:8px;height:76px;background:#0d0d12;border:1px solid #ffffff1c;border-radius:12px;padding:6px 10px;overflow-x:auto}
 #barL{font-weight:600;color:var(--dim);font-size:13px;line-height:1.2;flex:none;max-width:80px}
 #slots{display:flex;gap:8px}
@@ -86,28 +94,26 @@ button:focus-visible{outline:2px solid #fff;outline-offset:2px}
 #jlist li b{display:block}
 #jlist li.no{color:var(--dim);font-style:italic}
 .help{color:var(--dim);font-size:14px;margin:0;text-align:center}
-@media (max-height:560px){h1,.help{display:none}#game{width:min(100%,calc((100svh - 160px)*16/9))}#back,#room{font-size:13px}#bar{height:62px;padding:4px 8px}.slot{width:50px;height:50px;padding:3px}#dlg{bottom:84px}body{gap:6px;padding:6px}}
-@media (orientation:portrait) and (max-width:760px){#dlg{position:relative;left:0;right:0;bottom:0;margin-top:8px;max-height:none}#rot{display:block}}
+@media (max-height:560px){#game{width:min(100%,calc((100svh - 112px)*16/9))}#goal{font-size:13px;margin-bottom:4px}.tb,#back{font-size:13px;padding:2px 10px}#bar{height:62px;padding:4px 8px;margin-top:6px}.slot{width:50px;height:50px;padding:3px}#dlg{bottom:76px}body{gap:6px;padding:4px}#barL{display:none}}
+@media (max-height:560px) and (orientation:landscape){
+ #game{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"goal goal" "stage bar";width:min(100%,calc((100svh - 46px)*16/9 + 126px))}
+ #goal{grid-area:goal}#stage{grid-area:stage}
+ #bar{grid-area:bar;height:auto;margin:0 0 0 6px;flex-direction:column;overflow-x:hidden;overflow-y:auto;padding:6px}
+ #slots{display:grid;grid-template-columns:repeat(2,50px);gap:6px}
+ #dlg{bottom:8px;right:132px;left:8px;max-height:55%}
+}
+@media (orientation:portrait) and (max-width:760px){#dlg{position:relative;left:0;right:0;bottom:0;margin-top:8px;max-height:none}#rot{display:block}body{justify-content:flex-start}#goal{flex-wrap:wrap}#obj{order:5;flex-basis:100%}#nav{flex:1}#bar{height:auto;justify-content:center}#barL{display:none}#slots{display:grid;grid-template-columns:repeat(4,62px)}body #rotP{display:block}#room{display:none}}
+#rotP{display:none;margin-top:12px}
 @media (prefers-reduced-motion:reduce){.swing,.shake,.knock,.dot,#codeD.bad{animation:none}#scene{transition:none}}
-#ver{margin-top:12px;font-size:13px;color:var(--dim);text-align:left}
-#ver summary{cursor:pointer;text-align:center}
-#ver ul{margin:8px 0 0;padding-left:18px;max-height:150px;overflow:auto}
-#ver li{margin:4px 0}
-#verS{font-size:12px;opacity:.7}
+.ver{margin-top:12px;font-size:13px;color:var(--dim);text-align:left}
+.ver summary{cursor:pointer;text-align:center}
+.ver ul{margin:8px 0 0;padding-left:18px;max-height:150px;overflow:auto}
+.ver li{margin:4px 0}
 </style>
 </head>
 <body>
-<div id="top">
-  <h1 data-u="title"></h1>
-  <div class="acts">
-    <button id="bL"></button>
-    <button id="bJ"></button>
-    <button id="bM"></button>
-    <button id="bS"></button>
-  </div>
-</div>
-<div id="goal"><div id="nav"><button id="back" hidden data-b="back"></button><div class="pill" id="room"></div></div><div class="pill" id="obj"></div></div>
 <div id="game">
+  <div id="goal"><div id="nav"><button id="back" hidden data-b="back"></button><div class="pill" id="room"></div></div><div class="pill" id="obj"></div><button id="bJ" class="tb"></button><button id="bMenu" class="tb">☰</button></div>
   <div id="stage">
     <div id="scene"></div>
     <div id="dark"></div>
@@ -118,9 +124,17 @@ button:focus-visible{outline:2px solid #fff;outline-offset:2px}
   <div id="dlg"><div class="who"></div><div class="txt"></div><div class="sub"></div><div class="more" data-b="more"></div></div>
   <div id="bar"><div id="barL"></div><div id="slots"></div></div>
 </div>
-<p id="rot" data-b="rot"></p>
-<p class="help" data-b="help"></p>
-<p class="help" id="verS"></p>
+<p class="help" id="rotP" data-b="rot"></p>
+<div class="over" id="menu"><div class="card">
+  <h2 data-u="title"></h2>
+  <p id="mGoal" class="mgoal"></p>
+  <button class="main" id="bMx" data-b="resume"></button>
+  <div class="mrow"><button id="bL"></button><button id="bM"></button><button id="bS"></button></div>
+  <div class="mrow"><button id="bFS" data-b="full"></button><button id="bRe" data-b="restart"></button></div>
+  <p class="help" data-b="help"></p>
+  <p class="help" id="rot" data-b="rot"></p>
+  <details class="ver" id="ver2"><summary></summary><ul></ul></details>
+</div></div>
 
 <div class="over on" id="start"><div class="card">
   <h2 data-u="title"></h2>
@@ -133,7 +147,7 @@ button:focus-visible{outline:2px solid #fff;outline-offset:2px}
   <p data-u="intro2"></p>
   <button class="main" id="bGo" data-b="go"></button>
   <small data-u="small"></small>
-  <details id="ver"><summary></summary><ul></ul></details>
+  <details class="ver" id="ver"><summary></summary><ul></ul></details>
 </div></div>
 
 <div class="over" id="code"><div class="card">
@@ -179,13 +193,15 @@ const UI={
  clues:L('Clues','Улики'),music:L('Music','Музыка'),sounds:L('Sounds','Звуки'),on:L('on','вкл'),off:L('off','выкл'),
  back:L('◀ Hallway','◀ Коридор'),more:L('tap / E ▸','дальше ▸'),
  rot:L('Turn your phone sideways for a bigger picture.','Поверни телефон боком — картинка будет больше.'),
- help:L('Tap things to look at them · To use a thing: tap it in your backpack, then tap where to use it · Two things together: tap one, then the other · Q — clues','Нажимай на предметы · Чтобы применить вещь: нажми на неё в рюкзаке, потом туда, где нужно · Соединить две вещи: нажми на одну, потом на другую · Q — улики'),
+ help:L('Tap things to look at them · To use a thing: tap it in your backpack, then tap where to use it · Two things together: tap one, then the other · On a computer: Q — clues, M — menu, Esc — back','Нажимай на предметы · Чтобы применить вещь: нажми на неё в рюкзаке, потом туда, где нужно · Соединить две вещи: нажми на одну, потом на другую · На компьютере: Q — улики, M — меню, Esc — назад'),
  bag:L('Backpack','Рюкзак'),empty:L('empty','пусто'),
  intro1:L('After school, your classmate Jason says: "Come to my house! My mom and dad are away. Nobody is home."','После школы одноклассник Джейсон говорит: «Пойдём ко мне! Родители уехали на дачу. Дома никого нет».'),
  intro2:L('Tap things to look at them. Put useful things in your backpack and use them. Find the clues and learn the truth. But do not let Jason know!','Нажимай на предметы и осматривай их. Складывай полезные вещи в рюкзак и применяй их. Найди улики и узнай правду. Но Джейсон не должен догадаться!'),
  go:L('Go inside','Войти в квартиру'),
  small:L('Turn the sound on. Headphones make it scarier. On iPhone, switch off silent mode.','Включи звук. В наушниках страшнее. На iPhone выключи беззвучный режим.'),
  box:L('The box','Шкатулка'),boxp:L('It has a lock with four numbers.','На ней замок с кодом из четырёх цифр.'),
+ resume:L('Back to the game','Продолжить игру'),full:L('Full screen','Во весь экран'),restart:L('Start again','Начать заново'),menu:L('Menu','Меню'),
+ restartQ:L('Start the game again? Everything you found will be lost.','Начать игру заново? Всё найденное пропадёт.'),
  close:L('Close','Закрыть'),cluesH:L('Clues','Улики'),goal:L('Goal','Цель'),have:L('You have','С собой'),
  notyet:L('Not found yet…','Ещё не найдено…'),newclue:L('New clue','Новая улика'),got:L('You got','Взято'),no:L('NO','НЕТ')
 };
@@ -201,6 +217,7 @@ NAMES.secret=L('Secret room','Тайная комната');NAMES.cellar=L('Base
 Object.assign(HN,{trap:L('Door in the floor','Люк в полу'),bulb:L('Light bulb','Лампочка'),trunk:L('Old trunk','Старый сундук'),jars:L('Jars on a shelf','Банки на полке'),mspot:L('Clean place on the wall','Чистое место на стене'),pipes:L('Old pipes','Старые трубы')});
 /* Version history: newest first. Add a line here with every update. */
 const VERSIONS=[
+ ['12','15.12.2026',L('Works on phones and computers; settings, help and versions are in the ☰ menu','Удобно на телефоне и компьютере; настройки, подсказки и версии — в меню ☰')],
  ['11','15.12.2026',L('Better pictures: shadows, dirty walls, dust in the air, light and volume','Картинка лучше: тени, грязные стены, пыль в воздухе, свет и объём')],
  ['10','15.12.2026',L('Harder: the code box is in the basement, and the photo with the code is torn in half','Сложнее: шкатулка с кодом теперь в подвале, а фото с кодом порвано пополам')],
  ['9','14.12.2026',L('Secret ending: find all of Tom\'s secrets and save all the lost children','Секретная концовка: найди все тайны Тома и спаси всех пропавших детей')],
@@ -214,11 +231,12 @@ const VERSIONS=[
  ['1','14.12.2026',L('First version of the game','Первая версия игры')]];
 const verName=v=>(LANG==='ru'?'Версия ':'Version ')+v[0];
 function fillVer(){
- const v=VERSIONS[0],d=$('ver');
+ const v=VERSIONS[0];
+ for(const d of document.querySelectorAll('details.ver')){
  d.querySelector('summary').textContent=verName(v)+' · '+v[1]+' — '+(LANG==='ru'?'что нового?':'what\'s new?');
  const ul=d.querySelector('ul');ul.replaceChildren();
  for(const x of VERSIONS){const li=document.createElement('li');const b=document.createElement('b');b.textContent=verName(x)+': ';li.append(b,one(x[2]));const s=sub(x[2]);if(s){const sp=document.createElement('span');sp.className='sl';sp.textContent=s;li.append(sp);}ul.append(li);}
- $('verS').textContent=verName(v)+' · '+v[1];
+ }
 }
 Object.assign(HN,{suitcase:L('Old suitcase','Старый чемодан'),brick:L('Loose brick','Шатающийся кирпич'),chalk:L('Chalk marks','Следы мела'),mouse:L('Little hole','Маленькая норка'),hatch:L('Little door','Маленькая дверца')});
 const ITEMS={torch0:L('torch (no batteries)','фонарик (без батареек)'),batteries:L('batteries','батарейки'),torch:L('torch','фонарик'),scissors:L('scissors','ножницы'),smallkey:L('tiny key','маленький ключик'),key:L('bedroom key','ключ от спальни'),hammer:L('hammer','молоток'),tea:L('cup of tea','чашка чая')};
@@ -697,10 +715,13 @@ function objText(){
 function hud(){
  const o=$('obj'),t=objText(),b=document.createElement('b');b.textContent=Ub('goal')+': ';
  o.replaceChildren(b,one(t));const s=sub(t);if(s){const sp=document.createElement('span');sp.className='sl';sp.textContent=s;o.append(sp);}
- $('bJ').textContent=Ub('clues')+' '+nClues()+'/'+NCL;
+ $('bJ').textContent='🔍 '+nClues()+'/'+NCL;$('bJ').setAttribute('aria-label',Ub('clues')+' '+nClues()+'/'+NCL);$('bJ').title=Ub('clues');
+ $('bMenu').setAttribute('aria-label',Ub('menu'));$('bMenu').title=Ub('menu');
+ {const mg=$('mGoal'),b2=document.createElement('b');b2.textContent=Ub('goal')+': ';mg.replaceChildren(b2,one(t));const s2=sub(t);if(s2){const sp=document.createElement('span');sp.className='sl';sp.textContent=s2;mg.append(sp);}}
+ $('bFS').hidden=!document.fullscreenEnabled;$('bFS').textContent=document.fullscreenElement?(LANG==='ru'?'Обычный экран':'Exit full screen'):Ub('full');
  $('bM').textContent=Ub('music')+': '+Ub(S.musicOn?'on':'off');
  $('bS').textContent=Ub('sounds')+': '+Ub(S.soundOn?'on':'off');
- $('bL').textContent={en:'EN',ru:'RU',both:'EN + RU'}[LANG];
+ $('bL').textContent=(LANG==='ru'?'Язык: ':'Language: ')+{en:'English',ru:'Русский',both:'EN + RU'}[LANG];
  renderBar();
 }
 function renderBar(){
@@ -1021,6 +1042,13 @@ function setLang(l){LANG=l;try{localStorage.setItem('nih-lang',l);}catch(e){}app
 document.querySelectorAll('[data-lang]').forEach(b=>b.onclick=()=>setLang(b.dataset.lang));
 $('bL').onclick=()=>setLang({en:'ru',ru:'both',both:'en'}[LANG]);
 $('bJ').onclick=openJ;$('bJx').onclick=closeJ;
+function openMenu(){if(S.mode!=='play'||S.code||S.jr)return;hud();S.menu=true;$('menu').classList.add('on');$('bMx').focus();}
+function closeMenu(){S.menu=false;$('menu').classList.remove('on');}
+$('bMenu').onclick=openMenu;$('obj').onclick=openMenu;$('bMx').onclick=closeMenu;
+$('menu').addEventListener('click',e=>{if(e.target.id==='menu')closeMenu();});
+$('bRe').onclick=()=>{if(confirm(Ub('restartQ')))location.reload();};
+$('bFS').onclick=()=>{const p=document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen();if(p&&p.catch)p.catch(()=>{});};
+document.addEventListener('fullscreenchange',hud);
 $('bM').onclick=()=>{S.musicOn=!S.musicOn;if(AU.mus)AU.mus.gain.value=S.musicOn?.6:0;hud();};
 $('bS').onclick=()=>{S.soundOn=!S.soundOn;if(AU.sfx){AU.sfx.gain.value=S.soundOn?1:0;AU.amb.gain.value=S.soundOn?.9:0;}hud();};
 const backOf=()=>({secret:'misha',cellar:'secret'})[S.room]||'hall';
@@ -1030,7 +1058,7 @@ $('bGo').onclick=()=>{aInit();if(AU.c&&AU.c.resume)AU.c.resume();$('start').clas
 /* ================= INPUT ================= */
 const stage=$('stage');
 sceneEl.addEventListener('click',e=>{
- if(S.mode!=='play'||S.code||S.jr)return;
+ if(S.mode!=='play'||S.code||S.jr||S.menu)return;
  if(S.dlg){advance();return;}
  const h=e.target.closest('[data-id],[data-go]');if(!h)return;
  if(h.dataset.go)go(h.dataset.go);else if(S.sel)useOn(S.sel,h.dataset.id);else interact(h.dataset.id);
@@ -1051,7 +1079,9 @@ stage.addEventListener('pointerdown',aim);
 addEventListener('keydown',e=>{
  if(S.code){if(/^(Digit|Numpad)\d$/.test(e.code))press(e.code.slice(-1));else if(e.code==='Backspace')press('⌫');else if(e.code==='Escape')closeCode();return;}
  if(S.jr){if(['Escape','KeyQ','Tab'].includes(e.code)){e.preventDefault();closeJ();}return;}
+ if(S.menu){if(['Escape','KeyM'].includes(e.code)){e.preventDefault();closeMenu();}return;}
  if(S.mode!=='play')return;
+ if(e.code==='KeyM'){openMenu();return;}
  if(['KeyE','Space','Enter'].includes(e.code)&&S.dlg&&e.target.tagName!=='BUTTON'){e.preventDefault();if(!e.repeat)advance();}
  if(e.code==='KeyQ'||e.code==='Tab'){e.preventDefault();openJ();}
  if(/^Digit[1-8]$/.test(e.code)&&!S.dlg){const k=Object.keys(S.items)[+e.code.slice(-1)-1];if(k)pickSlot(k);}
@@ -1068,7 +1098,7 @@ function loop(t){
  S.flick=Math.max(0,S.flick-dt);S.flash=Math.max(0,S.flash-dt*.7);
  if(S.dlg&&shown<full.length){const ps=shown|0;shown=Math.min(full.length,shown+dt*50);
   if((shown|0)>ps&&(shown|0)%3===0&&cur&&cur[2]!=='scream'&&full[shown|0]&&full[shown|0]!==' ')SX.blip(cur[0]===MIKE);if(shown>=full.length)finishLine();else txtEl.textContent=full.slice(0,shown|0);}
- if(S.f.chase&&S.mode==='play'&&!S.dlg&&!S.code&&!S.jr){
+ if(S.f.chase&&S.mode==='play'&&!S.dlg&&!S.code&&!S.jr&&!S.menu){
   const before=S.ct;S.ct-=dt;const k=Math.max(0,S.ct/S.ctMax);
   S.fs-=dt;if(S.fs<=0){SX.step(now(),.25+.7*(1-k),Math.random()*1.4-.7);S.fs=.28+k*.7;}
   S.hb-=dt;if(S.hb<=0){SX.heart(.4+.4*(1-k));S.hb=.38+k*.55;}
