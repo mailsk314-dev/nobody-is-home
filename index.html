@@ -56,8 +56,8 @@ button:focus-visible{outline:2px solid #fff;outline-offset:2px}
 #back{background:#000c;font-size:15px;white-space:nowrap;flex:none}
 #timer{position:absolute;left:0;top:0;height:6px;background:var(--acc);box-shadow:0 0 12px var(--acc);display:none}
 .hot{cursor:pointer;transition:filter .2s}
-.hot:hover{filter:drop-shadow(0 0 10px #ffe2a0) brightness(1.3)}
-.hz{fill:#fff;fill-opacity:0;stroke:#ffe2a0;stroke-opacity:0;stroke-width:5;stroke-linejoin:round;transition:fill-opacity .2s,stroke-opacity .2s}.hot:hover .hz{fill-opacity:.07;stroke-opacity:.55}
+@media (hover:hover) and (pointer:fine){.hot:hover{filter:drop-shadow(0 0 10px #ffe2a0) brightness(1.3)}}
+.hz{fill:#fff;fill-opacity:0;stroke:#ffe2a0;stroke-opacity:0;stroke-width:5;stroke-linejoin:round;transition:fill-opacity .2s,stroke-opacity .2s}@media (hover:hover) and (pointer:fine){.hot:hover .hz{fill-opacity:.07;stroke-opacity:.55}}
 .dot{fill:#ffd98a;pointer-events:none;animation:pulse 1.6s ease-in-out infinite}
 @keyframes pulse{50%{opacity:.2}}
 .swing{transform-origin:800px 80px;animation:sw 4s ease-in-out infinite alternate}
@@ -229,6 +229,7 @@ NAMES.secret=L('Secret room','Тайная комната');NAMES.attic=L('Attic
 Object.assign(HN,{trap:L('Door in the ceiling','Люк в потолке'),bulb:L('Light bulb','Лампочка'),trunk:L('Old trunk','Старый сундук'),jars:L('Jars on a shelf','Банки на полке'),mspot:L('Clean place on the wall','Чистое место на стене'),pipes:L('Old roof beams','Старые балки')});
 /* Version history: newest first. Add a line here with every update. */
 const VERSIONS=[
+ ['17','15.12.2026',L('Phones: no more stuck frame around a thing after you tap it','Телефон: после нажатия на предмет вокруг него больше не остаётся рамка')],
  ['16','15.12.2026',L('Jason gets creepier with every clue you find; a new spooky title screen','Джейсон становится всё страшнее с каждой найденной уликой; новый жуткий экран входа')],
  ['15','15.12.2026',L('Six rooms are real paintings now: hallway, upstairs, living room, kitchen, Jason\'s room and bathroom','Шесть комнат теперь настоящие картины: коридор, второй этаж, гостиная, кухня, комната Джейсона и ванная')],
  ['14','15.12.2026',L('The hallway is a real painted picture now (the first one; more rooms will follow)','Коридор теперь — настоящая нарисованная картина (первая; скоро будут и другие комнаты)')],
