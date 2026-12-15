@@ -57,6 +57,7 @@ button:focus-visible{outline:2px solid #fff;outline-offset:2px}
 #timer{position:absolute;left:0;top:0;height:6px;background:var(--acc);box-shadow:0 0 12px var(--acc);display:none}
 .hot{cursor:pointer;transition:filter .2s}
 .hot:hover{filter:drop-shadow(0 0 10px #ffe2a0) brightness(1.3)}
+.hz{fill:#fff;fill-opacity:0;stroke:#ffe2a0;stroke-opacity:0;stroke-width:5;stroke-linejoin:round;transition:fill-opacity .2s,stroke-opacity .2s}.hot:hover .hz{fill-opacity:.07;stroke-opacity:.55}
 .dot{fill:#ffd98a;pointer-events:none;animation:pulse 1.6s ease-in-out infinite}
 @keyframes pulse{50%{opacity:.2}}
 .swing{transform-origin:800px 80px;animation:sw 4s ease-in-out infinite alternate}
@@ -217,6 +218,7 @@ NAMES.secret=L('Secret room','Тайная комната');NAMES.attic=L('Attic
 Object.assign(HN,{trap:L('Door in the ceiling','Люк в потолке'),bulb:L('Light bulb','Лампочка'),trunk:L('Old trunk','Старый сундук'),jars:L('Jars on a shelf','Банки на полке'),mspot:L('Clean place on the wall','Чистое место на стене'),pipes:L('Old roof beams','Старые балки')});
 /* Version history: newest first. Add a line here with every update. */
 const VERSIONS=[
+ ['14','15.12.2026',L('The hallway is a real painted picture now (the first one; more rooms will follow)','Коридор теперь — настоящая нарисованная картина (первая; скоро будут и другие комнаты)')],
  ['13','15.12.2026',L('New house plan: downstairs the hallway, kitchen and living room; upstairs Jason\'s room, the bathroom and the bedroom. The secret room leads up to the attic','Новый план дома: внизу коридор, кухня и гостиная; наверху комната Джейсона, ванная и спальня. Из тайной комнаты лестница ведёт на чердак')],
  ['12','15.12.2026',L('Works on phones and computers; settings, help and versions are in the ☰ menu','Удобно на телефоне и компьютере; настройки, подсказки и версии — в меню ☰')],
  ['11','15.12.2026',L('Better pictures: shadows, dirty walls, dust in the air, light and volume','Картинка лучше: тени, грязные стены, пыль в воздухе, свет и объём')],
@@ -462,7 +464,7 @@ function shell(o){
  <radialGradient id="sheen"><stop offset="0" stop-color="#fff" stop-opacity=".08"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
  <radialGradient id="vig" cx=".5" cy=".48" r=".72"><stop offset=".5" stop-opacity="0"/><stop offset="1" stop-opacity=".75"/></radialGradient>
  <filter id="static"><feTurbulence type="fractalNoise" baseFrequency=".8" numOctaves="1" seed="1">${RM?'':'<animate attributeName="seed" values="1;5;9;3;7;2" dur=".4s" repeatCount="indefinite"/>'}</feTurbulence><feColorMatrix type="saturate" values="0"/></filter>
- </defs>
+ </defs>`+(o.img?`<image href="${o.img}" width="1600" height="900" preserveAspectRatio="none"/>`:`
  <rect width="1600" height="900" fill="#050507"/>
  <polygon points="0,0 1600,0 1440,80 160,80" fill="${o.c||'#0e0c10'}"/>
  <rect x="160" y="80" width="1280" height="560" fill="url(#gw)"/><rect x="160" y="80" width="1280" height="560" fill="url(#wp)"/>
@@ -479,8 +481,11 @@ function shell(o){
  <rect x="160" y="612" width="1280" height="28" fill="${o.w2}"/><rect x="160" y="612" width="1280" height="28" fill="#000" opacity=".3"/><rect x="160" y="612" width="1280" height="3" fill="#fff" opacity=".07"/>
  <polygon points="0,860 160,612 160,640 0,900" fill="${o.w2}"/><polygon points="0,860 160,612 160,640 0,900" fill="#000" opacity=".55"/><polygon points="1600,860 1440,612 1440,640 1600,900" fill="${o.w2}"/><polygon points="1600,860 1440,612 1440,640 1600,900" fill="#000" opacity=".55"/>
  <polygon points="160,640 1440,640 1470,690 130,690" fill="url(#aoT)" opacity=".8"/>
- <g stroke="#000" stroke-opacity=".5" stroke-width="3"><line x1="160" y1="80" x2="160" y2="640"/><line x1="1440" y1="80" x2="1440" y2="640"/><line x1="160" y1="80" x2="1440" y2="80"/></g>`;
+ <g stroke="#000" stroke-opacity=".5" stroke-width="3"><line x1="160" y1="80" x2="160" y2="640"/><line x1="1440" y1="80" x2="1440" y2="640"/><line x1="160" y1="80" x2="1440" y2="80"/></g>`);
 }
+/* Rooms that have a painted picture (made by the user in ChatGPT). Tap zones are drawn invisible over it. */
+const IMG={hall:'img/hall.jpg'};
+const hz=d=>d.startsWith('M')?`<path class="hz" d="${d}"/>`:`<polygon class="hz" points="${d}"/>`;
 const WALLH={clock:1,shelf:1,drawing:1,cal:1,brick:1,beddoor:1,jars:1,mbox:1};
 const NOSH={chalk:1,mspot:1,pipes:1,bulb:1,mouse:1,trap:1,hatch:1,front:1,desk:1};
 const hot=(id,inner)=>`<g class="hot" data-id="${id}">${NOSH[id]?inner:`<g filter="url(#${WALLH[id]?'dw':'ds'})">${inner}</g>`}</g>`;
@@ -535,6 +540,13 @@ function hand(a,len,w){const r=a*Math.PI/180;return `<line x1="470" y1="230" x2=
 
 const SC={
  hall(){
+  if(IMG.hall)return shell({img:IMG.hall})+
+   hot('front',hz('43,105 187,105 187,712 43,712'))+
+   hot('shoes',hz('270,240 545,240 545,662 270,662'))+
+   goTo('kitchen',hz('584,167 794,167 794,645 584,645'))+
+   goTo('up',hz('813,669 890,354 1234,77 1254,77 1254,560 1100,560 1100,660 947,660'))+
+   goTo('living',hz('1268,143 1588,143 1588,641 1268,641'))+
+   hot('tools',hz('1112,556 1265,556 1265,662 1112,662')+(S.f.toolsOpen?'<rect x="1122" y="586" width="132" height="8" fill="#0a0505"/>':''));
   let sp='850,640',nos='',bal='';
   for(let i=0;i<9;i++){const x=850+i*30,y=640-(i+1)*50;sp+=` ${x},${y} ${x+30},${y}`;nos+=`<rect x="${x-2}" y="${y-4}" width="34" height="8" fill="#6a4a30"/>`;bal+=`<line x1="${x+15}" y1="${y-4}" x2="${x+15}" y2="${y-86}"/>`;}
   sp+=' 1120,640';
@@ -659,7 +671,7 @@ const SC={
   hot('bulb',`<line x1="800" y1="80" x2="800" y2="200" stroke="#111" stroke-width="3"/><circle cx="800" cy="214" r="16" fill="${on?'#fff6c0':f.bulb?'#333':'#776'}"/>${on?'<circle cx="800" cy="214" r="260" fill="url(#warm)"/>':''}<line x1="814" y1="214" x2="814" y2="300" stroke="#aaa" stroke-width="2"/><circle cx="814" cy="304" r="5" fill="#aaa"/>`);
  }
 };
-const DOTS={shoes:[300,640,'hall'],tools:[1260,690,'hall'],beddoor:[895,300,'up'],shelf:[1263,250,'living'],sofa:[840,610,'living'],remote:[402,646,'living'],plant:[1330,540,'living'],desk:[1100,440,'misha'],cbox:[920,730,'attic'],mouse:[1218,600,'secret'],teddy:[575,420,'misha'],mirror:[1265,330,'bath'],sink:[965,520,'bath'],cal:[1085,160,'kitchen'],parents:[565,380,'bed'],mward:[775,330,'misha'],suitcase:[400,620,'secret'],brick:[1042,283,'secret'],hatch:[1515,560,'secret'],trap:[360,204,'secret'],trunk:[1135,600,'attic'],bulb:[800,214,'attic']};
+const DOTS={shoes:[408,600,'hall'],tools:[1188,600,'hall'],beddoor:[895,300,'up'],shelf:[1263,250,'living'],sofa:[840,610,'living'],remote:[402,646,'living'],plant:[1330,540,'living'],desk:[1100,440,'misha'],cbox:[920,730,'attic'],mouse:[1218,600,'secret'],teddy:[575,420,'misha'],mirror:[1265,330,'bath'],sink:[965,520,'bath'],cal:[1085,160,'kitchen'],parents:[565,380,'bed'],mward:[775,330,'misha'],suitcase:[400,620,'secret'],brick:[1042,283,'secret'],hatch:[1515,560,'secret'],trap:[360,204,'secret'],trunk:[1135,600,'attic'],bulb:[800,214,'attic']};
 function want(id){
  const I=S.items,f=S.f,c=S.clues,lit=!!I.torch;
  return {shoes:!c.shoes,tools:!f.toolsOpen&&(!f.toolsSeen||!!I.smallkey),beddoor:!!I.key&&!f.bedOpen,shelf:!c.photo,sofa:!c.phone,remote:!f.bat,plant:!!I.tea,desk:!c.diary,cbox:!f.box,mouse:!!c.photo&&!c.scrap,teddy:!f.teddy&&!!I.scissors,mirror:lit&&(!c.mirror||(f.chase&&!!I.hammer)),sink:lit&&!f.sc,cal:!c.cal,parents:!S.parentsFree,mward:lit&&!f.secret,suitcase:!c.news,brick:!f.brick,hatch:!f.hatch,trap:!f.trap,trunk:!c.trunk,bulb:!f.bulb}[id];
@@ -669,7 +681,7 @@ function want(id){
 const sceneEl=$('scene');
 function render(){
  let s=SC[S.room]();
- const pos=S.room==='hall'?[620,820,.72]:S.room==='up'?[1300,840,.8]:[110,850,.92];
+ const pos=S.room==='hall'?[690,860,1]:S.room==='up'?[1300,840,.8]:[110,850,.92];
  if(S.mikeAt===S.room)s+=hot('mike',kid(pos[0],pos[1],pos[2],{sw:'#8a2a2a',hair:'#1a1410',creepy:1}));
  if((S.f.chase&&S.ct<11&&!S.f.broken)||S.mode==='bad')s+=`<g${RM?'':' class="shake"'}>${kid(pos[0],pos[1],pos[2]*1.05,{other:1})}</g>`;
  s+=post();
@@ -1123,7 +1135,7 @@ function loop(t){
  }
  timerEl.style.display=S.f.chase&&S.mode==='play'?'block':'none';timerEl.style.width=Math.max(0,S.ct/S.ctMax*100)+'%';
  const lit=!!S.items.torch,pitch=S.room==='bath'&&!lit&&!S.f.broken;
- let a=DK[S.room]||.8;if(lit)a*=.93;if(S.f.chase)a=Math.min(.92,a+.08);if(S.f.broken)a=.3;if(pitch)a=.985;if(S.room==='attic'&&S.f.lightOn)a=.3;
+ let a=IMG[S.room]?.6:DK[S.room]||.8;if(lit)a*=.93;if(S.f.chase)a=Math.min(.92,a+.08);if(S.f.broken)a=.3;if(pitch)a=.985;if(S.room==='attic'&&S.f.lightOn)a=.3;
  const r=stage.clientWidth*(pitch?.11:lit?.33:.26);
  if(S.flick>0)a=RM?Math.min(.97,a+.1):(Math.random()<.5?.98:a*.75);
  const red=S.f.chase&&S.mode==='play'?`,radial-gradient(ellipse at center,rgba(0,0,0,0) 45%,rgba(140,0,0,${.3+.15*Math.sin(t/160)}) 100%)`:'';
