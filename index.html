@@ -295,6 +295,7 @@ NAMES.secret=L('Secret room','Тайная комната','Cuarto secreto');NAM
 Object.assign(HN,{trap:L('Door in the ceiling','Люк в потолке','Puerta en el techo'),bulb:L('Light bulb','Лампочка','Bombilla'),trunk:L('Old trunk','Старый сундук','Baúl viejo'),jars:L('Jars on a shelf','Банки на полке','Tarros en una estantería'),mspot:L('Clean place on the wall','Чистое место на стене','Sitio limpio en la pared'),pipes:L('Old roof beams','Старые балки','Vigas viejas del tejado')});
 /* Version history: newest first. Add a line here with every update. */
 const VERSIONS=[
+ ['19.1','15.12.2026',L('All the new pictures are now painted in the game\'s style: the cellar, the school, the epilogue house, the walking teddy, the cellar hatch, the photo pieces, the mirror shard, the letter, and Jason\'s shadows (in the window and in the doorway)','Все новые картинки теперь нарисованы в стиле игры: подвал, школа, дом в эпилоге, бродячий мишка, крышка подвала, кусочки фото, осколок зеркала, письмо и тени Джейсона (в окне и в дверях)','Todas las imágenes nuevas están pintadas en el estilo del juego: el sótano, la escuela, la casa del epílogo, el osito que camina, la trampilla, los trozos de foto, el trozo de espejo, la carta y las sombras de Jason (en la ventana y en la puerta)')],
  ['19','15.12.2026',L('Big update! Save: the game remembers where you stopped (Continue). Three modes: Not scary / Normal / HARD. Hide from Jason when you hear footsteps. In HARD you can die in new ways — try again from the last save. A school prologue, a new room (the cellar), 5 pages of Tom\'s 1975 diary, a map in the diary, a torch that runs down, drinking the tea = bad ending, an epilogue, best time and achievements, the walking teddy, Jason in the window when lightning flashes, handprints on the mirror, a scary TV, and the phone shakes','Большое обновление! Сохранение: игра помнит, где ты остановился («Продолжить»). Три режима: Не страшно / Обычный / Хард. Прячься от Джейсона, когда слышишь шаги. В Харде можно погибнуть по-разному — потом «Ещё раз с последнего сохранения». Пролог у школы, новая комната — подвал, 5 страниц дневника Тома 1975 года, карта дома в дневнике, фонарик садится, выпить чай = плохая концовка, эпилог, рекорд времени и достижения, мишка бродит по дому, Джейсон в окне при молнии, отпечатки ладоней на зеркале, страшный телевизор, телефон вибрирует','¡Gran actualización! Guardado: el juego recuerda dónde lo dejaste (Continuar). Tres modos: Sin miedo / Normal / Difícil. Escóndete de Jason cuando oigas pasos. En Difícil puedes morir de varias formas: luego, otra vez desde el último guardado. Un prólogo en la escuela, una habitación nueva (el sótano), 5 páginas del diario de Tom de 1975, un mapa en el diario, la linterna se gasta, beber el té = final malo, un epílogo, mejor tiempo y logros, el osito que camina, Jason en la ventana con los relámpagos, huellas de manos en el espejo, una tele que da miedo, y el móvil vibra')],
  ['18.3','15.12.2026',L('Diary: the 🔍 button now opens your diary. Everything you see with numbers (photo pieces, notes, calendar, chalk lines, shadows, the clock time, the parents\' answers…) is written into "My notes" by itself','Дневник: кнопка 🔍 открывает дневник. Всё увиденное с цифрами (кусочки фото, записки, календарь, палочки мелом, тени, время на часах, ответы родителей…) само записывается в «Мои записи»','Diario: el botón 🔍 abre tu diario. Todo lo que ves con números (trozos de foto, notas, calendario, rayas de tiza, sombras, la hora del reloj, las respuestas de los padres…) se anota solo en «Mis notas»')],
  ['18.2','15.12.2026',L('Storm: rain runs in every window (drops roll down the glass), rain sounds in every room; lightning flashes and then thunder rolls; the lights flicker all over the house','Гроза: дождь льёт во всех окнах (капли стекают по стеклу), шум дождя в каждой комнате; вспыхивает молния, а за ней гремит гром; свет мигает по всему дому','Tormenta: llueve en todas las ventanas (las gotas resbalan por el cristal), se oye la lluvia en cada habitación; un relámpago y luego un trueno; las luces parpadean en toda la casa')],
@@ -358,13 +359,13 @@ const ITEM_D={torch0:L('Dad\'s old torch. It does not work. Maybe it needs batte
  photo:L('The whole photo! Jason\'s birthday: month '+p2(BM)+', day '+p2(BD)+'. Maybe it is a code?','Целое фото! День рождения Джейсона: месяц '+p2(BM)+', число '+p2(BD)+'. Может, это код?','¡La foto entera! El cumpleaños de Jason: mes '+p2(BM)+', día '+p2(BD)+'. ¿Será un código?')};
 /* torn photo halves: drawn icons with the numbers written on them */
 const PH={l:'M8 12H34L31 18L35 24L30 30L34 36L30 42L33 48L31 52H8Z',r:'M30 12H56V52H30L33 48L29 42L33 36L29 30L34 24L30 18Z'};
-const phHalf=(s,txt,dx)=>`<g transform="translate(${dx||0} 0)"><path d="${PH[s]}" fill="#e9dcbc" stroke="#6b5636" stroke-width="1.2"/><rect x="${s==='l'?12:34}" y="16" width="${s==='l'?18:18}" height="17" fill="#4a3a2a"/><circle cx="${s==='l'?18:40}" cy="22" r="2.6" fill="#c9b28a"/><rect x="${s==='l'?15.5:37.5}" y="25" width="5" height="8" fill="#c9b28a"/><circle cx="${s==='l'?25:47}" cy="23" r="2.2" fill="#c9b28a"/><text x="${s==='l'?20:44}" y="47" text-anchor="middle" font-family="Neucha,cursive" font-size="13" font-weight="bold" fill="#2a1d10">${txt}</text></g>`;
-const ICON=Object.fromEntries(['torch0','batteries','torch','scissors','smallkey','key','hammer','tea'].map(k=>[k,`<image href="img/it-${k}.png" x="-2" y="-2" width="68" height="68"/>`]));
-ICON.dadlet='<g transform="rotate(6 32 32)"><rect x="12" y="14" width="40" height="36" fill="#d9c9a0" stroke="#7a6640" stroke-width="2"/><path d="M18 24h28M18 31h24M18 38h20" stroke="#6a5530" stroke-width="2"/><text x="32" y="48" font-size="8" text-anchor="middle" fill="#6a5530">1975</text></g>';
-ICON.shard='<g transform="rotate(-15 32 32)"><path d="M18 10L44 6L52 30L36 58L14 40Z" fill="#b9c6d6" stroke="#e8f0fa" stroke-width="2"/><path d="M22 14L40 10L44 26L30 30Z" fill="#eaf3ff" opacity=".7"/><path d="M30 30L36 58" stroke="#7d8ea3" stroke-width="1.5"/></g>';
-ICON.photo1=`<g transform="rotate(-8 32 32)">${phHalf('l',p2(BM))}</g>`;
+const phHalf=(s,txt,dx)=>`<g transform="translate(${dx||0} 0)"><image href="img/it-photo.png" x="${s==='l'?-4:4}" y="-2" width="64" height="64" style="clip-path:inset(0 ${s==='l'?'45%':'0'} 0 ${s==='l'?'0':'45%'})"/>${txt?`<rect x="${s==='l'?6:30}" y="42" width="28" height="16" rx="3" fill="#f2e8d0" opacity=".92"/><text x="${s==='l'?20:44}" y="55" font-size="13" text-anchor="middle" font-family="sans-serif" font-weight="bold" fill="#2a1a10">${txt}</text>`:''}</g>`;
+const ICON=Object.fromEntries(['torch0','batteries','torch','scissors','smallkey','key','hammer','tea','dadlet','shard','photo'].map(k=>[k,`<image href="img/it-${k}.png" x="-2" y="-2" width="68" height="68"/>`]));
+/* ICON.dadlet is a picture now */
+/* ICON.shard is a picture now */
+ICON.photo1=ICON.photo;
 ICON.photo2=`<g transform="rotate(7 32 32)">${phHalf('r',p2(BD))}</g>`;
-ICON.photo=`<g transform="rotate(-4 32 32)">${phHalf('l',p2(BM),-1)}${phHalf('r',p2(BD),1)}<rect x="26" y="9" width="12" height="7" fill="#f3efe0" opacity=".85" transform="rotate(8 32 12)"/><rect x="26" y="48" width="12" height="7" fill="#f3efe0" opacity=".85" transform="rotate(-6 32 51)"/></g>`;
+/* ICON.photo is a picture now */
 const MIKE=L('Jason','Джейсон','Jason'),MOM=L("Jason's Mom",'Мама Джейсона','La mamá de Jason'),DAD=L("Jason's Dad",'Папа Джейсона','El papá de Jason');
 
 /* ================= STATE ================= */
@@ -643,11 +644,11 @@ function shell(o){
  <g stroke="#000" stroke-opacity=".5" stroke-width="3"><line x1="160" y1="80" x2="160" y2="640"/><line x1="1440" y1="80" x2="1440" y2="640"/><line x1="160" y1="80" x2="1440" y2="80"/></g>`);
 }
 /* Rooms that have a painted picture (made by the user in ChatGPT). Tap zones are drawn invisible over it. */
-const IMG={hall:'img/hall.jpg',up:'img/up.jpg',living:'img/living.jpg',kitchen:'img/kitchen.jpg',misha:'img/misha.jpg',bath:'img/bath.jpg',bed:'img/bed.jpg',secret:'img/secret.jpg',attic:'img/attic.jpg'};
+const IMG={hall:'img/hall.jpg',up:'img/up.jpg',living:'img/living.jpg',kitchen:'img/kitchen.jpg',misha:'img/misha.jpg',bath:'img/bath.jpg',bed:'img/bed.jpg',secret:'img/secret.jpg',attic:'img/attic.jpg',cellar:'img/cellar.jpg',school:'img/school.jpg'};
 const hz=d=>d.startsWith('M')?`<path class="hz" d="${d}"/>`:`<polygon class="hz" points="${d}"/>`;
 const exitI=()=>goTo(backOf(),hz('25,35 218,120 218,700 25,780'));
 /* where the hint dots sit on the painted pictures */
-const DOTI={shelf:[1350,235,'living'],sofa:[900,585,'living'],remote:[445,712,'living'],plant:[1425,520,'living'],desk:[1180,500,'misha'],teddy:[480,470,'misha'],mward:[835,400,'misha'],mirror:[1320,420,'bath'],sink:[1000,470,'bath'],cal:[1103,300,'kitchen'],beddoor:[1088,330,'up'],parents:[600,300,'bed'],mouse:[1148,690,'secret'],suitcase:[400,640,'secret'],brick:[1048,330,'secret'],hatch:[1462,560,'secret'],trap:[390,242,'secret'],cbox:[1100,690,'attic'],trunk:[1395,620,'attic'],bulb:[952,178,'attic']};
+const DOTI={boiler:[773,380,'cellar'],jars:[1400,300,'cellar'],shelf:[1350,235,'living'],sofa:[900,585,'living'],remote:[445,712,'living'],plant:[1425,520,'living'],desk:[1180,500,'misha'],teddy:[480,470,'misha'],mward:[835,400,'misha'],mirror:[1320,420,'bath'],sink:[1000,470,'bath'],cal:[1103,300,'kitchen'],beddoor:[1088,330,'up'],parents:[600,300,'bed'],mouse:[1148,690,'secret'],suitcase:[400,640,'secret'],brick:[1048,330,'secret'],hatch:[1462,560,'secret'],trap:[390,242,'secret'],cbox:[1100,690,'attic'],trunk:[1395,620,'attic'],bulb:[952,178,'attic']};
 const SCI={
  up(){
   const knock=S.f.ev2&&!S.f.bedOpen?' class="knock"':'';
@@ -697,7 +698,20 @@ const SCI={
   hot('mirror',hz('1182,200 1462,200 1462,718 1182,718'))+
   exitI();
  },
- kitchen(){
+ school(){
+  return shell({img:IMG.school})+
+  kid(1050,770,.8,{sw:'#8a2a2a',hair:'#1a1410',creepy:1})+
+  `<g transform="translate(0 1550) scale(1 -1)" opacity=".4" style="filter:blur(1.5px)" pointer-events="none"><g transform="translate(18 0)">${kid(1050,770,.8,{sw:'#8a2a2a',hair:'#1a1410',creepy:1})}</g></g>`;
+ }, cellar(){
+  const lit=!!S.items.torch;
+  return shell({img:IMG.cellar})+
+  `<circle cx="773" cy="378" r="46" fill="#ff7a2a" opacity=".25" style="mix-blend-mode:screen" pointer-events="none"><animate attributeName="opacity" values=".1;.35;.15;.3;.1" dur="2.6s" repeatCount="indefinite"/></circle>`+
+  goTo('kitchen',hz('0,40 470,40 470,800 0,800'))+
+  hot('boiler',hz('600,90 925,90 925,665 600,665'))+
+  hot('jars',hz('1210,60 1600,60 1600,525 1210,525'))+
+  hot('kids',hz('1090,560 1600,560 1600,900 1090,900'))+
+  (lit?'':`<rect width="1600" height="900" fill="#000" opacity=".93" pointer-events="none"/><polygon points="160,0 420,0 470,800 0,800" fill="#ffe6a0" opacity=".05" pointer-events="none"/>`);
+ }, kitchen(){
   const mike=!S.f.chase&&S.mikeAt===null;
   return shell({img:IMG.kitchen})+
   hot('stove',hz('400,385 576,385 576,686 400,686'))+
@@ -760,6 +774,7 @@ function door(x,w,col,open){const y=190,h=450;
 const exitL=()=>goTo(backOf(),`<polygon points="28,215 138,242 138,662 28,712" fill="#1a120c"/><polygon points="44,238 126,258 126,652 44,692" fill="#0a0809"/><polygon points="44,238 126,258 126,652 44,692" fill="url(#warm)" opacity=".15"/>`);
 
 function kid(x,y,s,o){
+ if(o.other&&!o.svg){const h=536*s,w=h*2/3;return `<image href="img/jason3.png" x="${x-w/2}" y="${y-h*.977}" width="${w}" height="${h}" preserveAspectRatio="none" style="filter:brightness(0)" opacity=".95"/><g fill="#fff"><circle cx="${x-18*s}" cy="${y-h*.83}" r="${4*s}"/><circle cx="${x+18*s}" cy="${y-h*.83}" r="${4*s}"/></g>`;}
  if(o.creepy&&!o.other&&!o.svg){const st=o.stage??jStage(),h=536*s,w=h*2/3;return `<g><ellipse cx="${x}" cy="${y}" rx="${100*s}" ry="${20*s}" fill="#000" opacity=".55"/><image href="img/jason${st}.png" x="${x-w/2}" y="${y-h*.977}" width="${w}" height="${h}" preserveAspectRatio="none"/></g>`;}
  /* The fake Jason gets creepier as you find clues: stage 0 (friendly) … 3 (almost not a boy any more) */
  const st=o.creepy?Math.min(3,o.stage??jStage()):0;
@@ -1272,7 +1287,7 @@ Object.assign(SCR,{
  teddy(){const sp=TEDSP[S.room];if(!sp||S.room===S.tedAt||!S.f.teddy&&S.room==='misha')return false;S.tedAt=S.room;render();setTimeout(()=>{SX.squeak&&SX.squeak();},300);return true;}
 });
 const TEDSP={hall:[1010,700],living:[1180,560],kitchen:[690,600],bed:[1000,700],up:[820,650],cellar:[1150,700]};
-function teddySVG(x,y){return hot('wteddy',`<g transform="translate(${x} ${y})"><ellipse cx="0" cy="30" rx="34" ry="38" fill="#6b4a2e"/><circle cx="0" cy="-22" r="26" fill="#7a5636"/><circle cx="-20" cy="-42" r="10" fill="#6b4a2e"/><circle cx="20" cy="-42" r="10" fill="#6b4a2e"/><circle cx="-9" cy="-24" r="3.5" fill="#000"/><circle cx="9" cy="-24" r="3.5" fill="#000"/><ellipse cx="0" cy="-12" rx="9" ry="6" fill="#c8a880"/><path d="M-6,-8 q6,5 12,0" stroke="#300" stroke-width="2" fill="none"/></g>`);}
+function teddySVG(x,y){return hot('wteddy',`<ellipse cx="${x}" cy="${y+62}" rx="60" ry="12" fill="#000" opacity=".5"/><image href="img/it-teddy.png" x="${x-75}" y="${y-85}" width="150" height="150"/>`);}
 function extras2(){
  let s='';
  if(S.tedAt===S.room&&TEDSP[S.room])s+=teddySVG(...TEDSP[S.room]);
@@ -1282,7 +1297,7 @@ function extras2(){
  /* 53: the TV picture */
  if(S.room==='living'&&S.tvOn&&Date.now()<S.tvOn)s+=`<clipPath id="tvc"><rect x="318" y="392" width="176" height="96"/></clipPath><g clip-path="url(#tvc)" pointer-events="none"><image href="${IMG.living}" x="318" y="392" width="176" height="99" preserveAspectRatio="none" style="filter:grayscale(1) contrast(1.2) brightness(2.2)"/><g fill="#000"><circle cx="400" cy="450" r="9"/><rect x="391" y="459" width="18" height="30" rx="6"/></g><g fill="#000"><circle cx="430" cy="428" r="15"/><rect x="415" y="442" width="30" height="50" rx="9"/><path d="M415,450 l-14,30 M445,450 l-22,14" stroke="#000" stroke-width="6"/></g><circle cx="425" cy="426" r="2.8" fill="#ff3030"/><circle cx="435" cy="426" r="2.8" fill="#ff3030"/><rect x="318" y="392" width="176" height="96" fill="#888" filter="url(#static)" opacity=".25"/></g>`;
  /* 47: cellar hatch in the kitchen floor */
- if(S.room==='kitchen')s+=hot('chatch',`<g transform="translate(160 770)"><path d="M0,0 h230 l30,90 h-290z" fill="#2a1c10" stroke="#5a4028" stroke-width="5"/><line x1="10" y1="30" x2="245" y2="30" stroke="#5a4028" stroke-width="3"/><line x1="-5" y1="60" x2="255" y2="60" stroke="#5a4028" stroke-width="3"/><rect x="100" y="36" width="44" height="12" rx="6" fill="#888"/></g>`);
+ if(S.room==='kitchen')s+=hot('chatch',`<image href="img/it-hatch.png" x="140" y="745" width="270" height="170" preserveAspectRatio="none" style="filter:brightness(.42) sepia(.3)"/>`);
  return s;
 }
 /* idea 42: the torch battery runs down (HARD); idea: lost in the dark */
@@ -1355,7 +1370,7 @@ function lightOver(){ /* drawn last: lightning glow and the flicker shade; anima
  const w=WIN[S.room]||[];
  return '<g id="ltn" opacity="0" pointer-events="none"><rect width="1600" height="900" fill="#b9d0ff" opacity=".22" style="mix-blend-mode:screen"/>'
   +w.map(([x,y,ww,hh,c])=>c?`<circle cx="${x+ww/2}" cy="${y+hh/2}" r="${ww/2}" fill="#dfeaff" opacity=".8" style="mix-blend-mode:screen"/>`:`<rect x="${x}" y="${y}" width="${ww}" height="${hh}" fill="#dfeaff" opacity=".8" style="mix-blend-mode:screen"/>`).join('')
-  +'</g>'+(w[0]?(([x,y,ww,hh])=>{const cx=x+ww/2,by=y+hh;const s=Math.min(ww,hh)/170;return `<g id="ljg" opacity="0" pointer-events="none" transform="translate(${cx} ${by}) scale(${s})"><circle cy="-118" r="24" fill="#050505"/><path d="M-30,-92 q30,-12 60,0 l10,92 h-80z" fill="#050505"/><circle cx="-8" cy="-120" r="3" fill="#fff"/><circle cx="8" cy="-120" r="3" fill="#fff"/></g>`;})(w[0]):'')+'<rect id="flk" width="1600" height="900" fill="#000" opacity="0" pointer-events="none"/>';
+  +'</g>'+(w[0]?(([x,y,ww,hh,ci])=>{const H=hh*1.5,W=H*2/3,cx=x+ww/2;return `<clipPath id="ljc">${ci?`<circle cx="${cx}" cy="${y+hh/2}" r="${ww/2}"/>`:`<rect x="${x}" y="${y}" width="${ww}" height="${hh}"/>`}</clipPath><g id="ljg" opacity="0" pointer-events="none" clip-path="url(#ljc)"><image href="img/jason3.png" x="${cx-W/2}" y="${y+hh*.28}" width="${W}" height="${H}" preserveAspectRatio="none" style="filter:brightness(0)"/><circle cx="${cx-W*.07}" cy="${y+hh*.28+H*.15}" r="${Math.max(2,W*.018)}" fill="#fff"/><circle cx="${cx+W*.07}" cy="${y+hh*.28+H*.15}" r="${Math.max(2,W*.018)}" fill="#fff"/></g>`;})(w[0]):'')+'<rect id="flk" width="1600" height="900" fill="#000" opacity="0" pointer-events="none"/>';
 }
 function setO(id,o){const e=document.getElementById(id);if(e)e.setAttribute('opacity',o);}
 function flickerLights(strong){
@@ -1378,7 +1393,7 @@ function extras(){
  if(S.chg===S.room&&S.room!=='kitchen')s+=`<text x="800" y="330" text-anchor="middle" font-family="Neucha,cursive" font-size="120" fill="#7a2018" opacity=".55" transform="rotate(-4 800 330)" style="filter:blur(1.2px)">${one(L('DRINK','ВЫПЕЙ','BÉBETELO'))}</text>`;
  if(S.room==='misha'){const w=4+nClues()*1.6;s+=`<path d="M${517-w} 330 Q517 ${334+w*.6} ${517+w} 330" stroke="#d8d0c0" stroke-width="2" fill="none" opacity=".8"/>`;}
  if(S.room==='misha'&&S.f.peyes)s+='<g fill="#ff3b2a"><circle cx="511" cy="318" r="3.2"/><circle cx="523" cy="318" r="3.2"/></g>';
- if((S.glimpse||0)>nowMs)s+='<g opacity=".78" fill="#050505"><ellipse cx="1150" cy="380" rx="34" ry="42"/><path d="M1102 420 Q1150 400 1198 420 L1210 760 L1090 760Z"/><circle cx="1138" cy="378" r="3.5" fill="#d8d8d0"/><circle cx="1162" cy="378" r="3.5" fill="#d8d8d0"/></g>';
+ if((S.glimpse||0)>nowMs)s+=`<g opacity=".85">${kid(1150,770,.8,{other:1})}</g>`;
  /* idea 7: a fake note in Jason's room */
  if(HARD&&S.room==='misha'&&!S.f.fakeRead)s+=hot('fake','<g transform="translate(700 800) rotate(-12)"><rect x="-40" y="-28" width="80" height="56" fill="#e9dfc8" stroke="#8a7a5a"/><path d="M-28 -12h56M-28 0h48M-28 12h36" stroke="#6a5a40" stroke-width="3"/></g>');
  /* idea 4: backwards writing on the secret room wall, readable only in the mirror shard */
@@ -1629,7 +1644,7 @@ function fillEnd(){
  $('eB').textContent=flat(good?L('Play again','Играть снова','Jugar otra vez'):L('Try again','Ещё раз','Intentar otra vez'));
 }
 /* idea 49: a year later */
-function EPI(){return `<div style="position:relative;width:min(92vw,900px)"><svg viewBox="0 0 900 560" width="100%"><rect width="900" height="560" fill="#0d1220"/><circle cx="740" cy="90" r="40" fill="#e8e4d0" opacity=".85"/><path d="M220,520 V250 L450,90 L680,250 V520z" fill="#15131a"/><rect x="250" y="250" width="400" height="20" fill="#0c0b10"/>${[[300,300],[560,300],[300,410]].map(([x,y])=>`<rect x="${x}" y="${y}" width="60" height="70" fill="#1c2030"/>`).join('')}<rect x="560" y="410" width="60" height="70" fill="#1c2030"/><rect x="420" y="170" width="60" height="70" fill="#ffd27a" opacity=".85"/><g fill="#111"><circle cx="450" cy="200" r="10"/><rect x="440" y="210" width="20" height="30" rx="6"/><rect x="458" y="180" width="6" height="28" rx="3"><animateTransform attributeName="transform" type="rotate" values="-25 461 206;25 461 206;-25 461 206" dur="1s" repeatCount="indefinite"/></rect></g><rect y="520" width="900" height="40" fill="#0a0a0a"/></svg>
+function EPI(){return `<div style="position:relative;width:min(92vw,1000px)"><img src="img/epilogue.jpg" style="width:100%;border-radius:10px;display:block" alt="">
 <p style="font:22px Neucha,cursive,sans-serif;color:#cfc6b0;text-align:center;margin-top:12px">${flat(L('One year later you walk past the house. Nobody lives there now.<br>But in the attic window… somebody is waving at you.','Через год ты проходишь мимо этого дома. Там теперь никто не живёт.<br>Но в окошке чердака… кто-то машет тебе рукой.','Un año después pasas junto a la casa. Ya no vive nadie allí.<br>Pero en la ventana del desván… alguien te saluda.'))}</p></div>`;}
 /* idea 41: a map of the house in the diary */
 function mapSVG(){
