@@ -117,6 +117,8 @@ button:focus-visible{outline:2px solid #fff;outline-offset:2px}
 #start .main{box-shadow:0 0 24px #c0303066}
 @media (prefers-reduced-motion:reduce){#start::before,#start::after{animation:none}}
 @media (prefers-reduced-motion:reduce){.swing,.shake,.knock,.dot,#codeD.bad{animation:none}#scene{transition:none}}
+.author{margin:14px 0 0;font-size:14px;color:var(--dim);letter-spacing:.5px}
+.author b{color:#e8d9b0;font-weight:normal;font-size:16px}
 .ver{margin-top:12px;font-size:13px;color:var(--dim);text-align:left}
 .ver summary{cursor:pointer;text-align:center}
 .ver ul{margin:8px 0 0;padding-left:18px;max-height:150px;overflow:auto}
@@ -145,6 +147,7 @@ button:focus-visible{outline:2px solid #fff;outline-offset:2px}
   <div class="mrow"><button id="bFS" data-b="full"></button><button id="bRe" data-b="restart"></button></div>
   <p class="help" data-b="help"></p>
   <p class="help" id="rot" data-b="rot"></p>
+  <p class="author">Автор игры / Game by: <b>Ariana K.</b></p>
   <details class="ver" id="ver2"><summary></summary><ul></ul></details>
 </div></div>
 
@@ -159,6 +162,7 @@ button:focus-visible{outline:2px solid #fff;outline-offset:2px}
   <p data-u="intro2"></p>
   <button class="main" id="bGo" data-b="go"></button>
   <small data-u="small"></small>
+  <p class="author">Автор игры / Game by: <b>Ariana K.</b></p>
   <details class="ver" id="ver"><summary></summary><ul></ul></details>
 </div></div>
 
@@ -181,6 +185,7 @@ button:focus-visible{outline:2px solid #fff;outline-offset:2px}
   <p id="eP"></p>
   <p id="eS"></p>
   <button class="main" id="eB"></button>
+  <p class="author">Автор игры / Game by: <b>Ariana K.</b></p>
 </div></div>
 
 <script>
@@ -229,6 +234,7 @@ NAMES.secret=L('Secret room','Тайная комната');NAMES.attic=L('Attic
 Object.assign(HN,{trap:L('Door in the ceiling','Люк в потолке'),bulb:L('Light bulb','Лампочка'),trunk:L('Old trunk','Старый сундук'),jars:L('Jars on a shelf','Банки на полке'),mspot:L('Clean place on the wall','Чистое место на стене'),pipes:L('Old roof beams','Старые балки')});
 /* Version history: newest first. Add a line here with every update. */
 const VERSIONS=[
+ ['16.7','15.12.2026',L('Deeper, richer music and sounds (strings, choir, deep bass, big echo, drums in the chase); the mirror shows Jason, then your shadow; tired parents; rescued Jason and the children\'s souls in pictures; game by Ariana K.','Музыка и звуки глубже и богаче (струнные, хор, глубокий бас, большое эхо, барабаны в погоне); в зеркале Джейсон, а потом твоя тень; измученные родители; спасённый Джейсон и души детей на картинках; автор игры Ariana K.')],
  ['16.6','15.12.2026',L('New paintings: bedroom with the parents, secret room, attic, title house, all items; things change in pictures (teddy, wardrobe, mirror, doors, trunk, light); cleaner Jason','Новые картины: спальня с родителями, тайная комната, чердак, дом на заставке, все предметы; вещи меняются на картинках (мишка, шкаф, зеркало, двери, сундук, свет); Джейсон без ореола')],
  ['16.5','15.12.2026',L('Jason is bigger now, the right size for the rooms','Джейсон стал больше — теперь он по росту подходит к комнатам')],
  ['16.4','15.12.2026',L('The plant really turns to glass now when you pour the tea on it','Цветок теперь по-настоящему становится стеклянным, когда его поливаешь чаем')],
@@ -276,7 +282,7 @@ const MIKE=L('Jason','Джейсон'),MOM=L("Jason's Mom",'Мама Джейс�
 /* ================= STATE ================= */
 const S={mode:'title',room:'hall',clues:{},items:{},f:{},dlg:false,code:false,jr:false,flick:0,flash:0,mi:0,
  mikeAt:'hall',ct:CH,ctMax:CH,sel:null,newIt:null,mouse:false,fs:0,hb:0,lx:50,ly:55,music:'calm',musicOn:true,soundOn:true};
-if(location.hostname==='localhost')window.__dev=()=>({S,render});
+if(location.hostname==='localhost')window.__dev=()=>({S,render,SX,bar,now,AU});
 
 /* ================= AUDIO ================= */
 const AU={c:null,an:{},loops:[]};
@@ -285,22 +291,37 @@ function aInit(){
  if(AU.c)return;
  try{
   const AC=window.AudioContext||window.webkitAudioContext,c=new AC();AU.c=c;
-  const comp=c.createDynamicsCompressor();comp.connect(c.destination);
-  AU.master=c.createGain();AU.master.gain.value=.9;AU.master.connect(comp);
-  AU.rev=c.createConvolver();AU.rev.buffer=impulse(3.5);const rg=c.createGain();rg.gain.value=.55;AU.rev.connect(rg);rg.connect(AU.master);
-  AU.mus=c.createGain();AU.mus.gain.value=S.musicOn?.6:0;AU.mus.connect(AU.master);
-  const ms=c.createGain();ms.gain.value=.7;AU.mus.connect(ms);ms.connect(AU.rev);
+  /* master chain: warm saturation -> low boost -> air -> glue compressor */
+  const comp=c.createDynamicsCompressor();comp.threshold.value=-16;comp.knee.value=14;comp.ratio.value=3;comp.attack.value=.008;comp.release.value=.3;comp.connect(c.destination);
+  const air=c.createBiquadFilter();air.type='highshelf';air.frequency.value=7000;air.gain.value=2;air.connect(comp);
+  const low=c.createBiquadFilter();low.type='lowshelf';low.frequency.value=110;low.gain.value=4;low.connect(air);
+  const sat=c.createWaveShaper();const cv=new Float32Array(1024);for(let i=0;i<1024;i++){const x=i/511.5-1;cv[i]=Math.tanh(x*1.4)/Math.tanh(1.4);}sat.curve=cv;sat.oversample='2x';sat.connect(low);
+  AU.master=c.createGain();AU.master.gain.value=.85;AU.master.connect(sat);
+  /* big dark hall reverb with pre-delay */
+  AU.rev=c.createConvolver();AU.rev.buffer=impulse(4.8);const pre=c.createDelay(.2);pre.delayTime.value=.035;pre.connect(AU.rev);
+  const rg=c.createGain();rg.gain.value=.6;AU.rev.connect(rg);rg.connect(AU.master);AU.revIn=pre;
+  /* stereo echo for music */
+  const dl=c.createDelay(1),dr=c.createDelay(1),fb=c.createGain(),dlp=c.createBiquadFilter(),mg=c.createChannelMerger(2),dIn=c.createGain();
+  dl.delayTime.value=.42;dr.delayTime.value=.63;fb.gain.value=.32;dlp.type='lowpass';dlp.frequency.value=2000;dIn.gain.value=.22;
+  dIn.connect(dl);dl.connect(dlp);dlp.connect(dr);dr.connect(fb);fb.connect(dl);dl.connect(mg,0,0);dr.connect(mg,0,1);const dOut=c.createGain();dOut.gain.value=.5;mg.connect(dOut);dOut.connect(AU.master);dOut.connect(pre);
+  AU.mus=c.createGain();AU.mus.gain.value=S.musicOn?.6:0;AU.mus.connect(AU.master);AU.mus.connect(dIn);
+  const ms=c.createGain();ms.gain.value=.75;AU.mus.connect(ms);ms.connect(pre);
   AU.sfx=c.createGain();AU.sfx.gain.value=S.soundOn?1:0;AU.sfx.connect(AU.master);
-  const ss=c.createGain();ss.gain.value=.3;AU.sfx.connect(ss);ss.connect(AU.rev);
+  const ss=c.createGain();ss.gain.value=.35;AU.sfx.connect(ss);ss.connect(pre);
   AU.amb=c.createGain();AU.amb.gain.value=S.soundOn?.9:0;AU.amb.connect(AU.master);
-  const as=c.createGain();as.gain.value=.3;AU.amb.connect(as);as.connect(AU.rev);
+  const as=c.createGain();as.gain.value=.4;AU.amb.connect(as);as.connect(pre);
   AU.nb=c.createBuffer(1,c.sampleRate*2,c.sampleRate);const d=AU.nb.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;
   const u=c.createBufferSource();u.buffer=c.createBuffer(1,1,22050);u.connect(c.destination);u.start(0);
   AU.next=c.currentTime+.2;AU.bar=0;
   setInterval(tick,100);
  }catch(e){AU.c=null;}
 }
-function impulse(sec){const c=AU.c,n=c.sampleRate*sec|0,b=c.createBuffer(2,n,c.sampleRate);for(let ch=0;ch<2;ch++){const d=b.getChannelData(ch);for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/n,3);}return b;}
+/* reverb tail: separate noise per ear, gets darker as it fades, a few early echoes from the walls */
+function impulse(sec){const c=AU.c,sr=c.sampleRate,n=sr*sec|0,b=c.createBuffer(2,n,sr);
+ for(let ch=0;ch<2;ch++){const d=b.getChannelData(ch);let lp=0;
+  for(let i=0;i<n;i++){const p=i/n,k=.65-.6*p;lp+=k*((Math.random()*2-1)-lp);d[i]=lp*Math.exp(-p*5.2)*1.6;}
+  [.011,.019,.027,.041,.058,.073].forEach((s,j)=>{const at=(s+(ch?.004*j:0))*sr|0;if(at<n)d[at]+=(.7-j*.09)*(j%2?-1:1);});}
+ return b;}
 function env(g,t,a,v,dur){g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(v,t+a);g.gain.exponentialRampToValueAtTime(.0001,t+Math.max(dur,a+.02));}
 function out(node,o){let n=node;if(o.pan!==undefined&&AU.c.createStereoPanner){const p=AU.c.createStereoPanner();p.pan.value=o.pan;n.connect(p);n=p;}n.connect(o.dest||AU.sfx);}
 function voice(t,f,o){
@@ -320,17 +341,17 @@ function nz(t,o){
 }
 const now=()=>AU.c?AU.c.currentTime+.02:0;
 const SX={
- step(t,v,pan){nz(t,{ft:'lowpass',f:380,dur:.13,v:v||.5,pan});voice(t,75,{to:50,dur:.12,v:(v||.5)*.6,pan});},
+ step(t,v,pan){nz(t,{ft:'lowpass',f:420,dur:.14,v:v||.5,pan});voice(t,68,{to:42,dur:.18,v:(v||.5)*.7,pan});nz(t+.03,{f:1800,q:3,dur:.06,v:(v||.5)*.08,pan});},
  steps(){const t=now();for(let i=0;i<3;i++)SX.step(t+i*.3,.35,(i%2?.25:-.25));},
- creak(){const t=now();voice(t,170,{type:'sawtooth',to:120,dur:1.1,v:.06,a:.08,lp:900,wob:9,wobA:25});},
+ creak(){const t=now();voice(t,170,{type:'sawtooth',to:120,dur:1.2,v:.06,a:.08,lp:900,wob:9,wobA:25});voice(t+.05,340,{type:'sawtooth',to:255,dur:1,v:.02,a:.1,lp:1500,wob:13,wobA:40});voice(t,60,{to:45,dur:.6,v:.15});},
  lock(){const t=now();nz(t,{ft:'highpass',f:3000,dur:.04,v:.5});nz(t+.09,{ft:'highpass',f:2500,dur:.05,v:.4});voice(t+.09,1700,{type:'square',dur:.03,v:.02});},
  pick(){const t=now();mbox(t,76,.7);mbox(t+.1,83,.7);},
  clue(){const t=now();[81,84,88].forEach((m,i)=>mbox(t+i*.13,m,.9,AU.sfx));},
- sting(){const t=now();[69,70,75,76].forEach(m=>voice(t,mtof(m),{type:'sawtooth',dur:2.4,v:.035,a:.02,lp:2600,dest:AU.sfx}));nz(t,{f:500,f2:2500,dur:1.6,v:.25,a:.25,q:.7});voice(t,55,{to:28,dur:1.8,v:.5});},
- knock(){const t=now();for(let i=0;i<3;i++){nz(t+i*.45,{ft:'lowpass',f:220,dur:.16,v:.9,pan:.4});voice(t+i*.45,95,{to:60,dur:.16,v:.5,pan:.4});}},
- heart(v){const t=now();voice(t,62,{to:44,dur:.16,v:v||.6});voice(t+.17,58,{to:40,dur:.2,v:(v||.6)*.75});},
+ sting(){const t=now();[69,70,75,76].forEach((m,i)=>voice(t,mtof(m),{type:'sawtooth',dur:2.6,v:.03,a:.015,lp:2600,dest:AU.sfx,pan:i%2?.5:-.5,wob:6,wobA:8}));nz(t,{f:500,f2:2500,dur:1.6,v:.22,a:.25,q:.7});nz(t,{ft:'highpass',f:3000,f2:8000,dur:.7,v:.05,a:.6});boom(t,.75);},
+ knock(){const t=now();for(let i=0;i<3;i++){nz(t+i*.45,{ft:'lowpass',f:260,dur:.2,v:.9,pan:.4});voice(t+i*.45,85,{to:48,dur:.25,v:.6,pan:.4});nz(t+i*.45,{f:1400,q:2,dur:.03,v:.15,pan:.4});}},
+ heart(v){const t=now(),V=v||.6;voice(t,55,{to:36,dur:.22,v:V});nz(t,{ft:'lowpass',f:150,dur:.12,v:V*.5});voice(t+.18,50,{to:33,dur:.26,v:V*.75});nz(t+.18,{ft:'lowpass',f:130,dur:.12,v:V*.35});},
  whisper(pan){const t=now();let x=t;for(let i=0;i<9;i++){const d=.07+Math.random()*.12;nz(x,{f:1200+Math.random()*1600,q:4,dur:d,v:.18,a:.02,pan:pan??(Math.random()*1.6-.8)});x+=d+Math.random()*.07;}},
- crash(){const t=now();nz(t,{ft:'highpass',f:2400,dur:1.4,v:.7});nz(t,{ft:'lowpass',f:300,dur:.4,v:.6});for(let i=0;i<14;i++)voice(t+Math.random()*.7,2500+Math.random()*5000,{dur:.3+Math.random()*.6,v:.03});},
+ crash(){const t=now();boom(t,.7);nz(t,{ft:'highpass',f:2400,dur:1.6,v:.7});nz(t,{f:1200,q:.6,dur:.5,v:.4});for(let i=0;i<26;i++){const s=t+.05+Math.pow(Math.random(),1.7)*1.6,p=Math.random()*1.6-.8;voice(s,2200+Math.random()*6000,{dur:.25+Math.random()*.9,v:.025+Math.random()*.02,pan:p});nz(s,{ft:'highpass',f:5000,dur:.02,v:.12,pan:p});}},
  scream(){const t=now();voice(t,720,{type:'sawtooth',to:220,dur:1.3,v:.09,a:.05,lp:3000,wob:7,wobA:40});voice(t,760,{type:'sawtooth',to:200,dur:1.3,v:.07,a:.05,lp:2500});nz(t,{f:1600,q:2,dur:1.2,v:.2,a:.05});},
  wrong(){voice(now(),120,{type:'square',dur:.25,v:.04});},
  sel(){const t=now();voice(t,880,{type:'triangle',dur:.08,v:.05});voice(t+.05,1320,{type:'triangle',dur:.08,v:.04});},
@@ -353,7 +374,7 @@ const SX={
  breath(){const t=now();nz(t,{ft:'lowpass',f:900,dur:1.1,v:.1,a:.5});nz(t+1.3,{ft:'lowpass',f:700,dur:1.2,v:.08,a:.3});},
  tinks(t){for(let i=0;i<3;i++)voice(t+i*.28,2900+Math.random()*200,{type:'triangle',dur:.15,v:.05,pan:.35,dest:AU.amb});},
  settle(t){voice(t,140+Math.random()*60,{type:'sawtooth',to:110,dur:.7,v:.035,a:.06,lp:700,wob:11,wobA:20,dest:AU.amb,pan:Math.random()*1.6-.8});},
- slam(t){nz(t,{ft:'lowpass',f:140,dur:.5,v:.55,dest:AU.amb,pan:Math.random()*1.6-.8});},
+ slam(t){const p=Math.random()*1.6-.8;nz(t,{ft:'lowpass',f:180,dur:.6,v:.6,dest:AU.amb,pan:p});voice(t,65,{to:32,dur:.8,v:.45,dest:AU.amb,pan:p});nz(t,{f:900,q:1,dur:.05,v:.15,dest:AU.amb,pan:p});},
  hover(){voice(now(),1500,{type:'sine',dur:.04,v:.012});},
  blip(deep){voice(now(),deep?150+Math.random()*20:420+Math.random()*60,{type:deep?'square':'triangle',dur:.035,v:deep?.012:.01,lp:deep?700:2500});},
  glass(){const t=now();[88,93,96,100,105].forEach((m,i)=>voice(t+i*.08,mtof(m),{dur:1.4,v:.045,a:.003}));},
@@ -361,15 +382,42 @@ const SX={
  drip(t){voice(t,1400,{to:600,dur:.14,v:.12,dest:AU.amb,pan:.1});},
  clink(t){voice(t,2600,{type:'triangle',dur:.25,v:.04,dest:AU.amb,pan:.3});voice(t,3420,{dur:.2,v:.02,dest:AU.amb,pan:.3});},
  mmm(t){voice(t,150+Math.random()*30,{type:'sawtooth',to:130,dur:.9,v:.05,a:.1,lp:380,dest:AU.amb});},
- thunder(t){nz(t,{ft:'lowpass',f:160,dur:3,v:.5,a:.4,dest:AU.amb});},
+ thunder(t){nz(t,{ft:'highpass',f:1500,dur:.25,v:.25,a:.005,dest:AU.amb,pan:-.3});nz(t+.05,{ft:'lowpass',f:400,f2:90,dur:1.2,v:.55,a:.02,dest:AU.amb,pan:-.2});nz(t+.3,{ft:'lowpass',f:160,dur:4.5,v:.6,a:.6,dest:AU.amb,pan:.2});voice(t+.1,48,{to:30,dur:3,v:.3,a:.3,dest:AU.amb});[1.1,1.9,2.6].forEach(d=>nz(t+d,{ft:'lowpass',f:220,dur:.9,v:.3,a:.1,dest:AU.amb,pan:Math.random()-.5}));},
  musicBox(){const t=now()+.1;MEL.forEach((bar,bi)=>bar.forEach(([b,m])=>mbox(t+bi*2.6+b*.65,m,1,AU.sfx)));}
 };
+/* music box: metal tine partials, each note in its own place in stereo */
 function mbox(t,m,v,dest){
- const f=mtof(m)*(1+(Math.random()-.5)*.008);
- voice(t,f,{dur:1.8,v:.09*(v||1),a:.003,dest:dest||AU.mus});
- voice(t,f*2,{dur:.7,v:.03*(v||1),a:.003,dest:dest||AU.mus});
- voice(t,f*3.01,{type:'triangle',dur:.25,v:.012*(v||1),a:.002,dest:dest||AU.mus});
+ const f=mtof(m)*(1+(Math.random()-.5)*.006),d=dest||AU.mus,V=v||1,pan=(m-72)/24+(Math.random()-.5)*.2;
+ voice(t,f,{dur:2.6,v:.085*V,a:.002,dest:d,pan});
+ voice(t,f*2.005,{dur:1.1,v:.028*V,a:.002,dest:d,pan});
+ voice(t,f*5.42,{dur:.35,v:.012*V,a:.001,dest:d,pan});
+ voice(t,f*8.9,{dur:.08,v:.006*V,a:.001,dest:d,pan});
+ nz(t,{ft:'highpass',f:6000,dur:.012,v:.04*V,dest:d,pan});
 }
+/* warm string pad: 3 detuned voices spread left-centre-right, filter slowly opens and breathes */
+function pad(t,m,dur,v,cut){
+ const c=AU.c,f=mtof(m),g=c.createGain(),fl=c.createBiquadFilter();fl.type='lowpass';fl.Q.value=.7;
+ const cu=cut||700;fl.frequency.setValueAtTime(cu*.45,t);fl.frequency.linearRampToValueAtTime(cu,t+dur*.5);fl.frequency.linearRampToValueAtTime(cu*.6,t+dur);
+ g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(v,t+Math.min(1.8,dur*.4));g.gain.setValueAtTime(v,t+dur*.7);g.gain.exponentialRampToValueAtTime(.0001,t+dur+1.2);
+ fl.connect(g);g.connect(AU.mus);
+ [[-11,-.7],[0,0],[11,.7]].forEach(([det,p])=>{const o=c.createOscillator();o.type='sawtooth';o.frequency.value=f;o.detune.value=det;
+  const l=c.createOscillator(),lg=c.createGain();l.frequency.value=.15+Math.random()*.2;lg.gain.value=6;l.connect(lg);lg.connect(o.detune);
+  let n=o;if(c.createStereoPanner){const pp=c.createStereoPanner();pp.pan.value=p;o.connect(pp);n=pp;}n.connect(fl);
+  o.start(t);l.start(t);o.stop(t+dur+1.3);l.stop(t+dur+1.3);});
+}
+/* ghostly children's choir "ooo": saw through vowel filters, gentle vibrato */
+function choir(t,m,dur,v,pan){
+ const c=AU.c,o=c.createOscillator(),g=c.createGain();o.type='sawtooth';o.frequency.value=mtof(m);
+ const vb=c.createOscillator(),vg=c.createGain();vb.frequency.value=5;vg.gain.value=mtof(m)*.008;vb.connect(vg);vg.connect(o.frequency);
+ g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(v,t+dur*.35);g.gain.exponentialRampToValueAtTime(.0001,t+dur);
+ [[330,8,1],[870,10,.5],[2400,12,.15]].forEach(([fr,q,a])=>{const b=c.createBiquadFilter();b.type='bandpass';b.frequency.value=fr;b.Q.value=q;const bg=c.createGain();bg.gain.value=a*3;o.connect(b);b.connect(bg);bg.connect(g);});
+ out(g,{dest:AU.mus,pan:pan||0});o.start(t);vb.start(t);o.stop(t+dur+.1);vb.stop(t+dur+.1);
+}
+/* deep bass: sine body + a little growl on top */
+function bass(t,m,dur,v){voice(t,mtof(m),{dur,v,a:.3,hold:dur*.5,dest:AU.mus});voice(t,mtof(m)*2,{type:'triangle',dur,v:v*.18,a:.4,hold:dur*.4,lp:300,dest:AU.mus});}
+/* heavy cinematic drum */
+function kick(t,v,dest){const d=dest||AU.mus;voice(t,140,{to:38,dur:.45,v:v||.7,a:.002,dest:d});nz(t,{ft:'lowpass',f:900,dur:.05,v:(v||.7)*.5,dest:d});}
+function boom(t,v,dest){const d=dest||AU.sfx;voice(t,70,{to:26,dur:2.2,v:v||.6,a:.004,dest:d});nz(t,{ft:'lowpass',f:120,dur:1.6,v:(v||.6)*.7,a:.01,dest:d});}
 /* --- music --- */
 const PROG=[[57,60,64],[53,57,60],[50,53,57],[52,56,59]];
 const MEL=[[[0,76],[1,72],[2,69],[3,71],[3.5,72]],[[0,69],[1,65],[2,69],[3,72]],[[0,74],[1,77],[2,76],[3,74]],[[0,71],[1,68],[2,64]]];
@@ -384,20 +432,28 @@ function bar(t){
  const L2=barLen(),b=AU.bar,ch=PROG[b%4],mode=S.music;
  if(mode==='off')return;
  if(mode==='end'){
-  [57,61,64,69].forEach(m=>voice(t,mtof(m),{type:'triangle',dur:L2+1,v:.03,a:1.2,hold:1,dest:AU.mus,lp:1200}));
-  [69,73,76,81].forEach((m,i)=>mbox(t+i*.8,m,.8));return;
+  const E=[[57,61,64,69],[54,57,61,66],[50,54,57,62],[52,56,59,64]][b%4];
+  E.forEach(m=>pad(t,m,L2+.5,.028,1400));bass(t,E[0]-24,L2,.12);
+  if(b%2===0)choir(t+.5,E[3]+12,L2,.02,-.3);
+  [E[3]+12,E[1]+24,E[2]+12,E[3]+24].forEach((m,i)=>mbox(t+i*.9+(i>1?.2:0),m,.7));return;
  }
  if(mode==='chase'){
-  for(let i=0;i<8;i++)voice(t+i*L2/8,mtof(ch[0]-24),{type:'sawtooth',dur:L2/8*.9,v:.09,lp:420,dest:AU.mus});
-  voice(t,60,{to:35,dur:.5,v:.5,dest:AU.mus});nz(t,{ft:'lowpass',f:200,dur:.4,v:.4,dest:AU.mus});
-  for(let i=0;i<16;i++)voice(t+i*L2/16,mtof(ch[i%3]+24+(i%2)),{type:'sawtooth',dur:L2/16,v:.012,lp:3000,dest:AU.mus});
+  /* pounding drums + string ostinato + low brass */
+  [0,.75,1,1.5].forEach((x,i)=>kick(t+x*L2/2,i%2?.45:.75));
+  nz(t+L2/2,{ft:'bandpass',f:1800,q:.8,dur:.18,v:.18,dest:AU.mus});nz(t+L2*.75+L2/8,{ft:'bandpass',f:1800,q:.8,dur:.12,v:.1,dest:AU.mus});
+  for(let i=0;i<16;i++){const m=ch[[0,1,2,1][i%4]]+12+(i>=8&&i%4===2?1:0);voice(t+i*L2/16,mtof(m),{type:'sawtooth',dur:L2/16*.8,v:.03,a:.004,lp:1600+(i%4)*300,dest:AU.mus,pan:i%2?.35:-.35});}
+  bass(t,ch[0]-24,L2,.16);voice(t,mtof(ch[0]-12),{type:'sawtooth',dur:L2,v:.025,a:.2,hold:.4,lp:500,dest:AU.mus});
+  if(b%2)choir(t,ch[2]+12,L2,.025,0);
   return;
  }
- ch.forEach(m=>{voice(t,mtof(m),{type:'sawtooth',det:-8,dur:L2+1.5,v:.022,a:1.5,hold:1.6,lp:560,dest:AU.mus});voice(t,mtof(m),{type:'sawtooth',det:8,dur:L2+1.5,v:.022,a:1.5,hold:1.6,lp:560,dest:AU.mus});});
- voice(t,mtof(ch[0]-12),{dur:L2,v:.07,a:.4,hold:.8,dest:AU.mus});
+ /* calm & tense: slow strings, deep bass, distant choir, music box melody */
+ ch.forEach(m=>pad(t,m,L2+.5,.022,mode==='tense'?900:650));
+ bass(t,ch[0]-24,L2,.11);
+ if(b%4===2)choir(t+.3,ch[2]+12,L2*.9,.016,(b%8<4)?-.5:.5);
  if(mode==='tense'){
-  for(let i=0;i<4;i+=2)voice(t+i*L2/4,52,{to:40,dur:.3,v:.35,dest:AU.mus});
-  if(b%2)voice(t+L2/2,mtof(82),{type:'sine',dur:L2,v:.015,a:1,hold:1,dest:AU.mus});
+  kick(t,.55);kick(t+L2/2,.4);
+  if(b%2)voice(t+L2/2,mtof(82),{dur:L2,v:.014,a:1,hold:1,dest:AU.mus,wob:5.5,wobA:6});
+  voice(t,mtof(ch[0]+11),{type:'sawtooth',dur:L2,v:.006,a:2,hold:.5,lp:2500,dest:AU.mus,pan:.6});
  }
  if(Math.floor(b/4)%2===1)MEL[b%4].forEach(([bt,m])=>mbox(t+bt*L2/4,m));
 }
@@ -541,12 +597,13 @@ const SCI={
  },
  bath(){
   const f=S.f;
-  const peek=f.peek&&!f.broken?`<g fill="#3a4a52" opacity=".55"><ellipse cx="1320" cy="450" rx="26" ry="32"/>${[-20,-8,4,16].map(dx=>`<rect x="${1312+dx}" y="380" width="9" height="40" rx="4"/>`).join('')}<rect x="1346" y="435" width="9" height="30" rx="4" transform="rotate(30 1350 450)"/></g>`:'';
-  const br=f.broken?pc('img/bath-broken.jpg',1172,175,360,590):'';
-  return shell({img:IMG.bath})+br+
+  /* the mirror: covered → Jason inside (peek=1) → only your shadow (peek=2) → broken → real Jason saved, souls fly away */
+  const peek=!f.broken&&f.peek?pc(f.peek===1?'img/bath-jason.jpg':'img/bath-shadow.jpg',1135,140,345,605):'';
+  const br=f.broken&&!f.saved?pc('img/bath-broken.jpg',1172,175,360,590):'';
+  return shell({img:f.souls?'img/bath-souls.jpg':f.saved?'img/bath-saved.jpg':IMG.bath})+br+peek+
   hot('tub',hz('262,125 772,125 772,718 262,718'))+
   hot('sink',hz('878,340 1118,340 1118,712 878,712'))+
-  hot('mirror',hz('1182,200 1462,200 1462,718 1182,718')+peek)+
+  hot('mirror',hz('1182,200 1462,200 1462,718 1182,718'))+
   exitI();
  },
  kitchen(){
@@ -1005,10 +1062,10 @@ function interact(id){
  case 'cbox':if(f.box)say([L('The metal box is open and empty.','Железная шкатулка открыта и пуста.')]);else say([L('A metal box on the floor. It was under Jason\'s bed before!','На полу железная шкатулка. Раньше она стояла под кроватью Джейсона!'),L('It has a code lock: four numbers.','На ней кодовый замок на четыре цифры.')],openCode);break;
  case 'mirror':
   if(f.chase){say([L('Quick! Break it!','Скорее! Разбей его!')].concat(I.hammer?tip('hammer'):[L('You need the hammer! It is in the tool box downstairs, in the hallway.','Нужен молоток! Он в ящике с инструментами внизу, в коридоре.')]));break;}
-  if(S.clues.mirror){say([L('You don\'t want to look again.','Тебе не хочется снова туда смотреть.')]);break;}
+  if(S.clues.mirror){say([L('In the mirror you see only your shadow. It is dark. It does not move when you move.','В зеркале только твоя тень. Тёмная. Она не двигается, когда двигаешься ты.'),L('You don\'t want to look again.','Тебе не хочется снова туда смотреть.')]);break;}
   say([L('A big old mirror. There is a white sheet on it.','Большое старое зеркало. Оно завешено белой простынёй.'),L('You lift the sheet a little…','Ты чуть-чуть приподнимаешь простыню…'),()=>{SX.sting();S.flick=1.2;f.peek=1;render();},
    L('Jason is in the mirror! He is scared. He hits the glass and shouts, but you cannot hear him.','В зеркале Джейсон! Ему страшно. Он стучит по стеклу и кричит, но ничего не слышно.'),
-   L('You blink. Now you only see yourself.','Ты моргаешь — и видишь в зеркале только себя.'),L('But Jason is in the kitchen… isn\'t he?','Но ведь Джейсон сейчас на кухне… правда?')],()=>{clue('mirror');afterClue();});break;
+   ()=>{f.peek=2;render();},L('You blink. Now you only see your own shadow. Dark… and a little wrong.','Ты моргаешь — и видишь в зеркале только свою тень. Тёмную… и какую-то неправильную.'),L('But Jason is in the kitchen… isn\'t he?','Но ведь Джейсон сейчас на кухне… правда?')],()=>{clue('mirror');afterClue();});break;
  case 'tub':say([L('The bath is dry and dusty. Nobody uses it.','Ванна сухая и пыльная. Ею давно никто не пользуется.')]);break;
  case 'sink':if(f.sc)say([L('Drip… drip… There is nothing more here.','Кап… кап… Здесь больше ничего нет.')]);else say([L('Drip… drip… drip…','Кап… кап… кап…'),L('Under the sink you find scissors.','Под раковиной лежат ножницы.')],()=>{f.sc=1;item('scissors');});break;
  case 'cal':say([L('A calendar. All the days from November 6 are crossed out in red.','Календарь. Все дни с 6 ноября зачёркнуты красным.'),L('Today has big red letters:','На сегодняшнем дне большие красные буквы:'),note(L('"GUEST. NEW ME."','«ГОСТЬ. НОВЫЙ Я»'))].concat(mikeNear()?[[MIKE,L('It is just a calendar. Don\'t touch my things.','Это просто календарь. Не трогай мои вещи.')]]:[]),()=>{clue('cal');afterClue();});break;
@@ -1102,12 +1159,14 @@ function freeParents(){
 function startChase(){S.f.chase=1;S.mikeAt='none';S.ctMax=S.items.hammer?40:S.items.smallkey?50:60;S.ct=S.ctMax;S.fs=1;S.hb=0;S.music='chase';AU.next=AU.c?AU.c.currentTime+.1:0;hud();render();}
 function breakMirror(){
  S.f.chase=0;S.music='off';$('timer').style.display='none';
- say([L('You pull off the sheet. The real Jason is in the mirror. His hands are on the glass.','Ты срываешь простыню. В зеркале настоящий Джейсон. Он прижимает ладони к стеклу.'),
+ const wasOpen=S.f.peek;S.f.peek=1;render();
+ say([wasOpen?L('You look into the mirror. The real Jason is there. His hands are on the glass.','Ты смотришь в зеркало. Там настоящий Джейсон. Он прижимает ладони к стеклу.')
+   :L('You pull off the sheet. The real Jason is in the mirror. His hands are on the glass.','Ты срываешь простыню. В зеркале настоящий Джейсон. Он прижимает ладони к стеклу.'),
   ()=>{SX.crash();S.flash=1;S.f.broken=1;render();},
   L('CRASH! The mirror breaks into a hundred pieces.','ДЗЫНЬ! Зеркало разлетается на сотню осколков.'),
   ()=>SX.scream(),
   L('Behind you, the other Jason screams. Then he turns into dust.','За спиной визжит второй Джейсон. И рассыпается в пыль.'),
-  ()=>{S.music='end';},
+  ()=>{S.music='end';S.f.saved=1;render();},
   L('Now it is quiet. A boy sits on the bathroom floor. He is pale and scared. It is the real Jason.','Становится тихо. На полу ванной сидит мальчик, бледный и испуганный. Это настоящий Джейсон.'),
   [MIKE,L('I knocked and knocked for so long… Thank you.','Я так долго стучал… Спасибо тебе.')],
   [MOM,L('Jason! My boy!','Джейсон! Сыночек!')]
@@ -1115,7 +1174,7 @@ function breakMirror(){
   ()=>{SX.glass();SX.whisper();S.flick=.8;},
   L('But wait… the pieces of the mirror are shining. Little voices come out of them.','Но постой… осколки зеркала светятся. Из них доносятся тоненькие голоса.'),
   L('You remember Tom\'s letter, the trunk and the shadows in the attic. You say his name: "Tom! Come home!"','Ты вспоминаешь письмо Тома, сундук и тени на чердаке. И зовёшь: «Том! Иди домой!»'),
-  ()=>{SX.chime(3);S.flash=.8;},
+  ()=>{SX.chime(3);S.flash=.8;S.f.souls=1;render();},
   L('Light comes out of the glass. One by one, children step out: a girl with a red bow, two brothers, a boy in old school clothes…','Из стекла льётся свет. Один за другим выходят дети: девочка с красным бантом, два брата, мальчик в старой школьной форме…'),
   [L('Tom','Том'),L('Is it 1975? I want to go home to my dad.','Сейчас 1975 год? Я хочу домой, к папе.')],
   L('All the lost children are free. The mirror can never take anybody again.','Все пропавшие дети свободны. Зеркало больше никого и никогда не заберёт.')
