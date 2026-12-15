@@ -106,15 +106,34 @@ button:focus-visible{outline:2px solid #fff;outline-offset:2px}
 @media (orientation:portrait) and (max-width:760px){#dlg{position:relative;left:0;right:0;bottom:0;margin-top:8px;max-height:none}#rot{display:block}body{justify-content:flex-start}#goal{flex-wrap:wrap}#obj{order:5;flex-basis:100%}#nav{flex:1}#bar{height:auto;justify-content:center}#barL{display:none}#slots{display:grid;grid-template-columns:repeat(4,62px)}body #rotP{display:block}#room{display:none}}
 #rotP{display:none;margin-top:12px}
 /* title screen: the painted house, slow camera, flickering light */
-#start{background:#000;overflow:hidden}
-#start::before{content:'';position:absolute;inset:-5%;background:url(img/title.jpg) center/cover no-repeat;filter:brightness(.85) saturate(.9);animation:kb 36s ease-in-out infinite alternate}
-#start::after{content:'';position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 42%,#0000 25%,#000b 100%),linear-gradient(#0000 45%,#000d);animation:flk 8s infinite}
-@keyframes kb{from{transform:scale(1)}to{transform:scale(1.09) translate(-1.5%,-1%)}}
+#start{background:#000;overflow:hidden;padding:0;display:none}#start.on{display:block}
+#stBg{position:absolute;inset:-4%;background:url(img/title.jpg) center 40%/cover no-repeat;filter:brightness(1.05) saturate(1);animation:kb 40s ease-in-out infinite alternate}
+@media (orientation:portrait){#stBg{background-image:url(img/title-tall.jpg);background-position:center}}
+#stRain{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#stFlash{position:absolute;inset:0;background:#cfe0ff;mix-blend-mode:overlay;opacity:0;pointer-events:none}
+.fog{position:absolute;left:-50%;width:200%;height:45%;bottom:-5%;pointer-events:none;background:radial-gradient(ellipse at 30% 60%,#9fb0c855,#0000 60%),radial-gradient(ellipse at 75% 70%,#8a9ab855,#0000 55%);filter:blur(18px);animation:fogm 38s linear infinite}
+.fog.f2{bottom:8%;height:35%;opacity:.6;animation-duration:60s;animation-direction:reverse}
+@keyframes fogm{from{transform:translateX(0)}to{transform:translateX(25%)}}
+@keyframes kb{from{transform:scale(1)}to{transform:scale(1.08) translate(-1%,-1.5%)}}
+#start::after{content:'';position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 45%,#0000 45%,#0009 100%),linear-gradient(#0008,#0000 20%,#0000 58%,#000c);animation:flk 9s infinite}
 @keyframes flk{0%,90%,100%{opacity:1}91%{opacity:.6}92%{opacity:1}95%{opacity:.75}96%{opacity:1}}
-#start .card{position:relative;z-index:1;background:#0a070cb0;backdrop-filter:blur(5px);-webkit-backdrop-filter:blur(5px);border-color:#ffffff14;max-width:620px}
-#start h2{font-family:'IM Fell English SC',Georgia,serif;font-weight:400;font-size:clamp(42px,8.5vw,80px);letter-spacing:.03em;color:#efe6d6;text-shadow:0 0 28px #000,0 2px 3px #000,0 0 14px #c0303055;margin-bottom:14px}
-#start h2 .sl{font-family:'IM Fell English SC',Georgia,serif;font-size:clamp(20px,3.4vw,28px);font-weight:400;color:#cbbfae}
-#start .main{box-shadow:0 0 24px #c0303066}
+#start .st{position:relative;z-index:2;height:100%;display:flex;flex-direction:column;justify-content:space-between;align-items:center;padding:max(5vh,env(safe-area-inset-top)) 18px max(3vh,env(safe-area-inset-bottom));text-align:center}
+#start h2{font-family:'IM Fell English SC',Georgia,serif;font-weight:400;font-size:clamp(46px,13vw,96px);line-height:.95;letter-spacing:.03em;color:#efe6d6;text-shadow:0 0 30px #000,0 2px 3px #000,0 0 18px #c0303077;margin:0;animation:tglow 5s ease-in-out infinite}
+@keyframes tglow{50%{text-shadow:0 0 30px #000,0 2px 3px #000,0 0 34px #e0303099}}
+#start h2 .sl{display:block;font-size:.4em;color:#cbbfae;margin-top:6px}
+.stLow{width:min(420px,100%);display:flex;flex-direction:column;gap:12px;align-items:stretch}
+#diff{display:flex;gap:8px;justify-content:center}
+#diff button{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 4px;border-radius:14px;background:#0008;border:1px solid #ffffff26;color:#d8cfc0;font-size:13px;backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px)}
+#diff button i{font-style:normal;font-size:24px;filter:grayscale(.6)}
+#diff button[aria-pressed=true]{border-color:#e05040;background:#5a141099;color:#fff;box-shadow:0 0 16px #c0303088}#diff button[aria-pressed=true] i{filter:none}
+#start .main{font-size:22px;padding:16px;border-radius:16px;box-shadow:0 0 28px #c03030aa;animation:gpulse 2.4s ease-in-out infinite;font-family:'IM Fell English SC',Georgia,serif;letter-spacing:.04em}
+@keyframes gpulse{50%{box-shadow:0 0 44px #e03a30dd}}
+#bCont:not([hidden])+#bGo{background:#0009;border-color:#ffffff40;animation:none;box-shadow:none;font-size:17px;padding:11px}
+.stIc{display:flex;gap:10px;justify-content:center}
+.stIc button{min-width:54px;height:44px;border-radius:22px;background:#0008;border:1px solid #ffffff30;color:#e8dcc0;font-size:18px;padding:0 14px}
+.stIc b{font-size:13px;letter-spacing:.05em}
+#start .author{margin:0;font-size:12px;opacity:.7}
+#info .card{max-height:92vh;overflow:auto;text-align:left}#info h2{text-align:center}#info .snd{opacity:.85;font-size:15px}#info .langs{margin:12px 0}#info .main{display:block;margin:14px auto 0;min-width:160px}
 @media (prefers-reduced-motion:reduce){#start::before,#start::after{animation:none}}
 @media (prefers-reduced-motion:reduce){.swing,.shake,.knock,.dot,#codeD.bad{animation:none}#scene{transition:none}}
 #fake{position:fixed;inset:0;z-index:999;background:#000;display:none;align-items:center;justify-content:center;flex-direction:column;color:#ccc;font:20px system-ui,sans-serif;text-align:center}#fake.on{display:flex}.fkT{font:bold min(12vw,90px) Georgia,serif;color:#b01818;letter-spacing:.05em;text-shadow:0 0 20px #f00a}.blink{transform-origin:150px 160px;animation:blink 3s linear forwards}@keyframes blink{0%,55%{transform:scaleY(.05)}62%,80%{transform:scaleY(1)}85%{transform:scaleY(.05)}90%,100%{transform:scaleY(1)}}
@@ -163,22 +182,28 @@ button:focus-visible{outline:2px solid #fff;outline-offset:2px}
   <details class="ver" id="ver2"><summary></summary><ul></ul></details>
 </div></div>
 
-<div class="over on" id="start"><div class="card">
+<div class="over on" id="start">
+ <div id="stBg"></div><canvas id="stRain"></canvas><div class="fog f1"></div><div class="fog f2"></div><div id="stFlash"></div>
+ <div class="st">
   <h2 data-u="title"></h2>
-  <div class="langs">
-    <button data-lang="en">English</button>
-    <button data-lang="ru">Русский</button>
-    <button data-lang="es">Español</button>
+  <div class="stLow">
+   <div id="diff"><button data-diff="e"><i>🙂</i><span data-b="easy"></span></button><button data-diff="0"><i>😨</i><span data-b="normal"></span></button><button data-diff="1"><i>💀</i><span data-b="hard"></span></button></div>
+   <button class="main" id="bCont" data-b="cont" hidden></button>
+   <button class="main" id="bGo" data-b="go"></button>
+   <div class="stIc"><button id="bLang" aria-label="Language">🌐 <b id="langN"></b></button><button id="bInfo" aria-label="Info">❔</button></div>
+   <p class="author"><span data-b="author"></span>: <b>Ariana K.</b></p>
   </div>
+ </div>
+</div>
+<div class="over" id="info"><div class="card">
+  <h2 data-b="howT"></h2>
   <p class="q" data-u="intro1"></p>
   <p data-u="intro2"></p>
+  <p class="snd">🎧 <span data-u="small"></span></p>
   <input id="pname" maxlength="16" autocomplete="off" data-ph="pname">
-  <div class="langs" id="diff"><button data-diff="e" data-b="easy"></button><button data-diff="0" data-b="normal"></button><button data-diff="1" data-b="hard"></button></div>
-  <button class="main" id="bCont" data-b="cont" hidden></button>
-  <button class="main" id="bGo" data-b="go"></button>
-  <small data-u="small"></small>
-  <p class="author"><span data-b="author"></span>: <b>Ariana K.</b></p>
+  <div class="langs"><button data-lang="en">English</button><button data-lang="ru">Русский</button><button data-lang="es">Español</button></div>
   <details class="ver" id="ver"><summary></summary><ul></ul></details>
+  <button class="main" id="infoX" data-b="close"></button>
 </div></div>
 
 <div class="over" id="code"><div class="card">
@@ -280,7 +305,7 @@ const UI={
  box:L('The box','Шкатулка','La caja'),boxp:L('It has a lock with four numbers.','На ней замок с кодом из четырёх цифр.','Tiene un candado de cuatro números.'),
  resume:L('Back to the game','Продолжить игру','Volver al juego'),full:L('Full screen','Во весь экран','Pantalla completa'),restart:L('Start again','Начать заново','Empezar de nuevo'),menu:L('Menu','Меню','Menú'),
  restartQ:L('Start the game again? Everything you found will be lost.','Начать игру заново? Всё найденное пропадёт.','¿Empezar el juego de nuevo? Perderás todo lo que encontraste.'),
- notesH:L('My notes','Мои записи','Mis notas'),cluesL:L('Clues','Улики','Pistas'),pname:L('Your name (if you dare)','Твоё имя (если не боишься)','Tu nombre (si te atreves)'),easy:L('Not scary','Не страшно','Sin miedo'),normal:L('Normal','Обычный','Normal'),cont:L('Continue','Продолжить','Continuar'),newg:L('New game','Новая игра','Nueva partida'),hard:L('Hard','Хард','Difícil'),askT:L('Ask: where is something sharp?','Спроси: где найти что-то острое?','Pregunta: ¿dónde hay algo afilado?'),clkT:L('Set the clock hands','Поставь стрелки','Pon las agujas del reloj'),shT:L('Shadows on the wall','Тени на стене','Sombras en la pared'),shP:L('Turn the old things. Maybe their shadows will show something.','Поворачивай старые вещи. Может, их тени что-то покажут.','Gira las cosas viejas. Quizás sus sombras muestren algo.'),mboxT:L('Music box','Музыкальная шкатулка','Caja de música'),mboxP:L('Four little bells. Play the right song.','Четыре колокольчика. Сыграй правильную песенку.','Cuatro campanitas. Toca la canción correcta.'),author:L('Game by','Автор игры','Un juego de'),close:L('Close','Закрыть','Cerrar'),cluesH:L('Diary','Дневник','Diario'),goal:L('Goal','Цель','Objetivo'),have:L('You have','С собой','Llevas'),
+ notesH:L('My notes','Мои записи','Mis notas'),cluesL:L('Clues','Улики','Pistas'),pname:L('Your name (if you dare)','Твоё имя (если не боишься)','Tu nombre (si te atreves)'),easy:L('Not scary','Не страшно','Sin miedo'),howT:L('How to play','Как играть','Cómo jugar'),normal:L('Normal','Обычный','Normal'),cont:L('Continue','Продолжить','Continuar'),newg:L('New game','Новая игра','Nueva partida'),hard:L('Hard','Хард','Difícil'),askT:L('Ask: where is something sharp?','Спроси: где найти что-то острое?','Pregunta: ¿dónde hay algo afilado?'),clkT:L('Set the clock hands','Поставь стрелки','Pon las agujas del reloj'),shT:L('Shadows on the wall','Тени на стене','Sombras en la pared'),shP:L('Turn the old things. Maybe their shadows will show something.','Поворачивай старые вещи. Может, их тени что-то покажут.','Gira las cosas viejas. Quizás sus sombras muestren algo.'),mboxT:L('Music box','Музыкальная шкатулка','Caja de música'),mboxP:L('Four little bells. Play the right song.','Четыре колокольчика. Сыграй правильную песенку.','Cuatro campanitas. Toca la canción correcta.'),author:L('Game by','Автор игры','Un juego de'),close:L('Close','Закрыть','Cerrar'),cluesH:L('Diary','Дневник','Diario'),goal:L('Goal','Цель','Objetivo'),have:L('You have','С собой','Llevas'),
  notyet:L('Not found yet…','Ещё не найдено…','Aún no encontrada…'),newclue:L('New clue','Новая улика','Nueva pista'),got:L('You got','Взято','Tienes'),no:L('NO','НЕТ','NO')
 };
 const Ub=k=>one(UI[k]);
@@ -295,6 +320,7 @@ NAMES.secret=L('Secret room','Тайная комната','Cuarto secreto');NAM
 Object.assign(HN,{trap:L('Door in the ceiling','Люк в потолке','Puerta en el techo'),bulb:L('Light bulb','Лампочка','Bombilla'),trunk:L('Old trunk','Старый сундук','Baúl viejo'),jars:L('Jars on a shelf','Банки на полке','Tarros en una estantería'),mspot:L('Clean place on the wall','Чистое место на стене','Sitio limpio en la pared'),pipes:L('Old roof beams','Старые балки','Vigas viejas del tejado')});
 /* Version history: newest first. Add a line here with every update. */
 const VERSIONS=[
+ ['19.3','15.12.2026',L('New title screen made for phones: a tall picture of the house, rain, fog and lightning, big buttons, the modes with faces. All the explanations moved to the ❔ menu, and the language is the 🌐 button','Новая заставка под телефон: высокая картинка дома, дождь, туман и молнии, большие кнопки, режимы с рожицами. Все объяснения переехали в меню ❔, язык — кнопка 🌐','Nueva pantalla de inicio para el móvil: una imagen alta de la casa, lluvia, niebla y relámpagos, botones grandes, los modos con caritas. Las explicaciones están en el menú ❔ y el idioma en el botón 🌐')],
  ['19.2','15.12.2026',L('In the school prologue Jason now wears a rain coat with the hood up — it is raining','В прологе у школы Джейсон теперь в дождевике с капюшоном — ведь идёт дождь','En el prólogo de la escuela Jason lleva un impermeable con capucha, porque llueve')],
  ['19.1','15.12.2026',L('All the new pictures are now painted in the game\'s style: the cellar, the school, the epilogue house, the walking teddy, the cellar hatch, the photo pieces, the mirror shard, the letter, and Jason\'s shadows (in the window and in the doorway)','Все новые картинки теперь нарисованы в стиле игры: подвал, школа, дом в эпилоге, бродячий мишка, крышка подвала, кусочки фото, осколок зеркала, письмо и тени Джейсона (в окне и в дверях)','Todas las imágenes nuevas están pintadas en el estilo del juego: el sótano, la escuela, la casa del epílogo, el osito que camina, la trampilla, los trozos de foto, el trozo de espejo, la carta y las sombras de Jason (en la ventana y en la puerta)')],
  ['19','15.12.2026',L('Big update! Save: the game remembers where you stopped (Continue). Three modes: Not scary / Normal / HARD. Hide from Jason when you hear footsteps. In HARD you can die in new ways — try again from the last save. A school prologue, a new room (the cellar), 5 pages of Tom\'s 1975 diary, a map in the diary, a torch that runs down, drinking the tea = bad ending, an epilogue, best time and achievements, the walking teddy, Jason in the window when lightning flashes, handprints on the mirror, a scary TV, and the phone shakes','Большое обновление! Сохранение: игра помнит, где ты остановился («Продолжить»). Три режима: Не страшно / Обычный / Хард. Прячься от Джейсона, когда слышишь шаги. В Харде можно погибнуть по-разному — потом «Ещё раз с последнего сохранения». Пролог у школы, новая комната — подвал, 5 страниц дневника Тома 1975 года, карта дома в дневнике, фонарик садится, выпить чай = плохая концовка, эпилог, рекорд времени и достижения, мишка бродит по дому, Джейсон в окне при молнии, отпечатки ладоней на зеркале, страшный телевизор, телефон вибрирует','¡Gran actualización! Guardado: el juego recuerda dónde lo dejaste (Continuar). Tres modos: Sin miedo / Normal / Difícil. Escóndete de Jason cuando oigas pasos. En Difícil puedes morir de varias formas: luego, otra vez desde el último guardado. Un prólogo en la escuela, una habitación nueva (el sótano), 5 páginas del diario de Tom de 1975, un mapa en el diario, la linterna se gasta, beber el té = final malo, un epílogo, mejor tiempo y logros, el osito que camina, Jason en la ventana con los relámpagos, huellas de manos en el espejo, una tele que da miedo, y el móvil vibra')],
@@ -1879,6 +1905,22 @@ if(SAVE&&!QS.has('new')){
  if(QS.has('continue'))setTimeout(()=>{$('bCont').focus();},100);
 }
 applyLang();render();requestAnimationFrame(loop);
+/* title screen: rain, lightning, language and info buttons */
+{const LS=['en','ru','es'];const upd=()=>{$('langN').textContent=LANG.toUpperCase();};upd();
+ $('bLang').onclick=()=>{setLang(LS[(LS.indexOf(LANG)+1)%3]);upd();};
+ document.querySelectorAll('[data-lang]').forEach(b=>b.addEventListener('click',upd));
+ $('bInfo').onclick=()=>{$('info').classList.add('on');$('infoX').focus();};$('infoX').onclick=()=>$('info').classList.remove('on');
+ const cv=$('stRain'),cx=cv.getContext('2d');let drops=[],W=0,H=0;
+ const fit=()=>{W=cv.width=innerWidth;H=cv.height=innerHeight;drops=Array.from({length:Math.round(W*H/9000)},()=>({x:Math.random()*W,y:Math.random()*H,l:10+Math.random()*22,v:9+Math.random()*9}));};fit();addEventListener('resize',fit);
+ let nextL=performance.now()+3000;
+ const flash=()=>{const e=$('stFlash'),bg=$('stBg');[[0,.85],[70,.1],[140,1],[260,.3],[420,0]].forEach(([d,o])=>setTimeout(()=>{e.style.opacity=o;bg.style.filter=`brightness(${1.05+o*.9})`;},d));try{navigator.vibrate&&0;}catch(e){}};
+ const tick=t=>{if(!$('start').classList.contains('on')){return;}
+  cx.clearRect(0,0,W,H);cx.strokeStyle='rgba(190,205,230,.35)';cx.lineWidth=1.2;cx.beginPath();
+  for(const d of drops){cx.moveTo(d.x,d.y);cx.lineTo(d.x-d.l*.18,d.y+d.l);d.y+=d.v;d.x-=d.v*.18;if(d.y>H){d.y=-30;d.x=Math.random()*W*1.1;}}
+  cx.stroke();
+  if(!RM&&t>nextL){flash();nextL=t+6000+Math.random()*9000;}
+  requestAnimationFrame(tick);};
+ if(!RM)requestAnimationFrame(tick);}
 Math.random=NATIVE_RANDOM;
 $('bGo').focus();
 }
