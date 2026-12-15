@@ -117,6 +117,8 @@ button:focus-visible{outline:2px solid #fff;outline-offset:2px}
 #start .main{box-shadow:0 0 24px #c0303066}
 @media (prefers-reduced-motion:reduce){#start::before,#start::after{animation:none}}
 @media (prefers-reduced-motion:reduce){.swing,.shake,.knock,.dot,#codeD.bad{animation:none}#scene{transition:none}}
+#shWall{display:flex;justify-content:center;gap:34px;margin:16px 0;padding:22px;background:radial-gradient(#b89a5a,#5a4524);border-radius:10px;font:bold 64px Georgia,serif;color:#140c05;min-height:90px}#shWall span{display:inline-block;width:60px;filter:blur(1.5px);transition:.3s}
+#shBtn{display:flex;justify-content:center;gap:34px;margin-bottom:14px}#shBtn button{width:64px;height:64px;font-size:32px;border-radius:12px;background:#2a2420;border:2px solid #6b5a40;cursor:pointer}
 #bellK{display:flex;justify-content:center;gap:14px;margin:18px 0}#bellK button{width:70px;height:70px;border-radius:50%;font-size:30px;background:var(--c);border:3px solid #0006;cursor:pointer}#bellK button:active{transform:scale(.92)}:14px 0 0;font-size:14px;color:var(--dim);letter-spacing:.5px}
 .author b{color:#e8d9b0;font-weight:normal;font-size:16px}
 .ver{margin-top:12px;font-size:13px;color:var(--dim);text-align:left}
@@ -176,6 +178,14 @@ button:focus-visible{outline:2px solid #fff;outline-offset:2px}
   <button id="bCx" data-b="close"></button>
 </div></div>
 
+<div class="over" id="shadow"><div class="card">
+  <h2 data-b="shT"></h2>
+  <p data-b="shP"></p>
+  <div id="shWall"></div>
+  <div id="shBtn"><button data-n="0">🧸</button><button data-n="1">🏺</button><button data-n="2">🪑</button></div>
+  <button id="shX" data-b="close"></button>
+</div></div>
+
 <div class="over" id="bells"><div class="card">
   <h2 data-b="mboxT"></h2>
   <p data-b="mboxP"></p>
@@ -231,7 +241,7 @@ const UI={
  box:L('The box','Шкатулка','La caja'),boxp:L('It has a lock with four numbers.','На ней замок с кодом из четырёх цифр.','Tiene un candado de cuatro números.'),
  resume:L('Back to the game','Продолжить игру','Volver al juego'),full:L('Full screen','Во весь экран','Pantalla completa'),restart:L('Start again','Начать заново','Empezar de nuevo'),menu:L('Menu','Меню','Menú'),
  restartQ:L('Start the game again? Everything you found will be lost.','Начать игру заново? Всё найденное пропадёт.','¿Empezar el juego de nuevo? Perderás todo lo que encontraste.'),
- normal:L('Normal','Обычный','Normal'),hard:L('Hard','Хард','Difícil'),mboxT:L('Music box','Музыкальная шкатулка','Caja de música'),mboxP:L('Four little bells. Play the right song.','Четыре колокольчика. Сыграй правильную песенку.','Cuatro campanitas. Toca la canción correcta.'),author:L('Game by','Автор игры','Un juego de'),close:L('Close','Закрыть','Cerrar'),cluesH:L('Clues','Улики','Pistas'),goal:L('Goal','Цель','Objetivo'),have:L('You have','С собой','Llevas'),
+ normal:L('Normal','Обычный','Normal'),hard:L('Hard','Хард','Difícil'),shT:L('Shadows on the wall','Тени на стене','Sombras en la pared'),shP:L('Turn the old things. Maybe their shadows will show something.','Поворачивай старые вещи. Может, их тени что-то покажут.','Gira las cosas viejas. Quizás sus sombras muestren algo.'),mboxT:L('Music box','Музыкальная шкатулка','Caja de música'),mboxP:L('Four little bells. Play the right song.','Четыре колокольчика. Сыграй правильную песенку.','Cuatro campanitas. Toca la canción correcta.'),author:L('Game by','Автор игры','Un juego de'),close:L('Close','Закрыть','Cerrar'),cluesH:L('Clues','Улики','Pistas'),goal:L('Goal','Цель','Objetivo'),have:L('You have','С собой','Llevas'),
  notyet:L('Not found yet…','Ещё не найдено…','Aún no encontrada…'),newclue:L('New clue','Новая улика','Nueva pista'),got:L('You got','Взято','Tienes'),no:L('NO','НЕТ','NO')
 };
 const Ub=k=>one(UI[k]);
@@ -246,6 +256,7 @@ NAMES.secret=L('Secret room','Тайная комната','Cuarto secreto');NAM
 Object.assign(HN,{trap:L('Door in the ceiling','Люк в потолке','Puerta en el techo'),bulb:L('Light bulb','Лампочка','Bombilla'),trunk:L('Old trunk','Старый сундук','Baúl viejo'),jars:L('Jars on a shelf','Банки на полке','Tarros en una estantería'),mspot:L('Clean place on the wall','Чистое место на стене','Sitio limpio en la pared'),pipes:L('Old roof beams','Старые балки','Vigas viejas del tejado')});
 /* Version history: newest first. Add a line here with every update. */
 const VERSIONS=[
+ ['17.2','15.12.2026',L('HARD: in the attic the light stays on — turn the old things so their shadows show the trunk code; a fake note in Jason\'s room is a trap!','ХАРД: на чердаке свет не гаснет — поворачивай старые вещи, чтобы тени показали код сундука; фальшивая записка в комнате Джейсона — ловушка!','DIFÍCIL: en el desván la luz sigue encendida — gira las cosas viejas para que sus sombras muestren el código del baúl; ¡una nota falsa en el cuarto de Jason es una trampa!')],
  ['17.1','15.12.2026',L('HARD: backwards writing in the secret room (read it in a mirror shard); the photo is torn into 4 pieces — one hides in the mirror\'s reflection, one in Jason\'s pocket','ХАРД: надпись задом наперёд в тайной комнате (читай через осколок зеркала); фото порвано на 4 кусочка — один прячется в отражении зеркала, другой в кармане Джейсона','DIFÍCIL: escritura al revés en el cuarto secreto (léela con un trozo de espejo); la foto está rota en 4 trozos — uno se esconde en el reflejo del espejo, otro en el bolsillo de Jason')],
  ['17','15.12.2026',L('HARD mode (choose it on the title screen): knock code from the bedroom, two locks on the tool box, a song for the music box, and Jason walks around the house and takes your things','Режим ХАРД (выбирается на заставке): код стуком из спальни, два замка на ящике с инструментами, песенка для шкатулки, а Джейсон ходит по дому и отбирает вещи','Modo DIFÍCIL (elígelo al inicio): código con golpes desde el dormitorio, dos candados en la caja de herramientas, una canción para la caja de música, y Jason camina por la casa y te quita cosas')],
  ['16.10','15.12.2026',L('The mouse always gives you its half of the photo, even if you visit it before you find the first half','Мышка всегда отдаёт свою половинку фото, даже если прийти к ней раньше, чем найдена первая половинка','El ratón siempre te da su mitad de la foto, aunque vayas antes de encontrar la primera mitad')],
@@ -310,7 +321,7 @@ const MIKE=L('Jason','Джейсон','Jason'),MOM=L("Jason's Mom",'Мама Д�
 /* ================= STATE ================= */
 const S={mode:'title',room:'hall',clues:{},items:{},f:{},dlg:false,code:false,jr:false,flick:0,flash:0,mi:0,
  mikeAt:'hall',ct:CH,ctMax:CH,sel:null,newIt:null,mouse:false,fs:0,hb:0,lx:50,ly:55,music:'calm',musicOn:true,soundOn:true};
-if(location.hostname==='localhost')window.__dev=()=>({S,render,SX,bar,now,AU,interact,useOn,combine,MELH,KN,bell,go});
+if(location.hostname==='localhost')window.__dev=()=>({S,render,SX,bar,now,AU,interact,useOn,combine,MELH,KN,bell,go,FAKE,SHD,openCode,setCode:v=>{code=v;},check});
 
 /* ================= AUDIO ================= */
 const AU={c:null,an:{},loops:[]};
@@ -1034,6 +1045,7 @@ const DARK=L('It is too dark. You cannot see anything.','Слишком темн
 let HARD=false;try{HARD=localStorage.getItem('nih-hard')==='1';}catch(e){}
 const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
 /* idea 1: the parents knock the tool box code (three groups of knocks) */
+let FAKE='';do{FAKE=String(rnd(1000,9999));}while(FAKE===p2(BD)+p2(BM)||CODES.includes(FAKE));
 const MW=L('DAY FIRST|THEN MONTH','СНАЧАЛА ЧИСЛО|ПОТОМ МЕСЯЦ','PRIMERO EL DÍA|LUEGO EL MES');
 const KN=[rnd(2,5),rnd(1,4),rnd(2,5)];
 function knockCode(){const t=now()+.3;let x=t;KN.forEach(n=>{for(let i=0;i<n;i++){SX.knock1(x);x+=.36;}x+=1.2;});return x-t;}
@@ -1051,6 +1063,12 @@ function applyHard(){
  ICON.photo1=`<g transform="rotate(-8 32 32)">${phHalf('l',m[0]+'·')}</g>`;ICON.photo3=`<g transform="rotate(5 32 32)">${phHalf('r','·'+m[1])}</g>`;
  ICON.photo2=`<g transform="rotate(7 32 32)">${phHalf('l',d[0]+'·')}</g>`;ICON.photo4=`<g transform="rotate(-6 32 32)">${phHalf('r','·'+d[1])}</g>`;
 }
+/* idea 6: turn the old things in the attic until their shadows make the trunk code */
+const SHD=[rnd(1,9),rnd(1,9),rnd(1,9)],SHC=[rnd(1,3),rnd(1,3),rnd(1,3)],SHS=[0,0,0],BLOB=['●','▲','■','◆'];
+function rShadow(){$('shWall').innerHTML=SHS.map((s,i)=>`<span style="transform:rotate(${s===SHC[i]?0:s*37}deg) scaleX(${s===SHC[i]?1:1.4})">${s===SHC[i]?SHD[i]:BLOB[s]}</span>`).join('');}
+function openShadows(){S.code=true;rShadow();$('shadow').classList.add('on');}
+function closeShadows(){S.code=false;$('shadow').classList.remove('on');}
+const TRUNKLOCK={len:3,t:L('The trunk','Сундук','El baúl'),p:L('"THE LIGHT SHOWS THE WAY"','«СВЕТ УКАЖЕТ ПУТЬ»','«LA LUZ MUESTRA EL CAMINO»'),ok:c=>c===SHD.join(''),done(){S.f.trunkOpen=1;SX.lock();interact('trunk');}};
 /* idea 2: four bells in the music box; Jason hums the melody */
 const BELLS=[67,71,74,79];
 const MELH=(()=>{const a=[];while(a.length<5){const n=rnd(0,3);if(n!==a[a.length-1])a.push(n);}return a;})();
@@ -1084,6 +1102,8 @@ setInterval(patrol,1000);
 function extras(){
  let s='';
  if(S.room==='kitchen'&&S.stash.length&&S.mikeAt!==S.room)s+=hot('stash',`<rect x="740" y="560" width="${80*S.stash.length+30}" height="110" fill="transparent"/>`+S.stash.map((k,i)=>`<g transform="translate(${755+i*80} 575) scale(1.25)">${ICON[k]}</g>`).join(''));
+ /* idea 7: a fake note in Jason's room */
+ if(HARD&&S.room==='misha'&&!S.f.fakeRead)s+=hot('fake','<g transform="translate(700 800) rotate(-12)"><rect x="-40" y="-28" width="80" height="56" fill="#e9dfc8" stroke="#8a7a5a"/><path d="M-28 -12h56M-28 0h48M-28 12h36" stroke="#6a5a40" stroke-width="3"/></g>');
  /* idea 4: backwards writing on the secret room wall, readable only in the mirror shard */
  if(HARD&&S.room==='secret'){const w=one(MW).split('|');s+=hot('mwrite',hz('960,385 1280,385 1280,535 960,535')+`<g transform="translate(2240 0) scale(-1 1)" font-family="Neucha,cursive" font-size="30" fill="#d9cdb8" opacity=".55" text-anchor="middle">`+w.map((l,i)=>`<text x="1120" y="${440+i*42}">${l}</text>`).join('')+'</g>');}
  return s;
@@ -1118,6 +1138,7 @@ function interact(id){
   if(f.teddy){say([L('Poor teddy. It is empty now.','Бедный мишка. Теперь он пустой.','Pobre osito. Ahora está vacío.')]);break;}
   say([L('Jason\'s teddy bear. It is looking right at you.','Плюшевый мишка Джейсона. Он смотрит прямо на тебя.','El osito de Jason. Te está mirando.'),L('You turn it to the wall. You look away…','Ты отворачиваешь его к стене. Отводишь взгляд…','Lo giras hacia la pared. Miras a otro lado…'),()=>SX.creak(),L('…and it is looking at you again.','…а он снова смотрит на тебя.','…y te vuelve a mirar.'),
    L('It is heavy. There is something hard inside it. You need to cut it open.','Он тяжёлый. Внутри что-то твёрдое. Его надо разрезать.','Pesa. Dentro hay algo duro. Tienes que abrirlo cortando.')].concat(tip('scissors')));break;
+ case 'fake':S.f.fakeRead=1;SX.paper();render();say([L('A note on the floor. Children\'s handwriting.','Записка на полу. Детский почерк.','Una nota en el suelo. Letra de niño.'),note(L('"The box code is '+FAKE+'. Don\'t tell anyone! — Jason"','«Код шкатулки '+FAKE+'. Никому не говори! — Джейсон»','«El código de la caja es '+FAKE+'. ¡No se lo digas a nadie! — Jason»')),L('Hmm. The letters are too neat. Jason writes badly…','Хм. Буквы слишком аккуратные. Джейсон пишет коряво…','Mmm. Las letras son demasiado bonitas. Jason escribe mal…')]);break;
  case 'mwrite':if(I.shard){useOn('shard','mwrite');return;}say([L('Strange scratched letters. You cannot read them. They look… backwards.','Странные процарапанные буквы. Их не прочитать. Они какие-то… задом наперёд.','Letras raras rayadas. No puedes leerlas. Parecen… al revés.')]);break;
  case 'stash':S.stash.forEach(k=>S.items[k]=1);S.stash=[];SX.pick();hud();render();say([L('You take your things back from the table. Quick, before he sees!','Ты забираешь свои вещи со стола. Быстро, пока он не видит!','Recuperas tus cosas de la mesa. ¡Rápido, antes de que te vea!')]);break;
  case 'mbox':if(HARD&&!f.mboxOpen){say([L('A music box. Inside there are four little bells.','Музыкальная шкатулка. Внутри четыре маленьких колокольчика.','Una caja de música. Dentro hay cuatro campanitas.'),L('Maybe they play a song? Which song?','Может, на них можно сыграть песенку? Но какую?','¿Quizás tocan una canción? ¿Cuál?')],openBells);break;}if(HARD){say([L('The music box is open. The bottom is empty now.','Шкатулка открыта. Двойное дно теперь пустое.','La caja de música está abierta. El fondo ya está vacío.')]);break;}say([L('A music box. You open it…','Музыкальная шкатулка. Ты открываешь её…','Una caja de música. La abres…'),()=>SX.musicBox(),L('It plays a sad song. The little dancer has no face.','Играет грустная песенка. У маленькой балерины нет лица.','Suena una canción triste. La bailarina no tiene cara.')]);break;
@@ -1133,12 +1154,14 @@ function interact(id){
    ()=>{SX.glass();S.flick=.5;},L('The paper is very old. And cold like ice.','Бумага очень старая. И холодная, как лёд.','El papel es muy viejo. Y frío como el hielo.')],()=>{f.brick=1;render();clue('tom');afterClue();});break;
  case 'chalk':say([L('Somebody counted days on the wall with chalk. Many, many lines.','Кто-то считал дни мелом на стене. Много-много палочек.','Alguien contó días en la pared con tiza. Muchas, muchas rayas.'),()=>SX.whisper(),L('Under them: "TOM 1975". And a new name with a question mark: "JASON?"','Под ними: «ТОМ 1975». И новое имя со знаком вопроса: «ДЖЕЙСОН?»','Debajo: «TOM 1975». Y un nombre nuevo con interrogación: «¿JASON?»')]);break;
  case 'trap':say([L('There is a square door in the ceiling. A string with an iron ring hangs from it.','В потолке квадратный люк. С него свисает шнурок с железным кольцом.','Hay una puerta cuadrada en el techo. Cuelga una cuerda con una anilla de hierro.'),()=>SX.creak(),L('You pull the ring. The door opens slowly and an old ladder comes down…','Ты тянешь за кольцо. Люк медленно открывается, и вниз съезжает старая лестница…','Tiras de la anilla. La puerta se abre despacio y baja una escalera vieja…'),L('The ladder goes up into the dark. Cold air comes down. It smells of dust and old wood.','Лестница уходит вверх, в темноту. Оттуда тянет холодом, пылью и старым деревом.','La escalera sube a la oscuridad. Baja aire frío. Huele a polvo y a madera vieja.')],()=>{f.trap=1;render();});break;
- case 'bulb':if(f.bulb){say([L('The bulb is broken. It is dark again.','Лампочка разбита. Снова темно.','La bombilla está rota. Vuelve a estar oscuro.')]);break;}
+ case 'bulb':if(HARD&&f.lightOn){openShadows();break;}if(f.bulb){say([L('The bulb is broken. It is dark again.','Лампочка разбита. Снова темно.','La bombilla está rota. Vuelve a estar oscuro.')]);break;}
   say([L('A light bulb with a string. You pull it…','Лампочка со шнурком. Ты дёргаешь за него…','Una bombilla con un cordón. Tiras de él…'),()=>{SX.lock();f.lightOn=1;render();},L('Click! Yellow light!','Щёлк! Жёлтый свет!','¡Clic! ¡Luz amarilla!'),
    ()=>{SX.sting();SX.whisper();},L('On the walls there are shadows. Children\'s shadows. Many, many children… but nobody is here!','На стенах тени. Детские тени. Много-много детей… но здесь никого нет!','En las paredes hay sombras. Sombras de niños. Muchos, muchos niños… ¡pero aquí no hay nadie!'),
    L('One small shadow waves at you. Is it Tom?','Одна маленькая тень машет тебе рукой. Это Том?','Una sombra pequeña te saluda. ¿Es Tom?'),
-   ()=>{SX.glass();f.lightOn=0;f.bulb=1;S.flick=.6;render();},L('POP! The bulb breaks. Dark again.','ХЛОП! Лампочка лопается. Снова темно.','¡PUM! La bombilla se rompe. Otra vez oscuro.')],()=>{clue('shadows');afterClue();});break;
- case 'trunk':if(S.clues.trunk){say([L('An old white sheet. It is just like the sheet on the bathroom mirror.','Старая белая простыня. Точно такая же висит на зеркале в ванной.','Una sábana blanca y vieja. Es igual que la sábana del espejo del baño.')]);break;}
+   ].concat(HARD?[L('The light flickers… but it stays on. Old things in the corner throw strange shadows on the wall.','Свет мигает… но не гаснет. Старые вещи в углу отбрасывают на стену странные тени.','La luz parpadea… pero sigue encendida. Las cosas viejas del rincón hacen sombras raras en la pared.')]
+   :[()=>{SX.glass();f.lightOn=0;f.bulb=1;S.flick=.6;render();},L('POP! The bulb breaks. Dark again.','ХЛОП! Лампочка лопается. Снова темно.','¡PUM! La bombilla se rompe. Otra vez oscuro.')]),()=>{clue('shadows');afterClue();if(HARD)openShadows();});break;
+ case 'trunk':if(HARD&&!f.trunkOpen){say([L('An old wooden trunk. It has a lock with three numbers.','Старый деревянный сундук. На нём замок на три цифры.','Un baúl viejo de madera. Tiene un candado de tres números.'),L('Words are carved on the lid: "THE LIGHT SHOWS THE WAY".','На крышке вырезано: «СВЕТ УКАЖЕТ ПУТЬ».','En la tapa hay grabado: «LA LUZ MUESTRA EL CAMINO».')],()=>openCode(TRUNKLOCK));break;}
+  if(S.clues.trunk){say([L('An old white sheet. It is just like the sheet on the bathroom mirror.','Старая белая простыня. Точно такая же висит на зеркале в ванной.','Una sábana blanca y vieja. Es igual que la sábana del espejo del baño.')]);break;}
   say([L('An old wooden trunk. The lid is heavy.','Старый деревянный сундук. Крышка тяжёлая.','Un baúl viejo de madera. La tapa pesa.'),()=>{SX.creak();f.trunk=1;render();},L('Inside there is an old white sheet and a letter.','Внутри старая белая простыня и письмо.','Dentro hay una sábana blanca y vieja y una carta.'),
    note(L('"1975. This mirror took my son, Tom. I was too scared to break it."','«1975 год. Это зеркало забрало моего сына Тома. Мне было страшно его разбить»','«1975. Este espejo se llevó a mi hijo, Tom. Me dio demasiado miedo romperlo».')),
    note(L('"So I put a sheet on it and hid it here, in the attic. If you find it — don\'t look into it. BREAK IT!"','«Поэтому я завесил его простынёй и спрятал здесь, на чердаке. Если ты его найдёшь — не смотри в него. РАЗБЕЙ ЕГО!»','«Así que le puse una sábana y lo escondí aquí, en el desván. Si lo encuentras — no lo mires. ¡RÓMPELO!»')),
@@ -1337,16 +1360,21 @@ function openCode(k){CK=k||BOXLOCK;S.code=true;code='';rcode();
 function closeCode(){S.code=false;$('code').classList.remove('on');}
 function rcode(){const d=$('codeD');d.classList.remove('bad');d.textContent=(code+'____').slice(0,CK.len);}
 function press(k){
+ if(!CK||!S.code)return;
  if(k==='⌫')code=code.slice(0,-1);else if(k==='OK'){check();return;}else if(code.length<CK.len){code+=k;SX.tick(now(),1);}
  rcode();if(code.length===CK.len)setTimeout(check,250);
 }
 function check(){
  if(code.length<CK.len)return;
+ if(HARD&&CK===BOXLOCK&&code===FAKE){closeCode();SX.sting();S.flick=1;S.pc=Math.min(S.pc,5);say([L('The lock does not open. Instead, from far away…','Замок не открывается. Зато откуда-то издалека…','El candado no se abre. En cambio, desde lejos…'),[MIKE,L('Hee-hee! You found my note? I KNEW you would look in my room!','Хи-хи! Нашёл мою записку? Я ЗНАЛ, что ты полезешь в мою комнату!','¡Ji, ji! ¿Encontraste mi nota? ¡SABÍA que mirarías en mi cuarto!')],L('Footsteps. He is coming!','Шаги. Он идёт!','Pasos. ¡Viene!')]);return;}
  if(CK.ok(code)){closeCode();CK.done();}
  else{SX.wrong();if(HARD&&CK===BOXLOCK&&++S.bw>=2){S.bw=0;S.pc=Math.min(S.pc,7);toast(flat(L('The lock clicks loudly. Did Jason hear it?','Замок громко щёлкает. Джейсон услышал?','El candado hace mucho ruido. ¿Lo oyó Jason?')));}code='';const d=$('codeD');d.textContent=Ub('no');d.classList.add('bad');}
 }
 $('bellK').addEventListener('click',e=>{const b=e.target.closest('button');if(b)bell(+b.dataset.n);});
 $('bBx').onclick=closeBells;
+$('shBtn').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const i=+b.dataset.n;SHS[i]=(SHS[i]+1)%4;SX.creak&&SX.tick(now(),1);rShadow();
+ if(SHS.every((s,k)=>s===SHC[k])){SX.clue();toast(flat(L('The shadows make numbers!','Тени сложились в цифры!','¡Las sombras forman números!')));}});
+$('shX').onclick=closeShadows;
 function setHard(h){HARD=h;try{localStorage.setItem('nih-hard',h?'1':'0');}catch(e){}document.querySelectorAll('[data-diff]').forEach(b=>b.setAttribute('aria-pressed',(b.dataset.diff==='1')===HARD));}
 document.querySelectorAll('[data-diff]').forEach(b=>b.onclick=()=>setHard(b.dataset.diff==='1'));setHard(HARD);
 $('bCx').onclick=closeCode;
