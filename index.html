@@ -229,6 +229,7 @@ NAMES.secret=L('Secret room','Тайная комната');NAMES.attic=L('Attic
 Object.assign(HN,{trap:L('Door in the ceiling','Люк в потолке'),bulb:L('Light bulb','Лампочка'),trunk:L('Old trunk','Старый сундук'),jars:L('Jars on a shelf','Банки на полке'),mspot:L('Clean place on the wall','Чистое место на стене'),pipes:L('Old roof beams','Старые балки')});
 /* Version history: newest first. Add a line here with every update. */
 const VERSIONS=[
+ ['16.4','15.12.2026',L('The plant really turns to glass now when you pour the tea on it','Цветок теперь по-настоящему становится стеклянным, когда его поливаешь чаем')],
  ['16.3','15.12.2026',L('Jason is a real painted boy now, in 5 stages: the more clues you find, the scarier he looks','Джейсон теперь настоящий нарисованный мальчик в 5 стадиях: чем больше улик, тем он страшнее')],
  ['16.2','15.12.2026',L('No frame around things on the pictures, only a soft light when you point at them','Рамки вокруг предметов на картинах больше нет, только лёгкий свет при наведении')],
  ['16.1','15.12.2026',L('Phones: no more stuck frame around a thing after you tap it','Телефон: после нажатия на предмет вокруг него больше не остаётся рамка')],
@@ -521,7 +522,7 @@ const SCI={
  living(){
   return shell({img:IMG.living})+
   `<rect x="362" y="383" width="140" height="108" rx="14" fill="#888" filter="url(#static)" opacity=".4" style="mix-blend-mode:screen"/>`+
-  (S.f.glass?'<polygon points="1312,350 1540,350 1540,606 1312,606" fill="#bfe6ff" opacity=".9" style="mix-blend-mode:color"/><polygon points="1312,350 1540,350 1540,606 1312,606" fill="#e8f6ff" opacity=".14"/>':'')+
+  (S.f.glass?'<image href="img/plant-glass.png" x="1280" y="320" width="300" height="290" style="filter:drop-shadow(0 0 6px #bfe6ff88)"/><g fill="#fff"><circle cx="1420" cy="380" r="3" class="dot"/><circle cx="1370" cy="470" r="2.5" class="dot" style="animation-delay:.7s"/><circle cx="1480" cy="430" r="2" class="dot" style="animation-delay:1.3s"/></g>':'')+
   hot('clock',hz('355,140 505,140 505,290 355,290'))+
   hot('tv',hz('305,360 528,360 528,515 562,515 562,690 258,690 258,515 305,515'))+
   hot('shelf',hz('1272,185 1562,185 1562,355 1272,355'))+
