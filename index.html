@@ -6,7 +6,7 @@
 <title>Nobody Is Home</title>
 <meta name="claude:search" content="A point-and-click horror mystery in simple English and Russian (or both at once, with Russian under each English line): you visit a classmate's dark house, tap things in drawn rooms to find clues, open a code box and learn the secret of the locked bedroom. Music box music, ticking clocks, dripping taps and knocks make the mood; it ends with a timed escape and two endings. A kids' spooky escape-room style game about a haunted mirror.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;600;800&family=Neucha&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;600;800&family=Neucha&family=IM+Fell+English+SC&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:dark;--bg:#07080b;--ink:#ece6da;--dim:#948c80;--acc:#d8392c;--panel:#111217}
 *{box-sizing:border-box;min-width:0}
@@ -105,6 +105,17 @@ button:focus-visible{outline:2px solid #fff;outline-offset:2px}
 }
 @media (orientation:portrait) and (max-width:760px){#dlg{position:relative;left:0;right:0;bottom:0;margin-top:8px;max-height:none}#rot{display:block}body{justify-content:flex-start}#goal{flex-wrap:wrap}#obj{order:5;flex-basis:100%}#nav{flex:1}#bar{height:auto;justify-content:center}#barL{display:none}#slots{display:grid;grid-template-columns:repeat(4,62px)}body #rotP{display:block}#room{display:none}}
 #rotP{display:none;margin-top:12px}
+/* title screen: the painted house, slow camera, flickering light */
+#start{background:#000;overflow:hidden}
+#start::before{content:'';position:absolute;inset:-5%;background:url(img/hall.jpg) center/cover no-repeat;filter:brightness(.8) saturate(.9);animation:kb 36s ease-in-out infinite alternate}
+#start::after{content:'';position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 42%,#0000 25%,#000b 100%),linear-gradient(#0000 45%,#000d);animation:flk 8s infinite}
+@keyframes kb{from{transform:scale(1)}to{transform:scale(1.09) translate(-1.5%,-1%)}}
+@keyframes flk{0%,90%,100%{opacity:1}91%{opacity:.6}92%{opacity:1}95%{opacity:.75}96%{opacity:1}}
+#start .card{position:relative;z-index:1;background:#0a070cb0;backdrop-filter:blur(5px);-webkit-backdrop-filter:blur(5px);border-color:#ffffff14;max-width:620px}
+#start h2{font-family:'IM Fell English SC',Georgia,serif;font-weight:400;font-size:clamp(42px,8.5vw,80px);letter-spacing:.03em;color:#efe6d6;text-shadow:0 0 28px #000,0 2px 3px #000,0 0 14px #c0303055;margin-bottom:14px}
+#start h2 .sl{font-family:'IM Fell English SC',Georgia,serif;font-size:clamp(20px,3.4vw,28px);font-weight:400;color:#cbbfae}
+#start .main{box-shadow:0 0 24px #c0303066}
+@media (prefers-reduced-motion:reduce){#start::before,#start::after{animation:none}}
 @media (prefers-reduced-motion:reduce){.swing,.shake,.knock,.dot,#codeD.bad{animation:none}#scene{transition:none}}
 .ver{margin-top:12px;font-size:13px;color:var(--dim);text-align:left}
 .ver summary{cursor:pointer;text-align:center}
@@ -218,6 +229,7 @@ NAMES.secret=L('Secret room','Тайная комната');NAMES.attic=L('Attic
 Object.assign(HN,{trap:L('Door in the ceiling','Люк в потолке'),bulb:L('Light bulb','Лампочка'),trunk:L('Old trunk','Старый сундук'),jars:L('Jars on a shelf','Банки на полке'),mspot:L('Clean place on the wall','Чистое место на стене'),pipes:L('Old roof beams','Старые балки')});
 /* Version history: newest first. Add a line here with every update. */
 const VERSIONS=[
+ ['16','15.12.2026',L('Jason gets creepier with every clue you find; a new spooky title screen','Джейсон становится всё страшнее с каждой найденной уликой; новый жуткий экран входа')],
  ['15','15.12.2026',L('Six rooms are real paintings now: hallway, upstairs, living room, kitchen, Jason\'s room and bathroom','Шесть комнат теперь настоящие картины: коридор, второй этаж, гостиная, кухня, комната Джейсона и ванная')],
  ['14','15.12.2026',L('The hallway is a real painted picture now (the first one; more rooms will follow)','Коридор теперь — настоящая нарисованная картина (первая; скоро будут и другие комнаты)')],
  ['13','15.12.2026',L('New house plan: downstairs the hallway, kitchen and living room; upstairs Jason\'s room, the bathroom and the bedroom. The secret room leads up to the attic','Новый план дома: внизу коридор, кухня и гостиная; наверху комната Джейсона, ванная и спальня. Из тайной комнаты лестница ведёт на чердак')],
@@ -565,19 +577,28 @@ function door(x,w,col,open){const y=190,h=450;
 const exitL=()=>goTo(backOf(),`<polygon points="28,215 138,242 138,662 28,712" fill="#1a120c"/><polygon points="44,238 126,258 126,652 44,692" fill="#0a0809"/><polygon points="44,238 126,258 126,652 44,692" fill="url(#warm)" opacity=".15"/>`);
 
 function kid(x,y,s,o){
- const other=o.other,sk=other?'#100d12':'#e2bd98',sw=other?'#08070a':o.sw,hair=other?'#030203':o.hair,legs=other?'#060507':'#1d2230';
+ /* The fake Jason gets creepier as you find clues: stage 0 (friendly) … 3 (almost not a boy any more) */
+ const st=o.creepy?(o.stage??jStage()):0;
+ const other=o.other,sk=other?'#100d12':['#e2bd98','#d9c0a8','#c9bdb3','#b8b5b8'][st],sw=other?'#08070a':o.sw,hair=other?'#030203':o.hair,legs=other?'#060507':'#1d2230';
+ const under=st?`<g fill="#3a2440" opacity="${[0,.18,.3,.42][st]}"><ellipse cx="-16" cy="-280" rx="11" ry="5"/><ellipse cx="16" cy="-280" rx="11" ry="5"/></g>`:'';
+ const eyeR=[[5,7],[6,8],[8,10],[9,11]][st];
+ const glint=st===2?'<g fill="#fff" opacity=".8"><circle cx="-13" cy="-296" r="2"/><circle cx="19" cy="-296" r="2"/></g>':st===3?'<g fill="#ff4a3a" filter="url(#glowf)" opacity=".85"><circle cx="-14" cy="-293" r="2.2"/><circle cx="18" cy="-293" r="2.2"/></g>':'';
+ const mouth=[`<path d="M-10,-266 Q0,-260 10,-266" stroke="#5a3030" stroke-width="3" fill="none"/>`,
+  `<path d="M-16,-265 Q0,-258 16,-265" stroke="#5a3030" stroke-width="3" fill="none"/>`,
+  `<path d="M-24,-268 Q0,-252 24,-268" stroke="#4a1a1a" stroke-width="3" fill="none"/>`,
+  `<path d="M-28,-270 Q0,-248 28,-270 Q0,-256 -28,-270Z" fill="#1a0808" stroke="#3a1010" stroke-width="2"/>`][st];
+ const cracks=st===3?'<g stroke="#e8f4ff" stroke-opacity=".55" stroke-width="1.6" fill="none"><path d="M26,-318 l-8,14 l6,8 l-10,12 M18,-304 l10,4"/><path d="M-30,-272 l8,-8 l-4,-8"/></g>':'';
  const eyes=other
   ?`<g filter="url(#glowf)" fill="#fff"><circle cx="-16" cy="-292" r="6"/><circle cx="16" cy="-292" r="6"/></g>`
-  :o.creepy
-   ?`<ellipse cx="-16" cy="-292" rx="8" ry="10" fill="#0a0a0a"/><ellipse cx="16" cy="-292" rx="8" ry="10" fill="#0a0a0a"/><path d="M-20,-264 Q0,-254 20,-264" stroke="#5a2020" stroke-width="3" fill="none"/>`
-   :`<ellipse cx="-16" cy="-292" rx="5" ry="7" fill="#1a1a1a"/><ellipse cx="16" cy="-292" rx="5" ry="7" fill="#1a1a1a"/><path d="M-10,-266 Q0,-260 10,-266" stroke="#5a3030" stroke-width="3" fill="none"/>`;
+  :`${under}<ellipse cx="-16" cy="-292" rx="${eyeR[0]}" ry="${eyeR[1]}" fill="${st>=2?'#050505':'#1a1a1a'}"/><ellipse cx="16" cy="-292" rx="${eyeR[0]}" ry="${eyeR[1]}" fill="${st>=2?'#050505':'#1a1a1a'}"/>${glint}${mouth}${cracks}`;
+ const tilt=[0,0,5,9][st];
  return `<g transform="translate(${x} ${y}) scale(${s})"><ellipse cx="0" cy="0" rx="70" ry="14" fill="#000" opacity=".5"/>
  <rect x="-30" y="-130" width="24" height="130" rx="6" fill="${legs}"/><rect x="6" y="-130" width="24" height="130" rx="6" fill="${legs}"/>
  <path d="M-50,-125 L-44,-235 Q0,-255 44,-235 L50,-125 Z" fill="${sw}"/>${other?'':`<path d="M-50,-125 L-44,-235 Q0,-255 44,-235 L50,-125 Z" fill="url(#vol)"/><path d="M-30,-200 q10,30 0,70 M28,-210 q-8,40 4,80" stroke="#000" stroke-opacity=".2" stroke-width="4" fill="none"/>`}
  <rect x="-66" y="-232" width="20" height="110" rx="10" fill="${sw}"/><rect x="46" y="-232" width="20" height="110" rx="10" fill="${sw}"/>${other?'':'<rect x="46" y="-232" width="20" height="110" rx="10" fill="#000" opacity=".3"/>'}
  <circle cx="-56" cy="-120" r="10" fill="${sk}"/><circle cx="56" cy="-120" r="10" fill="${sk}"/>
- <rect x="-12" y="-262" width="24" height="20" fill="${sk}"/>${other?'':'<rect x="-12" y="-262" width="24" height="10" fill="#000" opacity=".3"/>'}<circle cx="0" cy="-292" r="44" fill="${sk}"/>${other?'':'<circle cx="0" cy="-292" r="44" fill="url(#headSh)"/><ellipse cx="0" cy="-280" rx="5" ry="3" fill="#000" opacity=".12"/>'}
- <path d="M-46,-296 Q-44,-345 0,-342 Q44,-345 46,-296 Q30,-318 0,-314 Q-30,-318 -46,-296Z" fill="${hair}"/>${eyes}</g>`;
+ <rect x="-12" y="-262" width="24" height="20" fill="${sk}"/>${other?'':'<rect x="-12" y="-262" width="24" height="10" fill="#000" opacity=".3"/>'}<g transform="rotate(${tilt} 0 -262)"><circle cx="0" cy="-292" r="44" fill="${sk}"/>${other?'':'<circle cx="0" cy="-292" r="44" fill="url(#headSh)"/><ellipse cx="0" cy="-280" rx="5" ry="3" fill="#000" opacity=".12"/>'}
+ <path d="M-46,-296 Q-44,-345 0,-342 Q44,-345 46,-296 Q30,-318 0,-314 Q-30,-318 -46,-296Z" fill="${hair}"/>${eyes}</g></g>`;
 }
 function sitter(x,y,s,o){
  const sk='#e0bc96',tied=!S.parentsFree;
@@ -787,6 +808,7 @@ function when(fn){if(S.dlg||S.code||S.mode!=='play')setTimeout(()=>when(fn),400)
 let tT=0;
 function toast(t){const h=$('hint');h.textContent=t;h.classList.add('on');h.dataset.t=1;clearTimeout(tT);tT=setTimeout(()=>{h.classList.remove('on');h.dataset.t='';},2400);}
 const nClues=()=>Object.keys(S.clues).length;
+const jStage=()=>S.f.chase?3:(n=>n>=9?3:n>=5?2:n>=2?1:0)(nClues());
 const NCL=13;
 function objText(){
  const I=S.items,f=S.f;
