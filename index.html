@@ -272,6 +272,7 @@ NAMES.secret=L('Secret room','Тайная комната','Cuarto secreto');NAM
 Object.assign(HN,{trap:L('Door in the ceiling','Люк в потолке','Puerta en el techo'),bulb:L('Light bulb','Лампочка','Bombilla'),trunk:L('Old trunk','Старый сундук','Baúl viejo'),jars:L('Jars on a shelf','Банки на полке','Tarros en una estantería'),mspot:L('Clean place on the wall','Чистое место на стене','Sitio limpio en la pared'),pipes:L('Old roof beams','Старые балки','Vigas viejas del tejado')});
 /* Version history: newest first. Add a line here with every update. */
 const VERSIONS=[
+ ['17.5','15.12.2026',L('HARD: no glowing dots and no tips; the chase is shorter, with fake footsteps; for the secret ending find all 4 secrets of Tom (also the chalk wall) and give Tom his father\'s letter','ХАРД: нет светящихся точек и подсказок; погоня короче, и в ней ложные шаги; для секретной концовки найди все 4 тайны Тома (и стену с мелом) и отдай Тому письмо его папы','DIFÍCIL: sin puntos brillantes ni consejos; la persecución es más corta, con pasos falsos; para el final secreto encuentra los 4 secretos de Tom (también la pared de tiza) y dale a Tom la carta de su padre')],
  ['17.4','15.12.2026',L('HARD: Jason checks if you drank the tea and gets angrier; you can\'t pour it away while he watches. Ask the tied parents yes/no questions ("Mm" = yes) to find the scissors','ХАРД: Джейсон проверяет, выпил ли ты чай, и злится всё сильнее; при нём чай не вылить. Задавай связанным родителям вопросы «да/нет» («Мм» — да), чтобы найти ножницы','DIFÍCIL: Jason comprueba si te bebiste el té y se enfada más; no puedes tirarlo mientras te mira. Haz preguntas de sí/no a los padres atados («Mm» = sí) para encontrar las tijeras')],
  ['17.3','15.12.2026',L('HARD: the tiny key is hidden in the clock — set the hands to the time from Jason\'s note; the loose brick has a number lock — count the chalk lines and the crossed-out calendar days','ХАРД: ключик спрятан в часах — поставь стрелки на время из записки Джейсона; на шатающемся кирпиче кодовый замок — посчитай палочки мелом и зачёркнутые дни в календаре','DIFÍCIL: la llavecita está escondida en el reloj — pon las agujas a la hora de la nota de Jason; el ladrillo suelto tiene un candado — cuenta las rayas de tiza y los días tachados del calendario')],
  ['17.2','15.12.2026',L('HARD: in the attic the light stays on — turn the old things so their shadows show the trunk code; a fake note in Jason\'s room is a trap!','ХАРД: на чердаке свет не гаснет — поворачивай старые вещи, чтобы тени показали код сундука; фальшивая записка в комнате Джейсона — ловушка!','DIFÍCIL: en el desván la luz sigue encendida — gira las cosas viejas para que sus sombras muestren el código del baúl; ¡una nota falsa en el cuarto de Jason es una trampa!')],
@@ -313,7 +314,7 @@ function fillVer(){
  }
 }
 Object.assign(HN,{suitcase:L('Old suitcase','Старый чемодан','Maleta vieja'),brick:L('Loose brick','Шатающийся кирпич','Ladrillo suelto'),chalk:L('Chalk marks','Следы мела','Marcas de tiza'),mouse:L('Little hole','Маленькая норка','Agujerito'),hatch:L('Little door','Маленькая дверца','Puertecita')});
-const ITEMS={torch0:L('torch (no batteries)','фонарик (без батареек)','linterna (sin pilas)'),batteries:L('batteries','батарейки','pilas'),torch:L('torch','фонарик','linterna'),scissors:L('scissors','ножницы','tijeras'),smallkey:L('tiny key','маленький ключик','llave pequeñita'),key:L('bedroom key','ключ от спальни','llave del dormitorio'),hammer:L('hammer','молоток','martillo'),tea:L('cup of tea','чашка чая','taza de té'),photo1:L('half of a photo (month)','половинка фото (месяц)','media foto (mes)'),photo2:L('half of a photo (day)','половинка фото (число)','media foto (día)'),shard:L('mirror shard','осколок зеркала','trozo de espejo'),photo:L('whole photo (birthday)','целое фото (день рождения)','foto entera (cumpleaños)')};
+const ITEMS={torch0:L('torch (no batteries)','фонарик (без батареек)','linterna (sin pilas)'),batteries:L('batteries','батарейки','pilas'),torch:L('torch','фонарик','linterna'),scissors:L('scissors','ножницы','tijeras'),smallkey:L('tiny key','маленький ключик','llave pequeñita'),key:L('bedroom key','ключ от спальни','llave del dormitorio'),hammer:L('hammer','молоток','martillo'),tea:L('cup of tea','чашка чая','taza de té'),photo1:L('half of a photo (month)','половинка фото (месяц)','media foto (mes)'),photo2:L('half of a photo (day)','половинка фото (число)','media foto (día)'),shard:L('mirror shard','осколок зеркала','trozo de espejo'),dadlet:L('old letter (1975)','старое письмо (1975)','carta vieja (1975)'),photo:L('whole photo (birthday)','целое фото (день рождения)','foto entera (cumpleaños)')};
 const ITEM_D={torch0:L('Dad\'s old torch. It does not work. Maybe it needs batteries?','Папин старый фонарик. Не работает. Может, нужны батарейки?','La vieja linterna de papá. No funciona. ¿Le faltan pilas?'),
  batteries:L('Two batteries from the TV remote.','Две батарейки из пульта.','Dos pilas del mando de la tele.'),
  torch:L('The torch works! Dark rooms are not so dark now.','Фонарик работает! Теперь в тёмных комнатах светлее.','¡La linterna funciona! Los sitios oscuros ya no son tan oscuros.'),
@@ -322,6 +323,7 @@ const ITEM_D={torch0:L('Dad\'s old torch. It does not work. Maybe it needs batte
  key:L('An old key. It says "Bedroom".','Старый ключ с биркой «Спальня».','Una llave vieja. Pone «Dormitorio».'),
  hammer:L('A heavy hammer. It can break things.','Тяжёлый молоток. Им можно что-нибудь разбить.','Un martillo pesado. Puede romper cosas.'),
  tea:L('Jason\'s tea. It is cold and shines like silver. Do NOT drink it.','Чай Джейсона. Холодный и блестит, как серебро. НЕ пей его.','El té de Jason. Está frío y brilla como la plata. NO te lo bebas.'),
+ dadlet:L('The letter from Tom\'s father. "1975. This mirror took my son, Tom…" Maybe Tom should see it one day.','Письмо папы Тома. «1975 год. Это зеркало забрало моего сына Тома…» Может, Том когда-нибудь его увидит.','La carta del padre de Tom. «1975. Este espejo se llevó a mi hijo, Tom…» Quizás Tom debería verla algún día.'),
  shard:L('A small sharp piece of mirror from the music box. Things look different in it.','Маленький острый осколок зеркала из шкатулки. В нём всё выглядит по-другому.','Un trocito afilado de espejo de la caja de música. En él todo se ve diferente.'),
  photo1:L('Half of the family photo. On the back: "Birthday: month '+p2(BM)+', day…" The rest is torn off.','Половинка семейного фото. На обороте: «День рождения: месяц '+p2(BM)+', число…» Дальше оторвано.','La mitad de la foto de familia. Detrás: «Cumpleaños: mes '+p2(BM)+', día…» El resto está roto.'),
  photo2:L('The other half of the photo, from the mouse. On the back: "…day '+p2(BD)+'".','Вторая половинка фото, от мышки. На обороте: «…число '+p2(BD)+'».','La otra mitad de la foto, del ratón. Detrás: «…día '+p2(BD)+'».'),
@@ -330,6 +332,7 @@ const ITEM_D={torch0:L('Dad\'s old torch. It does not work. Maybe it needs batte
 const PH={l:'M8 12H34L31 18L35 24L30 30L34 36L30 42L33 48L31 52H8Z',r:'M30 12H56V52H30L33 48L29 42L33 36L29 30L34 24L30 18Z'};
 const phHalf=(s,txt,dx)=>`<g transform="translate(${dx||0} 0)"><path d="${PH[s]}" fill="#e9dcbc" stroke="#6b5636" stroke-width="1.2"/><rect x="${s==='l'?12:34}" y="16" width="${s==='l'?18:18}" height="17" fill="#4a3a2a"/><circle cx="${s==='l'?18:40}" cy="22" r="2.6" fill="#c9b28a"/><rect x="${s==='l'?15.5:37.5}" y="25" width="5" height="8" fill="#c9b28a"/><circle cx="${s==='l'?25:47}" cy="23" r="2.2" fill="#c9b28a"/><text x="${s==='l'?20:44}" y="47" text-anchor="middle" font-family="Neucha,cursive" font-size="13" font-weight="bold" fill="#2a1d10">${txt}</text></g>`;
 const ICON=Object.fromEntries(['torch0','batteries','torch','scissors','smallkey','key','hammer','tea'].map(k=>[k,`<image href="img/it-${k}.png" x="-2" y="-2" width="68" height="68"/>`]));
+ICON.dadlet='<g transform="rotate(6 32 32)"><rect x="12" y="14" width="40" height="36" fill="#d9c9a0" stroke="#7a6640" stroke-width="2"/><path d="M18 24h28M18 31h24M18 38h20" stroke="#6a5530" stroke-width="2"/><text x="32" y="48" font-size="8" text-anchor="middle" fill="#6a5530">1975</text></g>';
 ICON.shard='<g transform="rotate(-15 32 32)"><path d="M18 10L44 6L52 30L36 58L14 40Z" fill="#b9c6d6" stroke="#e8f0fa" stroke-width="2"/><path d="M22 14L40 10L44 26L30 30Z" fill="#eaf3ff" opacity=".7"/><path d="M30 30L36 58" stroke="#7d8ea3" stroke-width="1.5"/></g>';
 ICON.photo1=`<g transform="rotate(-8 32 32)">${phHalf('l',p2(BM))}</g>`;
 ICON.photo2=`<g transform="rotate(7 32 32)">${phHalf('r',p2(BD))}</g>`;
@@ -919,7 +922,7 @@ function render(){
  if((S.f.chase&&S.ct<11&&!S.f.broken)||S.mode==='bad')s+=`<g${RM?'':' class="shake"'}>${kid(pos[0],pos[1],pos[2]*1.05,{other:1})}</g>`;
  s+=extras();
  s+=post();
- for(const k in DOTS){const d=(IMG[S.room]&&DOTI[k])||DOTS[k];if(d[2]===S.room&&want(k))s+=`<circle class="dot" cx="${d[0]}" cy="${d[1]}" r="11"/>`;}
+ if(!HARD)for(const k in DOTS){const d=(IMG[S.room]&&DOTI[k])||DOTS[k];if(d[2]===S.room&&want(k))s+=`<circle class="dot" cx="${d[0]}" cy="${d[1]}" r="11"/>`;}
  sceneEl.innerHTML=`<svg viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice">${s}</svg>`;
  $('room').textContent=flat(NAMES[S.room]);$('back').hidden=S.room==='hall';
  {const b=backOf();$('back').textContent=b==='hall'?Ub('back'):'◀ '+one(NAMES[b]);}
@@ -964,6 +967,7 @@ const jStage=()=>S.f.chase?4:(n=>n>=9?4:n>=7?3:n>=5?2:n>=2?1:0)(nClues());
 const NCL=13;
 function objText(){
  const I=S.items,f=S.f;
+ if(HARD&&!f.chase)return L('Look everywhere. Nobody will help you here.','Ищи везде. Здесь тебе никто не поможет.','Busca en todas partes. Aquí nadie te ayudará.');
  if(f.chase){
   if(I.hammer)return L('Run to the bathroom! Tap the hammer, then tap the mirror. Quick!','Беги в ванную! Нажми на молоток, потом на зеркало. Скорее!','¡Corre al baño! Toca el martillo y luego el espejo. ¡Rápido!');
   if(I.smallkey)return L('Open the tool box with the small key. Take the hammer! Quick!','Открой ящик с инструментами маленьким ключиком. Возьми молоток! Скорее!','Abre la caja de herramientas con la llave pequeñita. ¡Coge el martillo! ¡Rápido!');
@@ -1001,7 +1005,7 @@ function renderBar(){
  $('held').style.display=S.sel&&S.mouse?'block':'none';
  setT($('barL'),UI.bag);
 }
-const tip=k=>S.items[k]?[L(`Tip: tap the ${ITEMS[k].en} in your backpack, then tap here.`,`Подсказка: нажми на «${ITEMS[k].ru}» в рюкзаке, а потом сюда.`,`Consejo: toca «${ITEMS[k].es}» en la mochila y luego toca aquí.`)]:[];
+const tip=k=>!HARD&&S.items[k]?[L(`Tip: tap the ${ITEMS[k].en} in your backpack, then tap here.`,`Подсказка: нажми на «${ITEMS[k].ru}» в рюкзаке, а потом сюда.`,`Consejo: toca «${ITEMS[k].es}» en la mochila y luego toca aquí.`)]:[];
 const CL={
  shoes:[L('The shoes are here','Обувь на месте','Los zapatos están aquí'),L('Mom and Dad\'s shoes and coats are at home. They did not go away.','Обувь и куртки родителей дома. Никуда они не уезжали.','Los zapatos y abrigos de mamá y papá están en casa. No se fueron.')],
  photo:[L('Half of the photo','Половинка фотографии','Media foto'),L('Jason\'s face is crossed out. On the back: his birthday month is '+p2(BM)+'. The other half is gone — a mouse bit it off.','Лицо Джейсона зачёркнуто. На обороте: месяц его дня рождения — '+p2(BM)+'. Вторую половинку отгрызла мышь.','La cara de Jason está tachada. Detrás: su mes de cumpleaños es '+p2(BM)+'. La otra mitad no está — un ratón la mordió.')],
@@ -1184,7 +1188,7 @@ function interact(id){
    note(L('"My name is Tom. A boy came out of the mirror. He had my face. He gave me silver tea…"','«Меня зовут Том. Из зеркала вышел мальчик. У него было моё лицо. Он дал мне серебряный чай…»','«Me llamo Tom. Un niño salió del espejo. Tenía mi cara. Me dio té plateado…»')),
    note(L('"Now I live in the glass. If you find this — don\'t drink the tea! Break the glass!"','«Теперь я живу в стекле. Если ты это нашёл — не пей чай! Разбей стекло!»','«Ahora vivo en el cristal. Si encuentras esto — ¡no bebas el té! ¡Rompe el cristal!»')),
    ()=>{SX.glass();S.flick=.5;},L('The paper is very old. And cold like ice.','Бумага очень старая. И холодная, как лёд.','El papel es muy viejo. Y frío como el hielo.')],()=>{f.brick=1;render();clue('tom');afterClue();});break;
- case 'chalk':say([HARD?L('Somebody counted days on the wall with chalk. Groups of five lines. Count them carefully!','Кто-то считал дни мелом на стене. Палочки по пять в пачке. Посчитай внимательно!','Alguien contó días en la pared con tiza. Grupos de cinco rayas. ¡Cuéntalas bien!'):L('Somebody counted days on the wall with chalk. Many, many lines.','Кто-то считал дни мелом на стене. Много-много палочек.','Alguien contó días en la pared con tiza. Muchas, muchas rayas.'),()=>SX.whisper(),L('Under them: "TOM 1975". And a new name with a question mark: "JASON?"','Под ними: «ТОМ 1975». И новое имя со знаком вопроса: «ДЖЕЙСОН?»','Debajo: «TOM 1975». Y un nombre nuevo con interrogación: «¿JASON?»')]);break;
+ case 'chalk':f.chalkR=1;say([HARD?L('Somebody counted days on the wall with chalk. Groups of five lines. Count them carefully!','Кто-то считал дни мелом на стене. Палочки по пять в пачке. Посчитай внимательно!','Alguien contó días en la pared con tiza. Grupos de cinco rayas. ¡Cuéntalas bien!'):L('Somebody counted days on the wall with chalk. Many, many lines.','Кто-то считал дни мелом на стене. Много-много палочек.','Alguien contó días en la pared con tiza. Muchas, muchas rayas.'),()=>SX.whisper(),L('Under them: "TOM 1975". And a new name with a question mark: "JASON?"','Под ними: «ТОМ 1975». И новое имя со знаком вопроса: «ДЖЕЙСОН?»','Debajo: «TOM 1975». Y un nombre nuevo con interrogación: «¿JASON?»')]);break;
  case 'trap':say([L('There is a square door in the ceiling. A string with an iron ring hangs from it.','В потолке квадратный люк. С него свисает шнурок с железным кольцом.','Hay una puerta cuadrada en el techo. Cuelga una cuerda con una anilla de hierro.'),()=>SX.creak(),L('You pull the ring. The door opens slowly and an old ladder comes down…','Ты тянешь за кольцо. Люк медленно открывается, и вниз съезжает старая лестница…','Tiras de la anilla. La puerta se abre despacio y baja una escalera vieja…'),L('The ladder goes up into the dark. Cold air comes down. It smells of dust and old wood.','Лестница уходит вверх, в темноту. Оттуда тянет холодом, пылью и старым деревом.','La escalera sube a la oscuridad. Baja aire frío. Huele a polvo y a madera vieja.')],()=>{f.trap=1;render();});break;
  case 'bulb':if(HARD&&f.lightOn){openShadows();break;}if(f.bulb){say([L('The bulb is broken. It is dark again.','Лампочка разбита. Снова темно.','La bombilla está rota. Vuelve a estar oscuro.')]);break;}
   say([L('A light bulb with a string. You pull it…','Лампочка со шнурком. Ты дёргаешь за него…','Una bombilla con un cordón. Tiras de él…'),()=>{SX.lock();f.lightOn=1;render();},L('Click! Yellow light!','Щёлк! Жёлтый свет!','¡Clic! ¡Luz amarilla!'),
@@ -1197,7 +1201,7 @@ function interact(id){
   say([L('An old wooden trunk. The lid is heavy.','Старый деревянный сундук. Крышка тяжёлая.','Un baúl viejo de madera. La tapa pesa.'),()=>{SX.creak();f.trunk=1;render();},L('Inside there is an old white sheet and a letter.','Внутри старая белая простыня и письмо.','Dentro hay una sábana blanca y vieja y una carta.'),
    note(L('"1975. This mirror took my son, Tom. I was too scared to break it."','«1975 год. Это зеркало забрало моего сына Тома. Мне было страшно его разбить»','«1975. Este espejo se llevó a mi hijo, Tom. Me dio demasiado miedo romperlo».')),
    note(L('"So I put a sheet on it and hid it here, in the attic. If you find it — don\'t look into it. BREAK IT!"','«Поэтому я завесил его простынёй и спрятал здесь, на чердаке. Если ты его найдёшь — не смотри в него. РАЗБЕЙ ЕГО!»','«Así que le puse una sábana y lo escondí aquí, en el desván. Si lo encuentras — no lo mires. ¡RÓMPELO!»')),
-   L('And last week Jason\'s dad found the mirror and took it downstairs…','А на прошлой неделе папа Джейсона нашёл это зеркало и унёс вниз…','Y la semana pasada el papá de Jason encontró el espejo y lo bajó…')],()=>{clue('trunk');afterClue();});break;
+   L('And last week Jason\'s dad found the mirror and took it downstairs…','А на прошлой неделе папа Джейсона нашёл это зеркало и унёс вниз…','Y la semana pasada el papá de Jason encontró el espejo y lo bajó…')],()=>{clue('trunk');afterClue();if(HARD)item('dadlet');});break;
  case 'jars':say([L('Old glass jars on a shelf. They are full of something silver.','Старые стеклянные банки на полке. В них что-то серебряное.','Tarros de cristal viejos en una estantería. Están llenos de algo plateado.'),()=>SX.tinks(now()),L('Every label says the same thing: "TEA".','На каждой этикетке одно и то же слово: «ЧАЙ».','Todas las etiquetas dicen lo mismo: «TÉ».'),L('One jar is empty. Its label says: "FOR THE GUEST".','Одна банка пустая. На этикетке написано: «ДЛЯ ГОСТЯ».','Un tarro está vacío. Su etiqueta dice: «PARA EL INVITADO».')]);break;
  case 'mspot':say([L('There is a clean place on the dusty wall. It is tall, like a big mirror.','На пыльной стене чистое место. Высокое, как большое зеркало.','Hay un sitio limpio en la pared polvorienta. Es alto, como un espejo grande.'),L('Lines in the dust go to the hatch. Somebody pulled something heavy down.','В пыли к люку тянутся полосы. Кто-то тащил вниз что-то тяжёлое.','Unas marcas en el polvo van hasta la trampilla. Alguien bajó algo pesado.')]);break;
  case 'pipes':say([()=>SX.knock(),L('BANG… BANG… The wind hits the old roof.','БУМ… БУМ… Ветер бьёт по старой крыше.','PUM… PUM… El viento golpea el tejado viejo.'),L('It is only the wind. Only the wind… right?','Это просто ветер. Просто ветер… правда?','Solo es el viento. Solo el viento… ¿verdad?')]);break;
@@ -1334,7 +1338,7 @@ function freeParents(){
   [L('???','???','¿¿¿???'),L('YOU SAID YOU WANTED TO PLAY. SO LET\'S PLAY.','ДАВАЙ ПОИГРАЕМ. ПРЯМО СЕЙЧАС.','DIJISTE QUE QUERÍAS JUGAR. PUES JUGUEMOS.'),'scream']
  ]),startChase);
 }
-function startChase(){S.f.chase=1;S.mikeAt='none';S.ctMax=S.items.hammer?40:S.items.smallkey?50:60;S.ct=S.ctMax;S.fs=1;S.hb=0;S.music='chase';AU.next=AU.c?AU.c.currentTime+.1:0;hud();render();}
+function startChase(){S.f.chase=1;S.mikeAt='none';S.ctMax=(S.items.hammer?40:S.items.smallkey?50:60)*(HARD?.7:1);S.fk=HARD?rnd(5,9):999;S.ct=S.ctMax;S.fs=1;S.hb=0;S.music='chase';AU.next=AU.c?AU.c.currentTime+.1:0;hud();render();}
 function breakMirror(){
  S.f.chase=0;S.music='off';$('timer').style.display='none';
  const wasOpen=S.f.peek;S.f.peek=1;render();
@@ -1354,11 +1358,13 @@ function breakMirror(){
   L('You remember Tom\'s letter, the trunk and the shadows in the attic. You say his name: "Tom! Come home!"','Ты вспоминаешь письмо Тома, сундук и тени на чердаке. И зовёшь: «Том! Иди домой!»','Recuerdas la carta de Tom, el baúl y las sombras del desván. Dices su nombre: «¡Tom! ¡Vuelve a casa!»'),
   ()=>{SX.chime(3);S.flash=.8;S.f.souls=1;render();},
   L('Light comes out of the glass. One by one, children step out: a girl with a red bow, two brothers, a boy in old school clothes…','Из стекла льётся свет. Один за другим выходят дети: девочка с красным бантом, два брата, мальчик в старой школьной форме…','Sale luz del cristal. Uno a uno, salen niños: una niña con un lazo rojo, dos hermanos, un niño con ropa vieja de colegio…'),
-  [L('Tom','Том','Tom'),L('Is it 1975? I want to go home to my dad.','Сейчас 1975 год? Я хочу домой, к папе.','¿Estamos en 1975? Quiero irme a casa con mi papá.')],
+  [L('Tom','Том','Tom'),L('Is it 1975? I want to go home to my dad.','Сейчас 1975 год? Я хочу домой, к папе.','¿Estamos en 1975? Quiero irme a casa con mi papá.')]].concat(HARD?[
+  L('You give Tom the old letter from the trunk. His father wrote it.','Ты отдаёшь Тому старое письмо из сундука. Его написал его папа.','Le das a Tom la carta vieja del baúl. La escribió su padre.'),
+  [L('Tom','Том','Tom'),L('Dad was looking for me… all this time. Thank you. Now I can go.','Папа искал меня… всё это время. Спасибо. Теперь я могу уйти.','Papá me buscaba… todo este tiempo. Gracias. Ahora puedo irme.')]]:[]).concat([
   L('All the lost children are free. The mirror can never take anybody again.','Все пропавшие дети свободны. Зеркало больше никого и никогда не заберёт.','Todos los niños perdidos son libres. El espejo ya no podrá llevarse a nadie nunca más.')
- ]:[]),()=>showEnd(allTom()?'best':true));
+ ]):[]),()=>showEnd(allTom()?'best':true));
 }
-const allTom=()=>!!(S.clues.tom&&S.clues.trunk&&S.clues.shadows);
+const allTom=()=>!!(S.clues.tom&&S.clues.trunk&&S.clues.shadows&&(!HARD||(S.f.chalkR&&S.items.dadlet)));
 function caught(){S.mode='bad';S.music='off';render();SX.scream();setTimeout(()=>showEnd(false),1400);}
 let endGood=null;
 function fillEnd(){
@@ -1502,6 +1508,7 @@ function loop(t){
  if(S.f.chase&&S.mode==='play'&&!S.dlg&&!S.code&&!S.jr&&!S.menu){
   const before=S.ct;S.ct-=dt;const k=Math.max(0,S.ct/S.ctMax);
   S.fs-=dt;if(S.fs<=0){SX.step(now(),.25+.7*(1-k),Math.random()*1.4-.7);S.fs=.28+k*.7;}
+  if(HARD){S.fk-=dt;if(S.fk<=0){S.fk=rnd(6,11);const p=Math.random()<.5?-1:1;for(let i=0;i<4;i++)SX.step(now()+i*.22,1,p);S.flick=.5;toast(flat([L('Behind you!','Сзади!','¡Detrás de ti!'),L('He is right there!','Он совсем рядом!','¡Está ahí mismo!'),L('Was that him?','Это был он?','¿Era él?')][rnd(0,2)]));}}
   S.hb-=dt;if(S.hb<=0){SX.heart(.4+.4*(1-k));S.hb=.38+k*.55;}
   if(before>=11&&S.ct<11)render();
   if(S.ct<=0)caught();
