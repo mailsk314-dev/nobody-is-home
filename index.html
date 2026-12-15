@@ -229,6 +229,7 @@ NAMES.secret=L('Secret room','Тайная комната');NAMES.attic=L('Attic
 Object.assign(HN,{trap:L('Door in the ceiling','Люк в потолке'),bulb:L('Light bulb','Лампочка'),trunk:L('Old trunk','Старый сундук'),jars:L('Jars on a shelf','Банки на полке'),mspot:L('Clean place on the wall','Чистое место на стене'),pipes:L('Old roof beams','Старые балки')});
 /* Version history: newest first. Add a line here with every update. */
 const VERSIONS=[
+ ['16.3','15.12.2026',L('Jason is a real painted boy now, in 5 stages: the more clues you find, the scarier he looks','Джейсон теперь настоящий нарисованный мальчик в 5 стадиях: чем больше улик, тем он страшнее')],
  ['16.2','15.12.2026',L('No frame around things on the pictures, only a soft light when you point at them','Рамки вокруг предметов на картинах больше нет, только лёгкий свет при наведении')],
  ['16.1','15.12.2026',L('Phones: no more stuck frame around a thing after you tap it','Телефон: после нажатия на предмет вокруг него больше не остаётся рамка')],
  ['16','15.12.2026',L('Jason gets creepier with every clue you find; a new spooky title screen','Джейсон становится всё страшнее с каждой найденной уликой; новый жуткий экран входа')],
@@ -579,8 +580,9 @@ function door(x,w,col,open){const y=190,h=450;
 const exitL=()=>goTo(backOf(),`<polygon points="28,215 138,242 138,662 28,712" fill="#1a120c"/><polygon points="44,238 126,258 126,652 44,692" fill="#0a0809"/><polygon points="44,238 126,258 126,652 44,692" fill="url(#warm)" opacity=".15"/>`);
 
 function kid(x,y,s,o){
+ if(o.creepy&&!o.other&&!o.svg){const st=o.stage??jStage(),h=357*s,w=h*2/3;return `<g><ellipse cx="${x}" cy="${y}" rx="${70*s}" ry="${14*s}" fill="#000" opacity=".55"/><image href="img/jason${st}.png" x="${x-w/2}" y="${y-h*.977}" width="${w}" height="${h}" preserveAspectRatio="none"/></g>`;}
  /* The fake Jason gets creepier as you find clues: stage 0 (friendly) … 3 (almost not a boy any more) */
- const st=o.creepy?(o.stage??jStage()):0;
+ const st=o.creepy?Math.min(3,o.stage??jStage()):0;
  const other=o.other,sk=other?'#100d12':['#e2bd98','#d9c0a8','#c9bdb3','#b8b5b8'][st],sw=other?'#08070a':o.sw,hair=other?'#030203':o.hair,legs=other?'#060507':'#1d2230';
  const under=st?`<g fill="#3a2440" opacity="${[0,.18,.3,.42][st]}"><ellipse cx="-16" cy="-280" rx="11" ry="5"/><ellipse cx="16" cy="-280" rx="11" ry="5"/></g>`:'';
  const eyeR=[[5,7],[6,8],[8,10],[9,11]][st];
@@ -810,7 +812,7 @@ function when(fn){if(S.dlg||S.code||S.mode!=='play')setTimeout(()=>when(fn),400)
 let tT=0;
 function toast(t){const h=$('hint');h.textContent=t;h.classList.add('on');h.dataset.t=1;clearTimeout(tT);tT=setTimeout(()=>{h.classList.remove('on');h.dataset.t='';},2400);}
 const nClues=()=>Object.keys(S.clues).length;
-const jStage=()=>S.f.chase?3:(n=>n>=9?3:n>=5?2:n>=2?1:0)(nClues());
+const jStage=()=>S.f.chase?4:(n=>n>=9?4:n>=7?3:n>=5?2:n>=2?1:0)(nClues());
 const NCL=13;
 function objText(){
  const I=S.items,f=S.f;
