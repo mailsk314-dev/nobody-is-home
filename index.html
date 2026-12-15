@@ -320,6 +320,7 @@ NAMES.secret=L('Secret room','Тайная комната','Cuarto secreto');NAM
 Object.assign(HN,{trap:L('Door in the ceiling','Люк в потолке','Puerta en el techo'),bulb:L('Light bulb','Лампочка','Bombilla'),trunk:L('Old trunk','Старый сундук','Baúl viejo'),jars:L('Jars on a shelf','Банки на полке','Tarros en una estantería'),mspot:L('Clean place on the wall','Чистое место на стене','Sitio limpio en la pared'),pipes:L('Old roof beams','Старые балки','Vigas viejas del tejado')});
 /* Version history: newest first. Add a line here with every update. */
 const VERSIONS=[
+ ['19.5','16.12.2026',L('Tom\'s diary pages now go into your backpack too. Tap the pages twice to read all the pages you found','Страницы дневника Тома теперь попадают в рюкзак. Нажми на них два раза — и прочитаешь все найденные страницы','Las páginas del diario de Tom ahora van a tu mochila. Tócalas dos veces para leer todas las que encontraste')],
  ['19.4','15.12.2026',L('The title screen icons are now painted in the game style: a teddy bear (Not scary), a candle (Normal), a skull (HARD), an old globe (language) and a book (How to play)','Иконки заставки теперь нарисованы в стиле игры: мишка (Не страшно), свеча (Обычный), череп (Хард), старый глобус (язык) и книга (Как играть)','Los iconos de la pantalla de inicio están pintados en el estilo del juego: un osito (Sin miedo), una vela (Normal), una calavera (Difícil), un globo terráqueo antiguo (idioma) y un libro (Cómo jugar)')],
  ['19.3','15.12.2026',L('New title screen made for phones: a tall picture of the house, rain, fog and lightning, big buttons, the modes with faces. All the explanations moved to the ❔ menu, and the language is the 🌐 button','Новая заставка под телефон: высокая картинка дома, дождь, туман и молнии, большие кнопки, режимы с рожицами. Все объяснения переехали в меню ❔, язык — кнопка 🌐','Nueva pantalla de inicio para el móvil: una imagen alta de la casa, lluvia, niebla y relámpagos, botones grandes, los modos con caritas. Las explicaciones están en el menú ❔ y el idioma en el botón 🌐')],
  ['19.2','15.12.2026',L('In the school prologue Jason now wears a rain coat with the hood up — it is raining','В прологе у школы Джейсон теперь в дождевике с капюшоном — ведь идёт дождь','En el prólogo de la escuela Jason lleva un impermeable con capucha, porque llueve')],
@@ -1261,7 +1262,7 @@ function patrolArrive(){
  /* HARD deaths: caught in his secret places, or while he is hunting you */
  if(HARD&&(['secret','attic'].includes(S.room)||S.hunt)){SX.sting();say([[MIKE,L('Found you.','Нашёл.','Te encontré.')]],()=>die('found'));return;}
  if(HARD&&S.items.tea&&(S.anger||0)>=2){S.anger++;say([[MIKE,L('I asked you THREE times.','Я просил тебя ТРИ раза.','Te lo pedí TRES veces.')]],()=>die('anger'));return;}
- if(!HARD){say([[MIKE,mlLine()],L('Jason looks at you for a long time. Then he goes back to the kitchen.','Джейсон долго смотрит на тебя. Потом уходит обратно на кухню.','Jason te mira mucho rato. Luego vuelve a la cocina.')],()=>{S.mikeAt=null;SX.steps();render();});return;} const bad=['secret','attic'].includes(S.room),k=S.lastIt&&S.items[S.lastIt]&&S.lastIt!=='tea'?S.lastIt:null;
+ if(!HARD){say([[MIKE,mlLine()],L('Jason looks at you for a long time. Then he goes back to the kitchen.','Джейсон долго смотрит на тебя. Потом уходит обратно на кухню.','Jason te mira mucho rato. Luego vuelve a la cocina.')],()=>{S.mikeAt=null;SX.steps();render();});return;} const bad=['secret','attic'].includes(S.room),k=S.lastIt&&S.items[S.lastIt]&&S.lastIt!=='tea'&&S.lastIt!=='tpages'?S.lastIt:null;
  if(bad){SX.sting();S.flick=1;
   say([[MIKE,L('What are you doing here? This is MY place.','Что ты тут делаешь? Это МОЁ место.','¿Qué haces aquí? Este es MI sitio.')]].concat(k?[[MIKE,L('And what is this? Give it to me.','А это что? Дай сюда.','¿Y esto qué es? Dámelo.')],L('Jason takes your '+ITEMS[k].en+'. He goes back to the kitchen with it.','Джейсон забирает: «'+ITEMS[k].ru+'». И уносит на кухню.','Jason te quita: «'+ITEMS[k].es+'». Se lo lleva a la cocina.')]:[[MIKE,L('Don\'t come here again.','Не приходи сюда больше.','No vuelvas aquí.')]]),
    ()=>{if(k){delete S.items[k];S.stash.push(k);if(S.sel===k)S.sel=null;}S.mikeAt=null;SX.steps();render();hud();});}
@@ -1352,8 +1353,11 @@ const PAGES={
  boiler:L('9 October. If you are reading this — BREAK THE MIRROR. It is the only way everybody can come home. — Tom','9 октября. Если ты это читаешь — РАЗБЕЙ ЗЕРКАЛО. Только так все вернутся домой. — Том','9 de octubre. Si estás leyendo esto, ROMPE EL ESPEJO. Es la única forma de que todos vuelvan a casa. — Tom')
 };
 const PGN=['shoes','mbed','pbed','jars','boiler'];
+ITEMS.tpages=L('Tom\'s diary pages','Страницы дневника Тома','Páginas del diario de Tom');ICON.tpages=`<image href="img/it-page.png" x="-2" y="-2" width="68" height="68"/>`;
+function pagesLines(){const n=nPages();return [L('Tom\'s diary pages: '+n+' of 5.','Страницы дневника Тома: '+n+' из 5.','Páginas del diario de Tom: '+n+' de 5.')].concat(PGN.filter(k=>(S.pages||{})[k]).map(k=>PAGES[k])).concat(n<5?[L('Somewhere in the house there are more pages…','Где-то в доме есть ещё страницы…','En algún lugar de la casa hay más páginas…')]:[]);}
 function nPages(){return Object.keys(S.pages||{}).length;}
 function givePage(k,cb){S.pages=S.pages||{};if(S.pages[k]){cb&&cb();return;}S.pages[k]=1;SX.paper&&SX.paper();
+ if(!S.items.tpages){S.items.tpages=1;S.newIt='tpages';}SX.pick();hud();
  say([L('📄 A page from an old diary! ('+nPages()+' of 5)','📄 Страница из старого дневника! ('+nPages()+' из 5)','📄 ¡Una página de un diario viejo! ('+nPages()+' de 5)'),PAGES[k]],()=>{jot('page_'+k,PAGES[k]);if(nPages()===5){SX.clue();toast(flat(L('You found ALL of Tom\'s pages!','Ты нашёл ВСЕ страницы Тома!','¡Encontraste TODAS las páginas de Tom!')));ach('pages');}cb&&cb();});}
 /* runs before the normal click handling; returns true if it handled the click */
 function preInteract(id){
@@ -1610,7 +1614,7 @@ function combine(a,b){
 function pickSlot(k){
  if(S.mode!=='play'||S.dlg||S.code||S.jr)return;
  if(S.sel&&S.sel!==k){const a=S.sel;S.sel=null;combine(a,k);return;}
- if(S.sel===k){S.sel=null;renderBar();say([ITEM_D[k]]);return;}
+ if(S.sel===k){S.sel=null;renderBar();say(k==='tpages'?pagesLines():[ITEM_D[k]]);return;}
  S.sel=k;SX.sel();renderBar();
  toast(flat(L(ITEMS[k].en+' — now tap where to use it',ITEMS[k].ru+' — теперь нажми, где применить',ITEMS[k].es+' — ahora toca dónde usarlo')));
 }
@@ -1894,7 +1898,7 @@ function startAudio(){aInit();if(AU.c&&AU.c.resume)AU.c.resume();}
 function continueGame(){
  startAudio();$('start').classList.remove('on');setDiff(SAVE.diff||'0');
  SAVEK.forEach(k=>{if(SAVE[k]!==undefined)S[k]=SAVE[k];});
- S.mikeAt=null;S.pc=Math.max(S.pc||0,30);if(S.bat!==undefined)S.bat=Math.max(S.bat,40);S.dead=0;S.mode='play';
+ S.mikeAt=null;S.pc=Math.max(S.pc||0,30);if(S.bat!==undefined)S.bat=Math.max(S.bat,40);S.dead=0;S.mode='play';if(S.pages&&Object.keys(S.pages).length)S.items.tpages=1;
  if(!S.music||S.music==='chase'||S.music==='off')S.music=S.f.ev2?'tense':'calm';
  applyHard();hud();render();setAmb(S.room);
  toast(flat(L('Game loaded','Игра загружена','Partida cargada')));
