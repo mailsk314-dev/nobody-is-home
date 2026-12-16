@@ -324,6 +324,7 @@ NAMES.secret=L('Secret room','Тайная комната','Cuarto secreto');NAM
 Object.assign(HN,{trap:L('Door in the ceiling','Люк в потолке','Puerta en el techo'),bulb:L('Light bulb','Лампочка','Bombilla'),trunk:L('Old trunk','Старый сундук','Baúl viejo'),jars:L('Jars on a shelf','Банки на полке','Tarros en una estantería'),mspot:L('Clean place on the wall','Чистое место на стене','Sitio limpio en la pared'),pipes:L('Old roof beams','Старые балки','Vigas viejas del tejado')});
 /* Version history: newest first. Add a line here with every update. */
 const VERSIONS=[
+ ['21.4','16.12.2026',L('The handprints on the mirror look real now: smudged, wet, with water drips','Отпечатки ладоней на зеркале теперь как настоящие: смазанные, влажные, с потёками','Las huellas de manos en el espejo ahora parecen reales: borrosas, húmedas, con gotas')],
  ['21.3','16.12.2026',L('Diary: the Back button is now at the top and always visible','Дневник: кнопка «Назад» теперь вверху и всегда видна','Diario: el botón Volver ahora está arriba y siempre visible')],
  ['21.2','16.12.2026',L('The knocking from the bedroom is now written in your diary. In HARD the diary shows every group of knocks','Стук из спальни теперь записывается в дневник. В Харде в дневнике видна каждая серия ударов','Los golpes del dormitorio ahora se anotan en tu diario. En DIFÍCIL el diario muestra cada grupo de golpes')],
  ['21.1','16.12.2026',L('New living faces for Jason, Mom and Dad','Новые живые лица у Джейсона, мамы и папы','Caras nuevas y vivas para Jason, mamá y papá')],
@@ -1342,8 +1343,11 @@ function extras2(){
  let s='';
  if(S.tedAt===S.room&&TEDSP[S.room])s+=teddySVG(...TEDSP[S.room]);
  /* 52: handprints on the mirror, one more with every clue or two */
- if(S.room==='bath'&&S.f.peek&&!S.f.broken&&S.items.torch){const n=Math.min(9,Math.floor(nClues()/1.5));const P=[[1250,300],[1380,260],[1300,450],[1220,560],[1410,520],[1330,640],[1260,380],[1400,380],[1320,230]];
-  for(let i=0;i<n;i++){const [x,y]=P[i];s+=`<g transform="translate(${x} ${y}) rotate(${(i*47)%40-20})" fill="#dfe8f0" opacity=".22" pointer-events="none"><ellipse cx="0" cy="0" rx="17" ry="20"/><rect x="-16" y="-44" width="7" height="26" rx="3.5"/><rect x="-7" y="-50" width="7" height="32" rx="3.5"/><rect x="2" y="-48" width="7" height="30" rx="3.5"/><rect x="11" y="-40" width="6" height="24" rx="3"/><rect x="15" y="-6" width="16" height="7" rx="3.5" transform="rotate(-30 15 -6)"/></g>`;}}
+ if(S.room==='bath'&&S.f.peek&&!S.f.broken&&S.items.torch){const n=Math.min(9,Math.floor(nClues()/1.5));/* painted prints: x, y, size, turn, picture, strength; the newest one is the clearest */
+  const P=[[1291,318,84,-8,0,.75],[1384,372,78,12,1,.9],[1293,478,90,6,4,.75],[1386,258,70,-14,3,.75],[1376,486,86,4,2,.8],[1330,566,80,-20,5,.6],[1300,400,66,18,1,.8],[1336,262,74,10,4,.65],[1284,548,72,-12,0,.6]];
+  s+='<clipPath id="cgl"><path d="M1258 270 Q1260 221 1318 219 H1352 Q1410 221 1413 275 V550 L1372 602 H1278 Q1255 600 1254 566Z"/></clipPath><g clip-path="url(#cgl)" pointer-events="none" opacity=".82">';
+  for(let i=0;i<n;i++){const [x,y,w,r,k,o]=P[i];s+=`<image href="img/hand${k}.png" x="${x-w/2}" y="${y-w/2}" width="${w}" height="${w}" transform="rotate(${r} ${x} ${y})" opacity="${i===n-1?Math.min(1,o+.2):o}"/>`;}
+  s+='</g>';}
  /* 53: the TV picture */
  /* 47: cellar hatch in the kitchen floor */
  if(S.room==='kitchen')s+=hot('chatch',`<image href="img/it-hatch.png" x="140" y="745" width="270" height="170" preserveAspectRatio="none" style="filter:brightness(.42) sepia(.3)"/>`);
