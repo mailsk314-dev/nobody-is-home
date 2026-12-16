@@ -36,6 +36,7 @@ button:focus-visible{outline:2px solid #fff;outline-offset:2px}
 #bar{display:flex;align-items:center;gap:8px;margin-top:8px;height:76px;background:#0d0d12;border:1px solid #ffffff1c;border-radius:12px;padding:6px 10px;overflow-x:auto}
 #barL{font-weight:600;color:var(--dim);font-size:13px;line-height:1.2;flex:none;max-width:80px}
 #slots{display:flex;gap:8px}
+#slots.many{flex:1;min-width:0;gap:6px}#slots.many .slot{flex:1 1 0;width:auto;min-width:40px;max-width:62px}
 .slot{width:62px;height:62px;min-height:0;padding:5px;flex:none;border-radius:10px;background:#141419;border:1px dashed #ffffff1e}
 .slot.full{border-style:solid;background:#1e1b22}
 .slot:disabled{cursor:default}
@@ -100,10 +101,10 @@ button:focus-visible{outline:2px solid #fff;outline-offset:2px}
  #game{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"goal goal" "stage bar";width:min(100%,calc((100svh - 46px)*16/9 + 126px))}
  #goal{grid-area:goal}#stage{grid-area:stage}
  #bar{grid-area:bar;height:auto;margin:0 0 0 6px;flex-direction:column;overflow-x:hidden;overflow-y:auto;padding:6px}
- #slots{display:grid;grid-template-columns:repeat(2,50px);gap:6px}
- #dlg{bottom:8px;right:132px;left:8px;max-height:55%}
+ #slots{display:grid;grid-template-columns:repeat(2,50px);gap:6px}#slots.many{flex:none;grid-template-columns:repeat(3,44px)}#slots.many .slot{width:44px;height:44px}
+ #dlg{bottom:8px;right:132px;left:8px;max-height:55%}.manyI #dlg{right:164px}
 }
-@media (orientation:portrait) and (max-width:760px){#dlg{position:relative;left:0;right:0;bottom:0;margin-top:8px;max-height:none}#rot{display:block}body{justify-content:flex-start}#goal{flex-wrap:wrap}#obj{order:5;flex-basis:100%}#nav{flex:1}#bar{height:auto;justify-content:center}#barL{display:none}#slots{display:grid;grid-template-columns:repeat(4,62px)}body #rotP{display:block}#room{display:none}}
+@media (orientation:portrait) and (max-width:760px){#dlg{position:relative;left:0;right:0;bottom:0;margin-top:8px;max-height:none}#rot{display:block}body{justify-content:flex-start}#goal{flex-wrap:wrap}#obj{order:5;flex-basis:100%}#nav{flex:1}#bar{height:auto;justify-content:center}#barL{display:none}#slots{display:grid;grid-template-columns:repeat(4,62px)}#slots.many{flex:none;grid-template-columns:repeat(5,58px)}#slots.many .slot{width:58px;height:58px}body #rotP{display:block}#room{display:none}}
 #rotP{display:none;margin-top:12px}
 /* title screen: the painted house, slow camera, flickering light */
 #start{background:#000;overflow:hidden;padding:0;display:none}#start.on{display:block}
@@ -324,6 +325,7 @@ NAMES.secret=L('Secret room','Тайная комната','Cuarto secreto');NAM
 Object.assign(HN,{trap:L('Door in the ceiling','Люк в потолке','Puerta en el techo'),bulb:L('Light bulb','Лампочка','Bombilla'),trunk:L('Old trunk','Старый сундук','Baúl viejo'),jars:L('Jars on a shelf','Банки на полке','Tarros en una estantería'),mspot:L('Clean place on the wall','Чистое место на стене','Sitio limpio en la pared'),pipes:L('Old roof beams','Старые балки','Vigas viejas del tejado')});
 /* Version history: newest first. Add a line here with every update. */
 const VERSIONS=[
+ ['21.7','16.12.2026',L('Fixed: the backpack grows now. Before, the 9th thing and the next ones were hidden','Исправлено: рюкзак теперь растёт. Раньше девятая вещь и следующие были не видны','Arreglado: la mochila ahora crece. Antes no se veía la novena cosa ni las siguientes')],
  ['21.6','16.12.2026',L('HARD: the words on the loose brick are clearer now','ХАРД: надпись на шатающемся кирпиче стала понятнее','DIFÍCIL: el texto del ladrillo suelto ahora es más claro')],
  ['21.5','16.12.2026',L('Fixed: the tiny key from the teddy, the hammer and other things could get lost if you closed the game at the wrong moment. Now the game gives them back','Исправлено: ключик из мишки, молоток и другие вещи могли пропасть, если закрыть игру не вовремя. Теперь игра их возвращает','Arreglado: la llavecita del osito, el martillo y otras cosas podían perderse si cerrabas el juego en mal momento. Ahora el juego las devuelve')],
  ['21.4','16.12.2026',L('The handprints on the mirror look real now: smudged, wet, with water drips','Отпечатки ладоней на зеркале теперь как настоящие: смазанные, влажные, с потёками','Las huellas de manos en el espejo ahora parecen reales: borrosas, húmedas, con gotas')],
@@ -1108,12 +1110,14 @@ function hud(){
 function renderBar(){
  const box=$('slots'),have=Object.keys(S.items);box.replaceChildren();
  if(S.sel&&!S.items[S.sel])S.sel=null;
- for(let i=0;i<8;i++){
+ const many=have.length>8;box.classList.toggle('many',many);$('game').classList.toggle('manyI',many);
+ for(let i=0;i<Math.max(8,have.length);i++){
   const k=have[i],b=document.createElement('button');b.className='slot'+(k?' full':'');
   if(k){b.innerHTML=`<svg viewBox="0 0 64 64">${ICON[k]}</svg>`;b.dataset.k=k;b.title=flat(ITEMS[k]);b.setAttribute('aria-label',flat(ITEMS[k]));b.setAttribute('aria-pressed',S.sel===k);if(S.newIt===k)b.classList.add('new');}
   else{b.disabled=true;b.setAttribute('aria-label',Ub('empty'));}
   box.append(b);
  }
+ const nw=box.querySelector('.new');if(nw&&many)nw.scrollIntoView({block:'nearest',inline:'nearest'});
  S.newIt=null;
  $('held').innerHTML=S.sel?`<svg viewBox="0 0 64 64">${ICON[S.sel]}</svg>`:'';
  $('held').style.display=S.sel&&S.mouse?'block':'none';
@@ -2072,7 +2076,7 @@ addEventListener('keydown',e=>{
  if(e.code==='KeyM'){openMenu();return;}
  if(['KeyE','Space','Enter'].includes(e.code)&&S.dlg&&e.target.tagName!=='BUTTON'){e.preventDefault();if(!e.repeat)advance();}
  if(e.code==='KeyQ'||e.code==='Tab'){e.preventDefault();openJ();}
- if(/^Digit[1-8]$/.test(e.code)&&!S.dlg){const k=Object.keys(S.items)[+e.code.slice(-1)-1];if(k)pickSlot(k);}
+ if(/^Digit[1-9]$/.test(e.code)&&!S.dlg){const k=Object.keys(S.items)[+e.code.slice(-1)-1];if(k)pickSlot(k);}
  if(e.code==='Escape'&&S.sel){S.sel=null;renderBar();return;}
  if(e.code==='Escape'&&S.room!=='hall'&&!S.dlg)go(backOf());
 });
