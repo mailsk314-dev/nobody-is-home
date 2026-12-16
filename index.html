@@ -136,6 +136,7 @@ button:focus-visible{outline:2px solid #fff;outline-offset:2px}
 #info .card{max-height:92vh;overflow:auto;text-align:left}#info h2{text-align:center}#info .snd{opacity:.85;font-size:15px}#info .langs{margin:12px 0}#info .main{display:block;margin:14px auto 0;min-width:160px}
 @media (prefers-reduced-motion:reduce){#start::before,#start::after{animation:none}}
 @media (prefers-reduced-motion:reduce){.swing,.shake,.knock,.dot,#codeD.bad{animation:none}#scene{transition:none}}
+#gl{position:fixed;inset:0;z-index:70;pointer-events:none;display:none;overflow:hidden}#gl.on{display:block}.glN,.glF{position:absolute;inset:0}.glN{background-size:360px 360px;image-rendering:pixelated}.glB{position:absolute;left:-40px;right:-40px;background-size:500px 500px;opacity:.75;image-rendering:pixelated}.glF{background-size:cover;background-position:center;opacity:0;mix-blend-mode:screen}
 #cut{position:fixed;inset:0;z-index:998;background:#000;display:none;overflow:hidden}#cut.on{display:block}.cutI{position:absolute;inset:0;background-size:cover;background-repeat:no-repeat;opacity:0;transform:scale(1.02)}.cutI.on{opacity:1;transform:scale(1.16);transition:opacity .12s,transform 7s ease-out}.cutI.out{opacity:0;transition:opacity 1s}.cutP{position:absolute;left:5%;right:5%;bottom:7%;margin:0;text-align:center;font:clamp(22px,4.5vw,36px) Neucha,cursive,sans-serif;color:#f2e8d6;text-shadow:0 0 8px #000,0 2px 4px #000,0 0 22px #000;opacity:0}.cutP.on{opacity:1;transition:opacity .35s}#cut::after{content:"";position:absolute;left:0;right:0;bottom:0;height:34%;background:linear-gradient(#0000,#000d);pointer-events:none}.cutP{z-index:2}@media (orientation:portrait){.cutI{inset:14% 0 26%}.cutP{bottom:12%}}
 #fake{position:fixed;inset:0;z-index:999;background:#000;display:none;align-items:center;justify-content:center;flex-direction:column;color:#ccc;font:20px system-ui,sans-serif;text-align:center}#fake.on{display:flex}.fkT{font:bold min(12vw,90px) Georgia,serif;color:#b01818;letter-spacing:.05em;text-shadow:0 0 20px #f00a}.blink{transform-origin:150px 160px;animation:blink 3s linear forwards}@keyframes blink{0%,55%{transform:scaleY(.05)}62%,80%{transform:scaleY(1)}85%{transform:scaleY(.05)}90%,100%{transform:scaleY(1)}}
 .fkF{opacity:0;transition:opacity 2.5s}.fkF.in{opacity:1}
@@ -218,6 +219,7 @@ button:focus-visible{outline:2px solid #fff;outline-offset:2px}
 
 <div id="fake"></div>
 <div id="cut"></div>
+<div id="gl"></div>
 <button id="bHide" hidden></button>
 <div id="hideV"><p id="hideT"></p></div>
 <div class="over" id="chO"><div class="card"><h2 id="chT"></h2><div id="chB"></div></div></div>
@@ -322,6 +324,7 @@ NAMES.secret=L('Secret room','Тайная комната','Cuarto secreto');NAM
 Object.assign(HN,{trap:L('Door in the ceiling','Люк в потолке','Puerta en el techo'),bulb:L('Light bulb','Лампочка','Bombilla'),trunk:L('Old trunk','Старый сундук','Baúl viejo'),jars:L('Jars on a shelf','Банки на полке','Tarros en una estantería'),mspot:L('Clean place on the wall','Чистое место на стене','Sitio limpio en la pared'),pipes:L('Old roof beams','Старые балки','Vigas viejas del tejado')});
 /* Version history: newest first. Add a line here with every update. */
 const VERSIONS=[
+ ['21','16.12.2026',L('The TV shows real moving white noise in every mode. In Normal and HARD pictures appear in it. And sometimes the screen of your own phone breaks for a second','Телевизор во всех режимах показывает настоящий живой белый шум. В Обычном и Харде в нём проступают образы. А иногда помехи идут по экрану твоего собственного телефона','La tele muestra ruido blanco de verdad en todos los modos. En Normal y Difícil aparecen imágenes en él. Y a veces la pantalla de tu propio móvil falla por un segundo')],
  ['20.1','16.12.2026',L('The note on the floor of Jason\'s room is now painted in the game style','Записка на полу в комнате Джейсона теперь нарисована в стиле игры','La nota del suelo del cuarto de Jason está pintada en el estilo del juego')],
  ['20','16.12.2026',L('Every mode has its own words now: kind in Not scary, strange in Normal, very creepy in HARD. When Jason comes, you have time to hide: 10 seconds in Normal, only 5 in HARD. If he sees you 3 times (2 in HARD), he takes you. Five painted death cutscenes','У каждого режима теперь свои тексты: добрые в «Не страшно», странные в «Обычном», совсем зловещие в «Харде». Когда идёт Джейсон, есть время спрятаться: 10 секунд в Обычном и только 5 в Харде. Заметит 3 раза (в Харде 2) — заберёт. Пять нарисованных катсцен смерти','Cada modo tiene ahora sus propios textos: amables en Sin miedo, raros en Normal y muy siniestros en Difícil. Cuando viene Jason, tienes tiempo de esconderte: 10 segundos en Normal y solo 5 en Difícil. Si te ve 3 veces (2 en Difícil), te lleva. Cinco escenas de muerte pintadas')],
  ['19.6','16.12.2026',L('When you take a thing, the place changes its words: the second time you read that there is nothing else there','Когда забираешь вещь, текст в этом месте меняется: при следующем нажатии видно, что там больше ничего нет','Cuando coges una cosa, el texto de ese sitio cambia: la próxima vez lees que ahí ya no hay nada más')],
@@ -457,7 +460,7 @@ function voice(t,f,o){
 }
 function nz(t,o){
  const c=AU.c;if(!c)return;
- const s=c.createBufferSource();s.buffer=AU.nb;
+ const s=c.createBufferSource();s.buffer=AU.nb;s.loop=true;
  const f=c.createBiquadFilter();f.type=o.ft||'bandpass';f.frequency.setValueAtTime(o.f||1000,t);if(o.f2)f.frequency.exponentialRampToValueAtTime(o.f2,t+o.dur);f.Q.value=o.q||1;
  const g=c.createGain();env(g,t,o.a||.005,o.v||.2,o.dur);
  s.connect(f);f.connect(g);out(g,o);s.start(t,Math.random()*1.5,o.dur+.1);
@@ -698,7 +701,7 @@ const SCI={
  },
  living(){
   return shell({img:IMG.living})+
-  `<rect x="362" y="383" width="140" height="108" rx="14" fill="#888" filter="url(#static)" opacity=".4" style="mix-blend-mode:screen"/>`+
+  tvSVG()+
   (S.f.glass?'<image href="img/plant-glass.png" x="1280" y="320" width="300" height="290" style="filter:drop-shadow(0 0 6px #bfe6ff88)"/><g fill="#fff"><circle cx="1420" cy="380" r="3" class="dot"/><circle cx="1370" cy="470" r="2.5" class="dot" style="animation-delay:.7s"/><circle cx="1480" cy="430" r="2" class="dot" style="animation-delay:1.3s"/></g>':'')+
   hot('clock',hz('355,140 505,140 505,290 355,290'))+
   hot('tv',hz('305,360 528,360 528,515 562,515 562,690 258,690 258,515 305,515'))+
@@ -1324,7 +1327,7 @@ function scareTick(){
 setInterval(scareTick,1000);
 /* idea 53: the TV shows this room from behind you; idea 50: the teddy walks */
 Object.assign(SCR,{
- tv(){if(S.room!=='living')return false;S.tvOn=Date.now()+4200;render();SX.static&&SX.static();SX.whisper(-.6);vib(120);setTimeout(()=>toast(flat(L('On the TV… this room. You. And someone behind you.','По телевизору… эта комната. Ты. И кто-то у тебя за спиной.','En la tele… esta habitación. Tú. Y alguien detrás de ti.'))),600);setTimeout(()=>{S.flick=.6;render();},4300);return true;},
+ tv(){if(S.room!=='living')return false;tvShow(1,4200);TVG.at=Date.now()+12000;SX.static&&SX.static();SX.whisper(-.6);vib(120);setTimeout(()=>toast(flat(L('On the TV… this room. You. And someone behind you.','По телевизору… эта комната. Ты. И кто-то у тебя за спиной.','En la tele… esta habitación. Tú. Y alguien detrás de ti.'))),600);setTimeout(()=>{S.flick=.6;},4300);return true;},
  teddy(){const sp=TEDSP[S.room];if(!sp||S.room===S.tedAt||!S.f.teddy&&S.room==='misha')return false;S.tedAt=S.room;render();setTimeout(()=>{SX.squeak&&SX.squeak();},300);return true;}
 });
 const TEDSP={hall:[1010,700],living:[1180,560],kitchen:[690,600],bed:[1000,700],up:[820,650],cellar:[1150,700]};
@@ -1336,7 +1339,6 @@ function extras2(){
  if(S.room==='bath'&&S.f.peek&&!S.f.broken&&S.items.torch){const n=Math.min(9,Math.floor(nClues()/1.5));const P=[[1250,300],[1380,260],[1300,450],[1220,560],[1410,520],[1330,640],[1260,380],[1400,380],[1320,230]];
   for(let i=0;i<n;i++){const [x,y]=P[i];s+=`<g transform="translate(${x} ${y}) rotate(${(i*47)%40-20})" fill="#dfe8f0" opacity=".22" pointer-events="none"><ellipse cx="0" cy="0" rx="17" ry="20"/><rect x="-16" y="-44" width="7" height="26" rx="3.5"/><rect x="-7" y="-50" width="7" height="32" rx="3.5"/><rect x="2" y="-48" width="7" height="30" rx="3.5"/><rect x="11" y="-40" width="6" height="24" rx="3"/><rect x="15" y="-6" width="16" height="7" rx="3.5" transform="rotate(-30 15 -6)"/></g>`;}}
  /* 53: the TV picture */
- if(S.room==='living'&&S.tvOn&&Date.now()<S.tvOn)s+=`<clipPath id="tvc"><rect x="318" y="392" width="176" height="96"/></clipPath><g clip-path="url(#tvc)" pointer-events="none"><image href="${IMG.living}" x="318" y="392" width="176" height="99" preserveAspectRatio="none" style="filter:grayscale(1) contrast(1.2) brightness(2.2)"/><g fill="#000"><circle cx="400" cy="450" r="9"/><rect x="391" y="459" width="18" height="30" rx="6"/></g><g fill="#000"><circle cx="430" cy="428" r="15"/><rect x="415" y="442" width="30" height="50" rx="9"/><path d="M415,450 l-14,30 M445,450 l-22,14" stroke="#000" stroke-width="6"/></g><circle cx="425" cy="426" r="2.8" fill="#ff3030"/><circle cx="435" cy="426" r="2.8" fill="#ff3030"/><rect x="318" y="392" width="176" height="96" fill="#888" filter="url(#static)" opacity=".25"/></g>`;
  /* 47: cellar hatch in the kitchen floor */
  if(S.room==='kitchen')s+=hot('chatch',`<image href="img/it-hatch.png" x="140" y="745" width="270" height="170" preserveAspectRatio="none" style="filter:brightness(.42) sepia(.3)"/>`);
  return s;
@@ -1725,6 +1727,65 @@ function endStats(good){
  const a=achGet();for(const k in ACH){const e=document.createElement('span');e.textContent=flat(ACH[k]);e.className=(a[k]?'got':'')+(achNew[k]?' new':'');box.appendChild(e);}
  clearSave();
 }/* ===== deaths & disappearances (mostly HARD) ===== */
+/* ===== v21: real white noise on the TV (all modes), ghosts in it and a broken phone screen (Normal, HARD) ===== */
+const NOISE=[];
+function noiseCanvas(w,h,alpha){
+ const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d'),d=x.createImageData(w,h),a=d.data;
+ for(let y=0;y<h;y++){const band=.86+.14*Math.sin(y*.35);
+  for(let i=0;i<w;i++){const k=(y*w+i)*4,r=Math.random(),v=(r<.42?r*130:175+r*80)*band;a[k]=v*.93;a[k+1]=v*.97;a[k+2]=v;a[k+3]=alpha||255;}}
+ x.putImageData(d,0,0);return c;
+}
+for(let i=0;i<8;i++)NOISE.push(noiseCanvas(140,108).toDataURL());
+/* kinds: 0 boy behind the glass, 1 this room from behind, 2 the smile, 3 the corridor */
+const TVG={at:Date.now()+9000,until:0,k:0};
+function tvSVG(){
+ const r='x="362" y="383" width="140" height="108"';
+ return `<ellipse id="tvl" cx="432" cy="450" rx="330" ry="270" fill="url(#cold)" opacity=".45" pointer-events="none" style="mix-blend-mode:screen"/><clipPath id="tvc"><rect ${r} rx="14"/></clipPath><g clip-path="url(#tvc)" pointer-events="none"><rect ${r} fill="#05070a"/>`+
+  [0,1,2,3].map(k=>`<image id="tvg${k}" href="img/tv-ghost${k}.jpg" x="356" y="378" width="152" height="118" preserveAspectRatio="xMidYMid slice" style="display:none;filter:brightness(1.7) contrast(1.1)"/>`).join('')+
+  `<g id="tvn">`+NOISE.map((u,i)=>`<image class="tvf" href="${u}" ${r} preserveAspectRatio="none" style="image-rendering:pixelated;${i?'display:none':''}"/>`).join('')+
+  `</g><rect id="tvb" x="362" y="383" width="140" height="16" fill="#fff" opacity=".13"/><rect ${r} fill="url(#vol)" opacity=".5"/></g>`;
+}
+function tvShow(k,ms){TVG.k=k;TVG.until=Date.now()+ms;nz(now(),{ft:'bandpass',f:900,dur:ms/1000,v:.06,a:.05});nz(now(),{ft:'highpass',f:2600,dur:.25,v:.12,a:.01});}
+let tvI=0;
+setInterval(()=>{
+ if(S.room!=='living'||document.hidden)return;
+ const f=document.querySelectorAll('#scene .tvf');if(!f.length)return;
+ const t=Date.now();tvI++;
+ const n=RM?0:(tvI+(Math.random()*3|0))%f.length;f.forEach((e,i)=>{e.style.display=i===n?'':'none';});
+ const gl=$('tvl');if(gl&&!RM&&tvI%2)gl.setAttribute('opacity',(.38+Math.random()*.16).toFixed(2));
+ const b=$('tvb');if(b&&!RM)b.setAttribute('y',383+(tvI*3)%124-8);
+ if(!EASY&&S.mode==='play'&&t>TVG.at&&t>TVG.until){
+  TVG.at=t+(HARD?rnd(6,13):rnd(14,26))*1000;tvShow(HARD?rnd(0,3):[0,1,3][rnd(0,2)],HARD?rnd(1400,2600):rnd(700,1300));}
+ const on=!EASY&&t<TVG.until;
+ for(let k=0;k<4;k++){const g=$('tvg'+k);if(!g)continue;g.style.display=on&&k===TVG.k?'':'none';if(on&&k===TVG.k&&!RM)g.setAttribute('x',356+(Math.random()<.2?rnd(-14,14):rnd(-1,1)));}
+ const nn=$('tvn');if(nn)nn.setAttribute('opacity',on?(Math.random()<.12?.8:HARD?.3:.45):1);
+},70);
+/* the player's own screen breaks for a moment */
+let glT=Date.now()+(HARD?25:50)*1000,glOn=0;
+const GLC=[];
+function screenGlitch(ms){
+ if(glOn||RM)return;glOn=1;
+ if(!GLC.length)for(let i=0;i<5;i++)GLC.push(noiseCanvas(180,180).toDataURL());
+ const o=$('gl'),end=Date.now()+ms,face=HARD&&Math.random()<.45,st=$('stage');
+ o.innerHTML='<div class="glN"></div><div class="glB"></div><div class="glB"></div><div class="glB"></div>'+(face?'<div class="glF" style="background-image:url(img/tv-ghost'+[0,2][rnd(0,1)]+'.jpg)"></div>':'');
+ const n=o.firstChild,bars=o.querySelectorAll('.glB'),gf=o.querySelector('.glF');o.classList.add('on');
+ nz(now(),{ft:'highpass',f:1800,dur:ms/1000,v:.13,a:.01});vib([30,40,60]);
+ const step=()=>{
+  const left=end-Date.now();
+  if(left<=0||S.mode==='end'){o.classList.remove('on');o.innerHTML='';st.style.transform=st.style.filter='';glOn=0;return;}
+  n.style.backgroundImage='url('+GLC[rnd(0,4)]+')';n.style.backgroundPosition=rnd(0,300)+'px '+rnd(0,300)+'px';n.style.opacity=HARD?.42:.28;
+  bars.forEach(b=>{b.style.top=rnd(0,96)+'%';b.style.height=rnd(1,9)+'%';b.style.transform='translateX('+rnd(-30,30)+'px)';b.style.backgroundImage=n.style.backgroundImage;});
+  st.style.transform='translateX('+rnd(-9,9)+'px) skewX('+(Math.random()*3-1.5)+'deg)';st.style.filter='saturate('+(HARD?.3:.6)+') contrast(1.25) hue-rotate('+rnd(-25,25)+'deg)';
+  if(gf)gf.style.opacity=left<ms*.65&&left>ms*.25?.5:0;
+  setTimeout(step,75);
+ };step();
+}
+setInterval(()=>{
+ if(EASY||S.mode!=='play'||S.dlg||S.code||S.jr||S.menu||S.hidden||document.hidden)return;
+ if(Date.now()<glT)return;
+ glT=Date.now()+(HARD?rnd(35,70):rnd(80,150))*1000;
+ screenGlitch(HARD?rnd(700,1300):rnd(400,700));
+},1000);
 /* ===== v20: every mode has its own words. [first click, second click] are added after the usual text ===== */
 const MOOD={
 '1':{
