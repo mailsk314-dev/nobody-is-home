@@ -328,6 +328,7 @@ NAMES.secret=L('Secret room','Тайная комната','Cuarto secreto');NAM
 Object.assign(HN,{trap:L('Door in the ceiling','Люк в потолке','Puerta en el techo'),bulb:L('Light bulb','Лампочка','Bombilla'),trunk:L('Old trunk','Старый сундук','Baúl viejo'),jars:L('Jars on a shelf','Банки на полке','Tarros en una estantería'),mspot:L('Clean place on the wall','Чистое место на стене','Sitio limpio en la pared'),pipes:L('Old roof beams','Старые балки','Vigas viejas del tejado')});
 /* Version history: newest first. Add a line here with every update. */
 const VERSIONS=[
+ ['21.9','16.12.2026',L('HARD was checked from start to end. Fixed: scissors hidden at the cooker could not be taken; Dad now knocks the code if you did not hear it at the door; you can play on after every death; no more wrong tips in the chase','Хард проверен от начала до конца. Исправлено: ножницы у плиты нельзя было взять; папа сам стучит код, если ты не услышал его у двери; после любой смерти игру можно продолжить; в погоне больше нет неверных подсказок','DIFÍCIL revisado de principio a fin. Arreglado: no se podían coger las tijeras de la cocina; el padre golpea el código si no lo oíste en la puerta; puedes seguir después de cada muerte; ya no hay pistas falsas en la persecución')],
  ['21.8','16.12.2026',L('HARD, music box: Jason now always hums his song (before, he stopped when you had the tea). The notes have the colours of the bells, the song is in your diary, and the box has a "Listen again" button','ХАРД, музыкальная шкатулка: Джейсон теперь всегда напевает песенку (раньше он замолкал, когда у тебя был чай). Ноты показаны цветами колокольчиков, песенка пишется в дневник, а в шкатулке есть кнопка «Послушать ещё раз»','DIFÍCIL, caja de música: ahora Jason siempre tararea su canción (antes paraba cuando tenías el té). Las notas tienen los colores de las campanitas, la canción está en tu diario y la caja tiene el botón «Escuchar otra vez»')],
  ['21.7','16.12.2026',L('Fixed: the backpack grows now. Before, the 9th thing and the next ones were hidden','Исправлено: рюкзак теперь растёт. Раньше девятая вещь и следующие были не видны','Arreglado: la mochila ahora crece. Antes no se veía la novena cosa ni las siguientes')],
  ['21.6','16.12.2026',L('HARD: the words on the loose brick are clearer now','ХАРД: надпись на шатающемся кирпиче стала понятнее','DIFÍCIL: el texto del ladrillo suelto ahora es más claro')],
@@ -1091,6 +1092,9 @@ function objText(){
  if(f.chase){
   if(I.hammer)return L('Run to the bathroom! Tap the hammer, then tap the mirror. Quick!','Беги в ванную! Нажми на молоток, потом на зеркало. Скорее!','¡Corre al baño! Toca el martillo y luego el espejo. ¡Rápido!');
   if(I.smallkey)return L('Open the tool box with the small key. Take the hammer! Quick!','Открой ящик с инструментами маленьким ключиком. Возьми молоток! Скорее!','Abre la caja de herramientas con la llave pequeñita. ¡Coge el martillo! ¡Rápido!');
+  if(HARD&&f.toolsKey)return L('Open the number lock on the tool box. The code is the knocks: look in the diary!','Открой кодовый замок на ящике. Код — это стук, смотри в дневнике!','Abre el candado de números de la caja. El código son los golpes: ¡mira el diario!');
+  if(HARD&&S.clues.teddy)return L('The tiny key is in the old clock in the living room! The time is in the diary. Quick!','Ключик в старых часах в гостиной! Время записано в дневнике. Скорее!','¡La llavecita está en el reloj viejo del salón! La hora está en el diario. ¡Rápido!');
+  if(HARD)return L('Cut the teddy bear open! There is a note about the key. Quick!','Разрежь плюшевого мишку! Там записка про ключ. Скорее!','¡Abre el osito con las tijeras! Hay una nota sobre la llave. ¡Rápido!');
   return L('The key for the tool box is inside the teddy bear! Cut it open. Quick!','Ключ от ящика с инструментами — внутри плюшевого мишки! Разрежь его. Скорее!','¡La llave de la caja de herramientas está dentro del osito! Ábrelo. ¡Rápido!');
  }
  if(f.bedOpen&&!S.parentsFree)return I.scissors?L('Use the scissors on the ropes.','Разрежь верёвки ножницами.','Usa las tijeras en las cuerdas.'):L('Find something to cut the ropes.','Найди, чем разрезать верёвки.','Busca algo para cortar las cuerdas.');
@@ -1223,6 +1227,9 @@ const KN=[rnd(2,5),rnd(1,4),rnd(2,5)];
 function jotKnock(){const m=w=>KN.map(n=>Array(n).fill(w).join('-')).join('  /  ');
  jot('kn',L('Somebody knocked back from the bedroom, three groups: '+m('knock')+'.','Из спальни постучали в ответ, три серии: '+m('тук')+'.','Alguien respondió desde el dormitorio, tres grupos: '+m('toc')+'.'));}
 const jotKnock0=()=>jot('kn0',L('Knock, knock, knock! Somebody is in the locked bedroom upstairs.','Тук, тук, тук! В запертой спальне наверху кто-то есть.','¡Toc, toc, toc! Hay alguien en el dormitorio cerrado de arriba.'));
+/* the bedroom can be opened before you listen at the door: then Dad knocks the code himself */
+const needKnock=()=>HARD&&!S.f.toolsOpen&&!(S.notes||[]).some(n=>n.k==='kn');
+function dadKnocks(){setTimeout(()=>{jotKnock();saveGame();},knockCode()*1000);}
 function knockCode(){const t=now()+.3;let x=t;KN.forEach(n=>{for(let i=0;i<n;i++){SX.knock1(x);x+=.36;}x+=1.2;});return x-t;}
 const TOOLLOCK={len:3,t:L('The second lock','Второй замок','El segundo candado'),p:L('Three numbers. Somebody in this house knows them…','Три цифры. Кто-то в этом доме их знает…','Tres números. Alguien en esta casa los sabe…'),
  ok:c=>c===KN.join(''),
@@ -1233,6 +1240,7 @@ function applyHard(){
  Object.assign(ITEMS,{photo1:pm,photo3:pm,photo2:pd,photo4:pd});
  CL.photo[1]=L('Jason\'s face is scratched out. On the back: "month '+m[0]+'…" The rest is torn away.','Лицо Джейсона зачёркнуто. На обороте: «месяц '+m[0]+'…» Остальное оторвано.','La cara de Jason está tachada. Detrás: «mes '+m[0]+'…» Lo demás está roto.');
  CL.scrap[1]=L('The mouse had it. On the back: "day '+d[0]+'…" The rest is torn away.','Её утащила мышь. На обороте: «число '+d[0]+'…» Остальное оторвано.','La tenía el ratón. Detrás: «día '+d[0]+'…» Lo demás está roto.');
+ ITEM_D.smallkey=L('A tiny key from the old clock. It opens the first lock of Dad\'s tool box.','Маленький ключик из старых часов. Он от первого замка папиного ящика.','Una llave pequeñita del reloj viejo. Abre el primer candado de la caja de papá.');
  Object.assign(ITEM_D,{photo1:L('A piece of the photo. On the back: "month '+m[0]+'…"','Кусочек фото. На обороте: «месяц '+m[0]+'…»','Un trozo de la foto. Detrás: «mes '+m[0]+'…»'),
   photo3:L('A piece of the photo from behind the tile: "…'+m[1]+'" — the end of the month.','Кусочек фото из-за плитки: «…'+m[1]+'» — конец месяца.','Un trozo de la foto de detrás del azulejo: «…'+m[1]+'» — el final del mes.'),
   photo2:L('A piece of the photo from the mouse: "day '+d[0]+'…"','Кусочек фото от мышки: «число '+d[0]+'…»','Un trozo de la foto del ratón: «día '+d[0]+'…»'),
@@ -1373,7 +1381,7 @@ function extras2(){
 }
 /* idea 42: the torch battery runs down (HARD); idea: lost in the dark */
 setInterval(()=>{
- if(!HARD||S.mode!=='play'||S.dlg||S.code||S.jr||S.menu||S.dead)return;
+ if(!HARD||S.mode!=='play'||S.dlg||S.code||S.jr||S.menu||S.dead||S.f.chase)return;
  const darkRoom=(S.room==='bath'&&!S.f.broken)||S.room==='cellar';
  if(S.items.torch&&darkRoom){S.bat=(S.bat===undefined?100:S.bat)-2;
   if(S.bat===30){toast(flat(L('🔦 The torch is getting weak…','🔦 Фонарик слабеет…','🔦 La linterna se está apagando…')));S.flick=.5;}
@@ -1497,6 +1505,8 @@ function heal(load){
  if(f.box&&!f.bedOpen&&!has('key'))lost.push('key');
  if(f.sc&&!has('scissors'))lost.push('scissors');
  if(f.mboxOpen&&!has('shard'))lost.push('shard');
+ if(HARD&&f.refl&&!f.box&&!has('photo3')&&!has('photo'))lost.push('photo3');
+ if(HARD&&f.pocket&&!f.box&&!has('photo4')&&!has('photo'))lost.push('photo4');
  if(load&&f.evT&&!c.tea&&!has('tea')){f.evT=0;setTimeout(()=>{if(S.mode==='play')afterClue();},1500);}
  lost.forEach(k=>item(k));
 }
@@ -1507,12 +1517,12 @@ function interact0(id){
  if(S.room==='bath'&&!I.torch&&!f.broken&&['tub','sink','mirror'].includes(id)){say([DARK].concat(I.torch0?[L('Your torch does not work. It needs batteries.','Фонарик не работает. Нужны батарейки.','Tu linterna no funciona. Le faltan pilas.')]:[]));return;}
  const fx={shoes:'rustle',sofa:'springs',remote:'drawer',clock:'chime',tv:'static',desk:'paper',drawing:'paper',teddy:'squeak',mward:'drawer',mbed:'drawer',tub:'plop',cal:'paper',stove:'kettle',fridge:'fridge',tools:'rattle',front:'handle',beddoor:'handle',pbed:'paper',suitcase:'drawer',brick:'rattle',trunk:'drawer',trap:'handle',chalk:'paper',hatch:'handle',plant:f.glass?'glass':'rustle'}[id];
  if(fx)SX[fx]();if(id==='sofa'&&!S.clues.phone)SX.buzz();
- if(HARD&&id===SCP&&SCP!=='sink'&&!f.sc&&!(id==='stove'&&mikeNear())){f.sc=1;say([f.askScis?L('Mom and dad said YES to this place. You look carefully…','Мама и папа сказали ДА про это место. Ты внимательно ищешь…','Mamá y papá dijeron SÍ a este sitio. Buscas con cuidado…'):L('You look carefully…','Ты внимательно ищешь…','Buscas con cuidado…'),L('There are scissors hidden here!','Здесь спрятаны ножницы!','¡Aquí hay unas tijeras escondidas!')],()=>item('scissors'));return;}
+ if(HARD&&id===SCP&&SCP!=='sink'&&!f.sc&&!(id==='stove'&&mikeNear()&&!f.pocket)){f.sc=1;say([f.askScis?L('Mom and dad said YES to this place. You look carefully…','Мама и папа сказали ДА про это место. Ты внимательно ищешь…','Mamá y papá dijeron SÍ a este sitio. Buscas con cuidado…'):L('You look carefully…','Ты внимательно ищешь…','Buscas con cuidado…'),L('There are scissors hidden here!','Здесь спрятаны ножницы!','¡Aquí hay unas tijeras escondidas!')],()=>item('scissors'));return;}
  {const em=emptyLines(id);if(em){say(em);return;}}
  switch(id){
  case 'mike':{const l1=[MIKE,I.tea?L('Where is your tea? Drink it. Drink it now.','Где твой чай? Пей. Пей до дна.','¿Dónde está tu té? Bébetelo. Bébetelo ya.'):mlLine()];
   if(!HARD||S.f.chase){say([l1]);break;}
-  say([l1,()=>hum(),L('Jason hums a little song: '+SONG()+'. The same five notes again and again.','Джейсон напевает песенку: '+SONG()+'. Всё те же пять нот, снова и снова.','Jason tararea una cancioncita: '+SONG()+'. Las mismas cinco notas una y otra vez.')]);break;}
+  say([l1,()=>hum(),L('Jason hums a little song: '+SONG()+'. The same five notes again and again.','Джейсон напевает песенку: '+SONG()+'. Всё те же пять нот, снова и снова.','Jason tararea una cancioncita: '+SONG()+'. Las mismas cinco notas una y otra vez.')],()=>{S.humT=Date.now()+12000;});break;}
  case 'shoes':say([L('Mom\'s boots. Dad\'s shoes. Their coats are here too.','Мамины сапоги. Папины ботинки. И куртки тоже тут.','Las botas de mamá. Los zapatos de papá. Sus abrigos también están aquí.'),L('They are at the summer house… but their shoes are here?','Они на даче… а обувь дома?','Están en la casa de campo… ¿pero sus zapatos están aquí?')]
    .concat(f.torch0?[]:[L('In Dad\'s coat pocket you find a torch. It does not work.','В кармане папиной куртки лежит фонарик. Он не работает.','En el bolsillo del abrigo de papá encuentras una linterna. No funciona.')]),
   ()=>{clue('shoes');if(!f.torch0){f.torch0=1;item('torch0');}afterClue();});break;
@@ -1610,6 +1620,7 @@ function interact0(id){
  case 'beddoor':if(HARD&&!f.bedOpen){say([L('You knock on the door: knock, knock.','Ты стучишь в дверь: тук-тук.','Llamas a la puerta: toc, toc.'),()=>{S.f.ev2k=1;setTimeout(()=>{jotKnock();saveGame();},knockCode()*1000);},L('Somebody knocks back! Three groups of knocks… Count them!','Кто-то стучит в ответ! Три серии ударов… Посчитай их!','¡Alguien responde! Tres grupos de golpes… ¡Cuéntalos!')].concat(tip('key')));break;}if(f.ev2&&!(S.notes||[]).some(n=>n.k==='kn0'))jotKnock0();say([f.ev2?L('It is locked. Somebody is knocking inside.','Заперто. Внутри кто-то стучит.','Está cerrada. Alguien llama desde dentro.'):L('It is locked. Jason says there is nothing in there.','Заперто. Джейсон говорит, что там ничего нет.','Está cerrada. Jason dice que ahí no hay nada.')].concat(tip('key')));break;
  case 'parents':
   if(S.parentsFree){say([[MOM,L('Break the mirror! Save our son!','Разбей зеркало! Спаси нашего сына!','¡Rompe el espejo! ¡Salva a nuestro hijo!')]]);break;}
+  if(needKnock()){say([L('Dad looks at you and knocks on the floor with his shoe.','Папа смотрит на тебя и стучит ботинком по полу.','El padre te mira y golpea el suelo con el zapato.'),()=>dadKnocks(),L('Three groups of knocks… Count them! Maybe it is a code?','Три серии стуков… Посчитай их! Может, это код?','Tres grupos de golpes… ¡Cuéntalos! ¿Será un código?')]);break;}
   if(HARD&&!I.scissors&&!f.sc){say([L('Jason\'s mom and dad cannot talk. Tape is on their mouths.','Мама и папа Джейсона не могут говорить — рты заклеены.','La mamá y el papá de Jason no pueden hablar. Tienen cinta en la boca.'),L('But they can say "Mm" for YES and "Mm-mm" for NO. Ask them where to find something sharp!','Но они могут мычать: «Мм» — ДА, «Мм-мм» — НЕТ. Спроси, где найти что-то острое!','Pero pueden decir «Mm» para SÍ y «Mm-mm» para NO. ¡Pregúntales dónde hay algo afilado!')],openAsk);break;}
   say([L('Jason\'s mom and dad shake their heads. "Mmm! Mmm!"','Мама и папа Джейсона мотают головами: «Ммм! Ммм!»','La mamá y el papá de Jason niegan con la cabeza. «¡Mmm! ¡Mmm!»'),L('The ropes are too strong. You need something to cut them.','Верёвки слишком крепкие. Нужно чем-то их разрезать.','Las cuerdas son muy fuertes. Necesitas algo para cortarlas.')].concat(tip('scissors')),hud);break;
  }
@@ -1697,8 +1708,10 @@ function freeParents(){
   .concat([[MOM,L('The real Jason is inside the mirror. Break the mirror and he can come back!','Настоящий Джейсон остался в зеркале. Разбей зеркало, и он вернётся!','El Jason de verdad está dentro del espejo. ¡Rompe el espejo y podrá volver!')],
   [DAD,I.hammer?L('You have a hammer? Good! Run to the bathroom!','У тебя есть молоток? Отлично! Беги в ванную!','¿Tienes un martillo? ¡Bien! ¡Corre al baño!')
    :I.smallkey?L('Take the hammer from my tool box! That tiny key opens it. Run!','Возьми молоток из моего ящика! Его открывает тот маленький ключик. Беги!','¡Coge el martillo de mi caja de herramientas! La llave pequeñita la abre. ¡Corre!')
+   :HARD&&S.f.toolsKey?L('Take the hammer from my tool box! Run!','Возьми молоток в моём ящике с инструментами! Беги!','¡Coge el martillo de mi caja de herramientas! ¡Corre!')
+   :HARD?(S.clues.teddy?L('Take the hammer from my tool box! The tiny key is in the old clock in the living room. Run!','Возьми молоток в моём ящике с инструментами! Ключик в старых часах в гостиной. Беги!','¡Coge el martillo de mi caja de herramientas! La llavecita está en el reloj viejo del salón. ¡Corre!'):L('Take the hammer from my tool box! Jason hid a note about the key in his teddy bear. Run!','Возьми молоток в моём ящике с инструментами! Записку про ключ Джейсон спрятал в мишке. Беги!','¡Coge el martillo de mi caja de herramientas! Jason escondió en su osito una nota sobre la llave. ¡Corre!'))
    :L('Take the hammer from my tool box! Jason hid the tiny key in his teddy bear. Run!','Возьми молоток из моего ящика! Джейсон спрятал ключик в своего плюшевого мишку. Беги!','¡Coge el martillo de mi caja de herramientas! Jason escondió la llave pequeñita en su osito. ¡Corre!')]]
-  .concat(HARD&&!I.hammer?[[DAD,L('And the number lock… remember how we knocked? That is the code!','А кодовый замок… помнишь, как мы стучали? Это и есть код!','Y el candado de números… ¿recuerdas cómo llamábamos? ¡Ese es el código!')]]:[]),[
+  .concat(HARD&&!I.hammer?[[DAD,L('And the number lock… remember how we knocked? That is the code!','А кодовый замок… помнишь, как мы стучали? Это и есть код!','Y el candado de números… ¿recuerdas cómo llamábamos? ¡Ese es el código!')],()=>{if(needKnock())jotKnock();}]:[]),[
   ()=>{SX.sting();S.flick=1.6;S.music='off';},
   L('The lights go out. In the kitchen, a cup breaks.','Гаснет свет. На кухне разбивается чашка.','Se apagan las luces. En la cocina se rompe una taza.'),
   ()=>SX.scream(),
@@ -1960,7 +1973,7 @@ function retryFromSave(){
  let d=null;try{d=JSON.parse(localStorage.getItem('nih-save')||'null');}catch(e){}
  if(!d){location.reload();return;}
  const deaths=S.deaths;$('end').classList.remove('on');endGood=null;
- Object.assign(S,{hidden:0,hunt:0,dead:0,code:false,menu:false,jr:false,flick:0,refl2:0});
+ S.parentsFree=0;Object.assign(S,{hidden:0,hunt:0,dead:0,code:false,menu:false,jr:false,flick:0,refl2:0});
  SAVEK.forEach(k=>{if(d[k]!==undefined)S[k]=JSON.parse(JSON.stringify(d[k]));});
  S.deaths=deaths;S.cau=0;S.warn=0;S.hidSeq=0;S.mikeAt=null;S.pc=Math.max(S.pc||0,30);if(S.bat!==undefined)S.bat=Math.max(S.bat,40);S.darkT=0;S.mode='play';S.music=S.f.ev2?'tense':'calm';setTimeout(()=>heal(1),900);
  hud();render();setAmb(S.room);saveGame();
