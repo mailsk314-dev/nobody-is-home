@@ -324,6 +324,7 @@ NAMES.secret=L('Secret room','Тайная комната','Cuarto secreto');NAM
 Object.assign(HN,{trap:L('Door in the ceiling','Люк в потолке','Puerta en el techo'),bulb:L('Light bulb','Лампочка','Bombilla'),trunk:L('Old trunk','Старый сундук','Baúl viejo'),jars:L('Jars on a shelf','Банки на полке','Tarros en una estantería'),mspot:L('Clean place on the wall','Чистое место на стене','Sitio limpio en la pared'),pipes:L('Old roof beams','Старые балки','Vigas viejas del tejado')});
 /* Version history: newest first. Add a line here with every update. */
 const VERSIONS=[
+ ['21.5','16.12.2026',L('Fixed: the tiny key from the teddy, the hammer and other things could get lost if you closed the game at the wrong moment. Now the game gives them back','Исправлено: ключик из мишки, молоток и другие вещи могли пропасть, если закрыть игру не вовремя. Теперь игра их возвращает','Arreglado: la llavecita del osito, el martillo y otras cosas podían perderse si cerrabas el juego en mal momento. Ahora el juego las devuelve')],
  ['21.4','16.12.2026',L('The handprints on the mirror look real now: smudged, wet, with water drips','Отпечатки ладоней на зеркале теперь как настоящие: смазанные, влажные, с потёками','Las huellas de manos en el espejo ahora parecen reales: borrosas, húmedas, con gotas')],
  ['21.3','16.12.2026',L('Diary: the Back button is now at the top and always visible','Дневник: кнопка «Назад» теперь вверху и всегда видна','Diario: el botón Volver ahora está arriba y siempre visible')],
  ['21.2','16.12.2026',L('The knocking from the bedroom is now written in your diary. In HARD the diary shows every group of knocks','Стук из спальни теперь записывается в дневник. В Харде в дневнике видна каждая серия ударов','Los golpes del dormitorio ahora se anotan en tu diario. En DIFÍCIL el diario muestra cada grupo de golpes')],
@@ -1468,7 +1469,21 @@ function emptyLines(id){const f=S.f,c=S.clues,pg=S.pages||{};
  if(id==='sofa'&&c.phone)return [L('Mom\'s phone. You have already read the message. Nothing else on the sofa.','Мамин телефон. Сообщение уже прочитано. Больше на диване ничего нет.','El teléfono de mamá. Ya leíste el mensaje. No hay nada más en el sofá.')];
  if(id==='stove'&&f.pocket)return [L('The kettle is cold. You already have the paper from Jason\'s pocket.','Чайник холодный. Бумажка из кармана Джейсона уже у тебя.','La tetera está fría. Ya tienes el papel del bolsillo de Jason.')];
  return null;}
-function interact(id){moodSet(id);try{interact0(id);}finally{SAYX=null;}}
+/* a thing could get lost if the page was closed while its text was still on the screen: give it back */
+function heal(load){
+ if(S.mode!=='play'||S.dlg||S.code||(S.mikeAt!==null&&S.mikeAt!=='none'))return;
+ const f=S.f,c=S.clues,I=S.items,has=k=>I[k]||(S.stash||[]).includes(k),lost=[];
+ if(f.teddy&&!c.teddy)f.teddy=0;
+ if(f.teddy&&!HARD&&!f.toolsOpen&&!f.toolsKey&&!has('smallkey'))lost.push('smallkey');
+ if(HARD&&f.pend&&!f.toolsOpen&&!f.toolsKey&&!has('smallkey'))lost.push('smallkey');
+ if(f.toolsOpen&&!f.broken&&!has('hammer'))lost.push('hammer');
+ if(f.box&&!f.bedOpen&&!has('key'))lost.push('key');
+ if(f.sc&&!has('scissors'))lost.push('scissors');
+ if(f.mboxOpen&&!has('shard'))lost.push('shard');
+ if(load&&f.evT&&!c.tea&&!has('tea')){f.evT=0;setTimeout(()=>{if(S.mode==='play')afterClue();},1500);}
+ lost.forEach(k=>item(k));
+}
+function interact(id){heal();moodSet(id);try{interact0(id);}finally{SAYX=null;}}
 function interact0(id){
  const I=S.items,f=S.f;
  if(preInteract(id))return;
@@ -1498,7 +1513,9 @@ function interact0(id){
   ],()=>{clue('diary');afterClue();hud();});break;
  case 'drawing':say([L('Jason\'s drawing: Mom, Dad and Jason. Everybody is smiling.','Рисунок Джейсона: мама, папа и Джейсон. Все улыбаются.','El dibujo de Jason: mamá, papá y Jason. Todos sonríen.'),()=>SX.whisper(.5),L('But there is one more person behind Jason. It is all black.','Но за Джейсоном стоит кто-то ещё. Он весь чёрный.','Pero hay una persona más detrás de Jason. Es toda negra.')]);break;
  case 'teddy':
-  if(f.teddy){say([L('Poor teddy. It is empty now.','Бедный мишка. Теперь он пустой.','Pobre osito. Ahora está vacío.')]);break;}
+  if(f.teddy){say([L('Poor teddy. It is empty now.','Бедный мишка. Теперь он пустой.','Pobre osito. Ahora está vacío.')].concat(
+   HARD&&!f.pend?[L('There was no key in him, only the note. The key is in the old clock! The time is in your diary (🔍).','Ключика в нём не было, только записка. Ключик — в старых часах! Нужное время записано в дневнике (🔍).','Dentro no había llave, solo la nota. ¡La llave está en el reloj viejo! La hora está en tu diario (🔍).')]
+   :S.items.smallkey?[L('You already have the tiny key. It is in your backpack.','Ключик уже у тебя, он в рюкзаке.','Ya tienes la llavecita. Está en tu mochila.')]:[]));break;}
   say([L('Jason\'s teddy bear. It is looking right at you.','Плюшевый мишка Джейсона. Он смотрит прямо на тебя.','El osito de Jason. Te está mirando.'),L('You turn it to the wall. You look away…','Ты отворачиваешь его к стене. Отводишь взгляд…','Lo giras hacia la pared. Miras a otro lado…'),()=>SX.creak(),L('…and it is looking at you again.','…а он снова смотрит на тебя.','…y te vuelve a mirar.'),
    L('It is heavy. There is something hard inside it. You need to cut it open.','Он тяжёлый. Внутри что-то твёрдое. Его надо разрезать.','Pesa. Dentro hay algo duro. Tienes que abrirlo cortando.')].concat(tip('scissors')));break;
  case 'fake':S.f.fakeRead=1;jot('fake',L('Note on Jason\'s floor: "The box code is '+FAKE+'". The writing is too neat… a trap?','Записка на полу у Джейсона: «Код шкатулки '+FAKE+'». Почерк слишком аккуратный… ловушка?','Nota en el suelo de Jason: «El código de la caja es '+FAKE+'». La letra es demasiado bonita… ¿una trampa?'));SX.paper();render();say([L('A note on the floor. Children\'s handwriting.','Записка на полу. Детский почерк.','Una nota en el suelo. Letra de niño.'),note(L('"The box code is '+FAKE+'. Don\'t tell anyone! — Jason"','«Код шкатулки '+FAKE+'. Никому не говори! — Джейсон»','«El código de la caja es '+FAKE+'. ¡No se lo digas a nadie! — Jason»')),L('Hmm. The letters are too neat. Jason writes badly…','Хм. Буквы слишком аккуратные. Джейсон пишет коряво…','Mmm. Las letras son demasiado bonitas. Jason escribe mal…')]);break;
@@ -1586,7 +1603,7 @@ function openBed(){
 function openTeddy(){
  S.f.teddy=1;SX.snip();
  say([L('You cut the teddy bear open with the scissors. Sorry, Teddy.','Ты разрезаешь мишку ножницами. Прости, мишка.','Abres el osito con las tijeras. Lo siento, osito.'),()=>{SX.whisper();render();},
-  L('Inside there is a tiny key and a note. It is Jason\'s writing — the real Jason:','Внутри маленький ключик и записка. Это почерк Джейсона — настоящего Джейсона:','Dentro hay una llave pequeñita y una nota. Es la letra de Jason — del Jason de verdad:'),
+  HARD?L('There is no key inside. Only a note. It is Jason\'s writing — the real Jason:','Ключика внутри нет. Только записка. Это почерк Джейсона — настоящего Джейсона:','Dentro no hay ninguna llave. Solo una nota. Es la letra de Jason — del Jason de verdad:'):L('Inside there is a tiny key and a note. It is Jason\'s writing — the real Jason:','Внутри маленький ключик и записка. Это почерк Джейсона — настоящего Джейсона:','Dentro hay una llave pequeñita y una nota. Es la letra de Jason — del Jason de verdad:'),
   note(L('"It came out of the mirror. It looks like me, but it is not me. It wants a guest — a new kid for the mirror. Don\'t drink anything it gives you!"','«Оно вышло из зеркала. Оно похоже на меня, но это не я. Оно ждёт гостя — нового ребёнка для зеркала. Не пей ничего, что оно тебе даст!»','«Salió del espejo. Se parece a mí, pero no soy yo. Quiere un invitado — un niño nuevo para el espejo. ¡No bebas nada de lo que te dé!»')),
   HARD?note(L('"P.S. It came out of the mirror when the old clock struck '+HT+'. I hid Dad\'s tiny key in the clock. Make the clock remember!"','«P.S. Оно вышло из зеркала, когда старые часы пробили '+HT+'. Я спрятал папин ключик в часах. Заставь часы вспомнить!»','«P.D. Salió del espejo cuando el reloj viejo dio las '+HT+'. Escondí la llavecita de papá en el reloj. ¡Haz que el reloj recuerde!»'))
   :note(L('"P.S. The tiny key opens Dad\'s tool box."','«P.S. Маленький ключик — от папиного ящика с инструментами»','«P.D. La llave pequeñita abre la caja de herramientas de papá».'))
@@ -1926,7 +1943,7 @@ function retryFromSave(){
  const deaths=S.deaths;$('end').classList.remove('on');endGood=null;
  Object.assign(S,{hidden:0,hunt:0,dead:0,code:false,menu:false,jr:false,flick:0,refl2:0});
  SAVEK.forEach(k=>{if(d[k]!==undefined)S[k]=JSON.parse(JSON.stringify(d[k]));});
- S.deaths=deaths;S.cau=0;S.warn=0;S.hidSeq=0;S.mikeAt=null;S.pc=Math.max(S.pc||0,30);if(S.bat!==undefined)S.bat=Math.max(S.bat,40);S.darkT=0;S.mode='play';S.music=S.f.ev2?'tense':'calm';
+ S.deaths=deaths;S.cau=0;S.warn=0;S.hidSeq=0;S.mikeAt=null;S.pc=Math.max(S.pc||0,30);if(S.bat!==undefined)S.bat=Math.max(S.bat,40);S.darkT=0;S.mode='play';S.music=S.f.ev2?'tense':'calm';setTimeout(()=>heal(1),900);
  hud();render();setAmb(S.room);saveGame();
 }
 function showEnd(good){
@@ -2102,6 +2119,7 @@ function continueGame(){
  S.mikeAt=null;S.pc=Math.max(S.pc||0,30);if(S.bat!==undefined)S.bat=Math.max(S.bat,40);S.dead=0;S.mode='play';if(S.pages&&Object.keys(S.pages).length)S.items.tpages=1;
  if(!S.music||S.music==='chase'||S.music==='off')S.music=S.f.ev2?'tense':'calm';
  applyHard();hud();render();setAmb(S.room);
+ setTimeout(()=>heal(1),900);
  toast(flat(L('Game loaded','Игра загружена','Partida cargada')));
 }
 if(SAVE&&!QS.has('new')){
