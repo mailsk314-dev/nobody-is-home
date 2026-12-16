@@ -151,7 +151,7 @@ button:focus-visible{outline:2px solid #fff;outline-offset:2px}
 #clkFace{display:block;margin:10px auto}#clkBtn{display:flex;justify-content:center;gap:12px;margin:10px 0 14px}#clkBtn button{padding:10px 16px;font-size:18px;border-radius:10px;background:#2a2420;color:#eee;border:2px solid #6b5a40;cursor:pointer}
 #shWall{display:flex;justify-content:center;gap:34px;margin:16px 0;padding:22px;background:radial-gradient(#b89a5a,#5a4524);border-radius:10px;font:bold 64px Georgia,serif;color:#140c05;min-height:90px}#shWall span{display:inline-block;width:60px;filter:blur(1.5px);transition:.3s}
 #shBtn{display:flex;justify-content:center;gap:34px;margin-bottom:14px}#shBtn button{width:64px;height:64px;font-size:32px;border-radius:12px;background:#2a2420;border:2px solid #6b5a40;cursor:pointer}
-#bellK{display:flex;justify-content:center;gap:14px;margin:18px 0}#bellK button{width:70px;height:70px;border-radius:50%;font-size:30px;background:var(--c);border:3px solid #0006;cursor:pointer}#bellK button:active{transform:scale(.92)}:14px 0 0;font-size:14px;color:var(--dim);letter-spacing:.5px}
+#bellK{display:flex;justify-content:center;gap:14px;margin:18px 0}#bellK button{width:70px;height:70px;border-radius:50%;font-size:30px;background:var(--c);border:3px solid #0006;cursor:pointer}#bellK button:active{transform:scale(.92)}#bellK button{padding:0}#bells .card>button{margin:4px}#bellK button.lit{transform:scale(1.14);filter:brightness(1.6);box-shadow:0 0 22px var(--c)}#bellS{font-size:22px;letter-spacing:3px}#bellH[hidden],#bellL[hidden]{display:none}:14px 0 0;font-size:14px;color:var(--dim);letter-spacing:.5px}
 .author b{color:#e8d9b0;font-weight:normal;font-size:16px}
 .ver{margin-top:12px;font-size:13px;color:var(--dim);text-align:left}
 .ver summary{cursor:pointer;text-align:center}
@@ -250,6 +250,9 @@ button:focus-visible{outline:2px solid #fff;outline-offset:2px}
   <h2 data-b="mboxT"></h2>
   <p data-b="mboxP"></p>
   <div id="bellK"><button data-n="0" style="--c:#d9a441">🔔</button><button data-n="1" style="--c:#c0563f">🔔</button><button data-n="2" style="--c:#5a8fc0">🔔</button><button data-n="3" style="--c:#6aa35a">🔔</button></div>
+  <p id="bellS"></p>
+  <p id="bellH" data-b="bellH"></p>
+  <button id="bellL" data-b="bellL"></button>
   <button id="bBx" data-b="close"></button>
 </div></div>
 
@@ -310,7 +313,7 @@ const UI={
  box:L('The box','Шкатулка','La caja'),boxp:L('It has a lock with four numbers.','На ней замок с кодом из четырёх цифр.','Tiene un candado de cuatro números.'),
  resume:L('Back to the game','Продолжить игру','Volver al juego'),full:L('Full screen','Во весь экран','Pantalla completa'),restart:L('Start again','Начать заново','Empezar de nuevo'),menu:L('Menu','Меню','Menú'),
  restartQ:L('Start the game again? Everything you found will be lost.','Начать игру заново? Всё найденное пропадёт.','¿Empezar el juego de nuevo? Perderás todo lo que encontraste.'),
- jback:L('◀ Back','◀ Назад','◀ Volver'),notesH:L('My notes','Мои записи','Mis notas'),cluesL:L('Clues','Улики','Pistas'),pname:L('Your name (if you dare)','Твоё имя (если не боишься)','Tu nombre (si te atreves)'),easy:L('Not scary','Не страшно','Sin miedo'),howT:L('How to play','Как играть','Cómo jugar'),normal:L('Normal','Обычный','Normal'),cont:L('Continue','Продолжить','Continuar'),newg:L('New game','Новая игра','Nueva partida'),hard:L('Hard','Хард','Difícil'),askT:L('Ask: where is something sharp?','Спроси: где найти что-то острое?','Pregunta: ¿dónde hay algo afilado?'),clkT:L('Set the clock hands','Поставь стрелки','Pon las agujas del reloj'),shT:L('Shadows on the wall','Тени на стене','Sombras en la pared'),shP:L('Turn the old things. Maybe their shadows will show something.','Поворачивай старые вещи. Может, их тени что-то покажут.','Gira las cosas viejas. Quizás sus sombras muestren algo.'),mboxT:L('Music box','Музыкальная шкатулка','Caja de música'),mboxP:L('Four little bells. Play the right song.','Четыре колокольчика. Сыграй правильную песенку.','Cuatro campanitas. Toca la canción correcta.'),author:L('Game by','Автор игры','Un juego de'),close:L('Close','Закрыть','Cerrar'),cluesH:L('Diary','Дневник','Diario'),goal:L('Goal','Цель','Objetivo'),have:L('You have','С собой','Llevas'),
+ bellL:L('🎵 Listen again','🎵 Послушать ещё раз','🎵 Escuchar otra vez'),bellH:L('Jason hums this song in the kitchen. Tap him and listen.','Эту песенку напевает Джейсон на кухне. Нажми на него и послушай.','Jason tararea esta canción en la cocina. Tócalo y escucha.'),jback:L('◀ Back','◀ Назад','◀ Volver'),notesH:L('My notes','Мои записи','Mis notas'),cluesL:L('Clues','Улики','Pistas'),pname:L('Your name (if you dare)','Твоё имя (если не боишься)','Tu nombre (si te atreves)'),easy:L('Not scary','Не страшно','Sin miedo'),howT:L('How to play','Как играть','Cómo jugar'),normal:L('Normal','Обычный','Normal'),cont:L('Continue','Продолжить','Continuar'),newg:L('New game','Новая игра','Nueva partida'),hard:L('Hard','Хард','Difícil'),askT:L('Ask: where is something sharp?','Спроси: где найти что-то острое?','Pregunta: ¿dónde hay algo afilado?'),clkT:L('Set the clock hands','Поставь стрелки','Pon las agujas del reloj'),shT:L('Shadows on the wall','Тени на стене','Sombras en la pared'),shP:L('Turn the old things. Maybe their shadows will show something.','Поворачивай старые вещи. Может, их тени что-то покажут.','Gira las cosas viejas. Quizás sus sombras muestren algo.'),mboxT:L('Music box','Музыкальная шкатулка','Caja de música'),mboxP:L('Four little bells. Play the right song.','Четыре колокольчика. Сыграй правильную песенку.','Cuatro campanitas. Toca la canción correcta.'),author:L('Game by','Автор игры','Un juego de'),close:L('Close','Закрыть','Cerrar'),cluesH:L('Diary','Дневник','Diario'),goal:L('Goal','Цель','Objetivo'),have:L('You have','С собой','Llevas'),
  notyet:L('Not found yet…','Ещё не найдено…','Aún no encontrada…'),newclue:L('New clue','Новая улика','Nueva pista'),got:L('You got','Взято','Tienes'),no:L('NO','НЕТ','NO')
 };
 const Ub=k=>one(UI[k]);
@@ -325,6 +328,7 @@ NAMES.secret=L('Secret room','Тайная комната','Cuarto secreto');NAM
 Object.assign(HN,{trap:L('Door in the ceiling','Люк в потолке','Puerta en el techo'),bulb:L('Light bulb','Лампочка','Bombilla'),trunk:L('Old trunk','Старый сундук','Baúl viejo'),jars:L('Jars on a shelf','Банки на полке','Tarros en una estantería'),mspot:L('Clean place on the wall','Чистое место на стене','Sitio limpio en la pared'),pipes:L('Old roof beams','Старые балки','Vigas viejas del tejado')});
 /* Version history: newest first. Add a line here with every update. */
 const VERSIONS=[
+ ['21.8','16.12.2026',L('HARD, music box: Jason now always hums his song (before, he stopped when you had the tea). The notes have the colours of the bells, the song is in your diary, and the box has a "Listen again" button','ХАРД, музыкальная шкатулка: Джейсон теперь всегда напевает песенку (раньше он замолкал, когда у тебя был чай). Ноты показаны цветами колокольчиков, песенка пишется в дневник, а в шкатулке есть кнопка «Послушать ещё раз»','DIFÍCIL, caja de música: ahora Jason siempre tararea su canción (antes paraba cuando tenías el té). Las notas tienen los colores de las campanitas, la canción está en tu diario y la caja tiene el botón «Escuchar otra vez»')],
  ['21.7','16.12.2026',L('Fixed: the backpack grows now. Before, the 9th thing and the next ones were hidden','Исправлено: рюкзак теперь растёт. Раньше девятая вещь и следующие были не видны','Arreglado: la mochila ahora crece. Antes no se veía la novena cosa ni las siguientes')],
  ['21.6','16.12.2026',L('HARD: the words on the loose brick are clearer now','ХАРД: надпись на шатающемся кирпиче стала понятнее','DIFÍCIL: el texto del ladrillo suelto ahora es más claro')],
  ['21.5','16.12.2026',L('Fixed: the tiny key from the teddy, the hammer and other things could get lost if you closed the game at the wrong moment. Now the game gives them back','Исправлено: ключик из мишки, молоток и другие вещи могли пропасть, если закрыть игру не вовремя. Теперь игра их возвращает','Arreglado: la llavecita del osito, el martillo y otras cosas podían perderse si cerrabas el juego en mal momento. Ahora el juego las devuelve')],
@@ -1246,12 +1250,20 @@ const TRUNKLOCK={len:3,t:L('The trunk','Сундук','El baúl'),p:L('"THE LIGH
 const BELLS=[67,71,74,79];
 const MELH=(()=>{const a=[];while(a.length<5){const n=rnd(0,3);if(n!==a[a.length-1])a.push(n);}return a;})();
 let bseq=[];
-function hum(){S.humT=Date.now()+8000;jot('hum',L('Jason hums a song of 5 notes. The music box has 4 bells. Tap Jason to hear it again.','Джейсон напевает песенку из 5 нот. В шкатулке 4 колокольчика. Нажми на Джейсона, чтобы послушать ещё.','Jason tararea una canción de 5 notas. La caja de música tiene 4 campanitas. Toca a Jason para oírla otra vez.'));const t=now()+.2;MELH.forEach((n,i)=>{voice(t+i*.55,mtof(BELLS[n]-12),{type:'triangle',dur:.5,v:.09,a:.06,lp:900,wob:5,wobA:3,dest:AU.sfx,pan:-.2});});}
-function openBells(){S.code=true;bseq=[];$('bells').classList.add('on');}
+/* the song is also shown in the colours of the bells, so it can be solved without sound */
+const BCOL=['🟡','🔴','🔵','🟢'],SONG=()=>MELH.map(n=>BCOL[n]).join(' ');
+const heardSong=()=>(S.notes||[]).some(n=>n.k==='hum');
+let humTs=[];
+function singSong(){const t=now()+.2;humTs.forEach(clearTimeout);humTs=MELH.map((n,i)=>setTimeout(()=>{const b=$('bellK').children[n];b.classList.add('lit');setTimeout(()=>b.classList.remove('lit'),380);},200+i*550));
+ MELH.forEach((n,i)=>{voice(t+i*.55,mtof(BELLS[n]),{type:'triangle',dur:.52,v:.2,a:.05,lp:1500,wob:5,wobA:4,dest:AU.sfx,pan:-.1});voice(t+i*.55,mtof(BELLS[n]-12),{type:'triangle',dur:.5,v:.1,a:.06,lp:900,wob:5,wobA:3,dest:AU.sfx,pan:-.1});});}
+function hum(){S.humT=Date.now()+12000;jot('hum',L('Jason\'s song, 5 notes: '+SONG()+'. Play it on the bells of the music box in his room.','Песенка Джейсона, 5 нот: '+SONG()+'. Сыграй её на колокольчиках шкатулки в его комнате.','La canción de Jason, 5 notas: '+SONG()+'. Tócala en las campanitas de la caja de música de su cuarto.'));singSong();}
+function rBells(){const h=heardSong();$('bellS').textContent=MELH.map((n,i)=>i<bseq.length?BCOL[n]:'⚪').join(' ');$('bellL').hidden=!h;$('bellH').hidden=h;}
+function openBells(){S.code=true;bseq=[];rBells();$('bells').classList.add('on');}
 function closeBells(){S.code=false;$('bells').classList.remove('on');}
 function bell(n){
  mbox(now(),BELLS[n]+12,1,AU.sfx);bseq.push(n);
- if(MELH[bseq.length-1]!==n){bseq=[];setTimeout(()=>SX.wrong(),250);return;}
+ if(MELH[bseq.length-1]!==n){bseq=n===MELH[0]?[n]:[];rBells();setTimeout(()=>SX.wrong(),250);return;}
+ rBells();
  if(bseq.length===MELH.length){setTimeout(()=>{closeBells();S.f.mboxOpen=1;SX.lock();SX.clue();
   say([L('The dancer turns… and the bottom of the music box opens!','Балерина поворачивается… и у шкатулки открывается дно!','La bailarina gira… ¡y el fondo de la caja de música se abre!'),L('Under it there is a small sharp piece of mirror.','Под ним лежит маленький острый осколок зеркала.','Debajo hay un trocito afilado de espejo.')],()=>item('shard'));},500);}
 }
@@ -1498,7 +1510,9 @@ function interact0(id){
  if(HARD&&id===SCP&&SCP!=='sink'&&!f.sc&&!(id==='stove'&&mikeNear())){f.sc=1;say([f.askScis?L('Mom and dad said YES to this place. You look carefully…','Мама и папа сказали ДА про это место. Ты внимательно ищешь…','Mamá y papá dijeron SÍ a este sitio. Buscas con cuidado…'):L('You look carefully…','Ты внимательно ищешь…','Buscas con cuidado…'),L('There are scissors hidden here!','Здесь спрятаны ножницы!','¡Aquí hay unas tijeras escondidas!')],()=>item('scissors'));return;}
  {const em=emptyLines(id);if(em){say(em);return;}}
  switch(id){
- case 'mike':if(HARD&&!I.tea){say([[MIKE,mlLine()],()=>hum(),L('Jason hums a little song: mm-mm-mm-mm-mm… The same five notes again and again.','Джейсон напевает песенку: мм-мм-мм-мм-мм… Всё те же пять нот, снова и снова.','Jason tararea una cancioncita: mm-mm-mm-mm-mm… Las mismas cinco notas una y otra vez.')]);break;}say([[MIKE,I.tea?L('Where is your tea? Drink it. Drink it now.','Где твой чай? Пей. Пей до дна.','¿Dónde está tu té? Bébetelo. Bébetelo ya.'):mlLine()]]);break;
+ case 'mike':{const l1=[MIKE,I.tea?L('Where is your tea? Drink it. Drink it now.','Где твой чай? Пей. Пей до дна.','¿Dónde está tu té? Bébetelo. Bébetelo ya.'):mlLine()];
+  if(!HARD||S.f.chase){say([l1]);break;}
+  say([l1,()=>hum(),L('Jason hums a little song: '+SONG()+'. The same five notes again and again.','Джейсон напевает песенку: '+SONG()+'. Всё те же пять нот, снова и снова.','Jason tararea una cancioncita: '+SONG()+'. Las mismas cinco notas una y otra vez.')]);break;}
  case 'shoes':say([L('Mom\'s boots. Dad\'s shoes. Their coats are here too.','Мамины сапоги. Папины ботинки. И куртки тоже тут.','Las botas de mamá. Los zapatos de papá. Sus abrigos también están aquí.'),L('They are at the summer house… but their shoes are here?','Они на даче… а обувь дома?','Están en la casa de campo… ¿pero sus zapatos están aquí?')]
    .concat(f.torch0?[]:[L('In Dad\'s coat pocket you find a torch. It does not work.','В кармане папиной куртки лежит фонарик. Он не работает.','En el bolsillo del abrigo de papá encuentras una linterna. No funciona.')]),
   ()=>{clue('shoes');if(!f.torch0){f.torch0=1;item('torch0');}afterClue();});break;
@@ -1989,6 +2003,7 @@ function check(){
  if(CK.ok(code)){closeCode();CK.done();}
  else{SX.wrong();S.wrong=(S.wrong||0)+1;if(HARD&&(S.wrong%3===0)){S.hunt=1;S.pc=Math.min(S.pc,9);}if(HARD&&CK===BOXLOCK&&++S.bw>=2){S.bw=0;S.pc=Math.min(S.pc,7);toast(flat(L('The lock clicks loudly. Did Jason hear it?','Замок громко щёлкает. Джейсон услышал?','El candado hace mucho ruido. ¿Lo oyó Jason?')));}code='';const d=$('codeD');d.textContent=Ub('no');d.classList.add('bad');}
 }
+$('bellL').onclick=()=>{singSong();};
 $('bellK').addEventListener('click',e=>{const b=e.target.closest('button');if(b)bell(+b.dataset.n);});
 $('bBx').onclick=closeBells;
 $('shBtn').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const i=+b.dataset.n;SHS[i]=(SHS[i]+1)%4;SX.creak&&SX.tick(now(),1);rShadow();
