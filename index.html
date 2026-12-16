@@ -148,6 +148,10 @@ button:focus-visible{outline:2px solid #fff;outline-offset:2px}
 #eA{margin:10px 0;display:flex;flex-wrap:wrap;gap:6px;justify-content:center}#eA span{background:#2a2418;border:1px solid #6a5a3a;border-radius:10px;padding:5px 9px;font-size:14px;opacity:.35}#eA span.got{opacity:1;border-color:#e8c060;box-shadow:0 0 8px #e8c06066}#eA span.new{animation:hpulse2 .7s 4 alternate}@keyframes hpulse2{to{transform:scale(1.15)}}#eA .rec{flex-basis:100%;opacity:1;background:none;border:0;font-size:16px}
 #askQ{display:flex;flex-direction:column;gap:8px;margin:14px 0}#askQ button{padding:10px;font-size:17px;border-radius:10px;background:#2a2420;color:#eee;border:2px solid #6b5a40;cursor:pointer}#askA{min-height:26px;font-size:18px;color:#f0c070}
 #pname{display:block;margin:10px auto 4px;padding:8px 12px;font-size:16px;border-radius:10px;border:2px solid #5a4a3a;background:#1a1512;color:#eee;text-align:center;width:min(260px,80%)}
+#whoN{max-width:130px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#who .card{max-height:92vh;overflow:auto}#whoL{list-style:none;margin:0 0 14px;padding:0;text-align:left}#whoL[hidden]{display:none}#whoL>li{background:#0006;border:1px solid #ffffff1c;border-radius:12px;padding:10px 12px;margin:8px 0}#whoL>li.me{border-color:#e05040;background:#5a141044}
+.wTop{display:flex;gap:8px}.wTop .wName{flex:1;min-width:0;text-align:left;font-size:19px;padding:8px 12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.wDel{min-width:44px;opacity:.6;padding:8px}.wDel.sure{opacity:1;background:#8a1c14;color:#fff}
+.wBar{height:8px;border-radius:5px;background:#ffffff1c;margin:10px 0 6px;overflow:hidden}.wBar i{display:block;height:100%;background:linear-gradient(90deg,#7a1c14,#e8a040)}#whoL .wInf{margin:6px 0;font-size:14px}#whoL details{font-size:14px;color:var(--dim)}#whoL summary{cursor:pointer;padding:4px 0}#whoL details ul{list-style:none;margin:0;padding:0}#whoL details li{padding:5px 0;border-top:1px solid #ffffff14}
+#whoF{display:flex;gap:8px;margin:0 0 12px;flex-wrap:wrap}#whoI{flex:1 1 150px;min-width:0;padding:10px 12px;font-size:17px;border-radius:10px;border:2px solid #5a4a3a;background:#1a1512;color:#eee}#whoF .main{flex:0 1 auto;margin:0}
 #clkFace{display:block;margin:10px auto}#clkBtn{display:flex;justify-content:center;gap:12px;margin:10px 0 14px}#clkBtn button{padding:10px 16px;font-size:18px;border-radius:10px;background:#2a2420;color:#eee;border:2px solid #6b5a40;cursor:pointer}
 #shWall{display:flex;justify-content:center;gap:34px;margin:16px 0;padding:22px;background:radial-gradient(#b89a5a,#5a4524);border-radius:10px;font:bold 64px Georgia,serif;color:#140c05;min-height:90px}#shWall span{display:inline-block;width:60px;filter:blur(1.5px);transition:.3s}
 #shBtn{display:flex;justify-content:center;gap:34px;margin-bottom:14px}#shBtn button{width:64px;height:64px;font-size:32px;border-radius:12px;background:#2a2420;border:2px solid #6b5a40;cursor:pointer}
@@ -193,7 +197,7 @@ button:focus-visible{outline:2px solid #fff;outline-offset:2px}
    <div id="diff"><button data-diff="e"><i><img src="img/ic-easy.png" alt=""></i><span data-b="easy"></span></button><button data-diff="0"><i><img src="img/ic-normal.png" alt=""></i><span data-b="normal"></span></button><button data-diff="1"><i><img src="img/ic-hard.png" alt=""></i><span data-b="hard"></span></button></div>
    <button class="main" id="bCont" data-b="cont" hidden></button>
    <button class="main" id="bGo" data-b="go"></button>
-   <div class="stIc"><button id="bLang" aria-label="Language"><img src="img/ic-lang.png" alt=""><b id="langN"></b></button><button id="bInfo" aria-label="Info"><img src="img/ic-info.png" alt=""></button></div>
+   <div class="stIc"><button id="bWho"><img src="img/ic-who.png" alt=""><b id="whoN"></b></button><button id="bLang" aria-label="Language"><img src="img/ic-lang.png" alt=""><b id="langN"></b></button><button id="bInfo" aria-label="Info"><img src="img/ic-info.png" alt=""></button></div>
    <p class="author"><span data-b="author"></span>: <b>Ariana K.</b></p>
   </div>
  </div>
@@ -207,6 +211,14 @@ button:focus-visible{outline:2px solid #fff;outline-offset:2px}
   <div class="langs"><button data-lang="en">English</button><button data-lang="ru">Русский</button><button data-lang="es">Español</button></div>
   <details class="ver" id="ver"><summary></summary><ul></ul></details>
   <button class="main" id="infoX" data-b="close"></button>
+</div></div>
+
+<div class="over" id="who"><div class="card">
+  <h2 data-b="whoT"></h2>
+  <p id="whoP"></p>
+  <ul id="whoL"></ul>
+  <div id="whoF"><input id="whoI" maxlength="16" autocomplete="off" data-ph="whoPh"><button id="whoAdd" class="main"></button></div>
+  <button id="whoX"></button>
 </div></div>
 
 <div class="over" id="code"><div class="card">
@@ -277,7 +289,21 @@ button:focus-visible{outline:2px solid #fff;outline-offset:2px}
 {
 const $=id=>document.getElementById(id);
 /* idea 40: SAVE GAME. All random codes come from a seed, so a saved game gets the same codes back */
-const SAVE=(()=>{try{return JSON.parse(localStorage.getItem('nih-save')||'null');}catch(e){return null;}})();
+/* v22: PLAYERS. Every player has own save, trophies and records (key + '~' + id). Player '0' uses the old keys, so old progress is kept. All data stays on this device. */
+const plGet=()=>{try{const a=JSON.parse(localStorage.getItem('nih-players')||'[]');return Array.isArray(a)?a:[];}catch(e){return [];}};
+const plSet=a=>{try{localStorage.setItem('nih-players',JSON.stringify(a));}catch(e){}};
+const pKey=(k,id)=>id==='0'?k:k+'~'+id;
+const PID=(()=>{let a=plGet(),c='0';try{c=localStorage.getItem('nih-cur')||'0';}catch(e){}
+ if(!a.length){const p={id:'0',name:'',at:0,games:[],wins:{}};
+  try{p.name=localStorage.getItem('nih-name')||'';const s=JSON.parse(localStorage.getItem('nih-save')||'null');
+   if(s&&s.seed){p.at=Date.now();p.games.push({s:s.seed,d:s.diff||'0',at:p.at,pct:plPct(s),cl:Object.keys(s.clues||{}).length,t:s.play||0,x:s.deaths||0,w:''});}
+   for(const d of ['e','0','1'])if(+localStorage.getItem('nih-rec-'+d))p.wins[d]=1;}catch(e){}
+  a=[p];plSet(a);}
+ return a.some(p=>p.id===c)?c:a[0].id;})();
+const PK=k=>pKey(k,PID);
+function plPct(s){const f=s.f||{};return Math.min(95,Object.keys(s.clues||{}).length*5+(f.box?10:0)+(f.bedOpen?10:0)+(f.chase?10:0));}
+function plEdit(fn){const a=plGet(),p=a.find(x=>x.id===PID);if(p){fn(p);plSet(a);}}
+const SAVE=(()=>{try{return JSON.parse(localStorage.getItem(PK('nih-save'))||'null');}catch(e){return null;}})();
 const QS=new URLSearchParams(location.search);
 const SEED=(SAVE&&SAVE.seed&&!QS.has('new'))?SAVE.seed:(Math.random()*1e9|0)+1;
 const NATIVE_RANDOM=Math.random;
@@ -314,6 +340,9 @@ const UI={
  resume:L('Back to the game','Продолжить игру','Volver al juego'),full:L('Full screen','Во весь экран','Pantalla completa'),restart:L('Start again','Начать заново','Empezar de nuevo'),menu:L('Menu','Меню','Menú'),
  restartQ:L('Start the game again? Everything you found will be lost.','Начать игру заново? Всё найденное пропадёт.','¿Empezar el juego de nuevo? Perderás todo lo que encontraste.'),
  bellL:L('🎵 Listen again','🎵 Послушать ещё раз','🎵 Escuchar otra vez'),bellH:L('Jason hums this song in the kitchen. Tap him and listen.','Эту песенку напевает Джейсон на кухне. Нажми на него и послушай.','Jason tararea esta canción en la cocina. Tócalo y escucha.'),jback:L('◀ Back','◀ Назад','◀ Volver'),notesH:L('My notes','Мои записи','Mis notas'),cluesL:L('Clues','Улики','Pistas'),pname:L('Your name (if you dare)','Твоё имя (если не боишься)','Tu nombre (si te atreves)'),easy:L('Not scary','Не страшно','Sin miedo'),howT:L('How to play','Как играть','Cómo jugar'),normal:L('Normal','Обычный','Normal'),cont:L('Continue','Продолжить','Continuar'),newg:L('New game','Новая игра','Nueva partida'),hard:L('Hard','Хард','Difícil'),askT:L('Ask: where is something sharp?','Спроси: где найти что-то острое?','Pregunta: ¿dónde hay algo afilado?'),clkT:L('Set the clock hands','Поставь стрелки','Pon las agujas del reloj'),shT:L('Shadows on the wall','Тени на стене','Sombras en la pared'),shP:L('Turn the old things. Maybe their shadows will show something.','Поворачивай старые вещи. Может, их тени что-то покажут.','Gira las cosas viejas. Quizás sus sombras muestren algo.'),mboxT:L('Music box','Музыкальная шкатулка','Caja de música'),mboxP:L('Four little bells. Play the right song.','Четыре колокольчика. Сыграй правильную песенку.','Cuatro campanitas. Toca la canción correcta.'),author:L('Game by','Автор игры','Un juego de'),close:L('Close','Закрыть','Cerrar'),cluesH:L('Diary','Дневник','Diario'),goal:L('Goal','Цель','Objetivo'),have:L('You have','С собой','Llevas'),
+ whoT:L('Who is playing?','Кто играет?','¿Quién juega?'),whoLoc:L('Tap a name to play as this player. Everyone has their own game. Names are saved only on this device.','Нажми на имя, чтобы играть за этого игрока. У каждого своя игра. Имена хранятся только на этом устройстве.','Toca un nombre para jugar con él. Cada uno tiene su partida. Los nombres se guardan solo en este dispositivo.'),
+ whoAsk:L('What is your name? The house wants to know…','Как тебя зовут? Дом хочет знать…','¿Cómo te llamas? La casa quiere saberlo…'),whoPh:L('Name','Имя','Nombre'),whoNew:L('+ New player','+ Новый игрок','+ Nuevo jugador'),whoGo:L('Go inside','Войти в дом','Entrar en la casa'),whoSkip:L('Play without a name','Играть без имени','Jugar sin nombre'),whoDel:L('Delete?','Удалить?','¿Borrar?'),
+ whoNone:L('Has not played yet','Пока нет игр','Aún no ha jugado'),whoWon:L('Finished','Пройдено','Superado'),whoNoWin:L('not finished yet','ещё не пройдено','aún sin terminar'),whoGames:L('Games','Все игры','Partidas'),whoBest:L('secret ending','секретная концовка','final secreto'),whoOut:L('escaped!','побег удался!','¡fuga lograda!'),
  notyet:L('Not found yet…','Ещё не найдено…','Aún no encontrada…'),newclue:L('New clue','Новая улика','Nueva pista'),got:L('You got','Взято','Tienes'),no:L('NO','НЕТ','NO')
 };
 const Ub=k=>one(UI[k]);
@@ -328,6 +357,7 @@ NAMES.secret=L('Secret room','Тайная комната','Cuarto secreto');NAM
 Object.assign(HN,{trap:L('Door in the ceiling','Люк в потолке','Puerta en el techo'),bulb:L('Light bulb','Лампочка','Bombilla'),trunk:L('Old trunk','Старый сундук','Baúl viejo'),jars:L('Jars on a shelf','Банки на полке','Tarros en una estantería'),mspot:L('Clean place on the wall','Чистое место на стене','Sitio limpio en la pared'),pipes:L('Old roof beams','Старые балки','Vigas viejas del tejado')});
 /* Version history: newest first. Add a line here with every update. */
 const VERSIONS=[
+ ['22','16.12.2026',L('Players! Write your name on the first screen. Every player has their own game, trophies and records, and you can see who played, how far they got, how long and how many times they died','Игроки! Напиши своё имя на первом экране. У каждого игрока своя игра, награды и рекорды, и видно, кто играл, как далеко дошёл, сколько времени и сколько раз погиб','¡Jugadores! Escribe tu nombre en la primera pantalla. Cada jugador tiene su partida, trofeos y récords, y se ve quién jugó, hasta dónde llegó, cuánto tiempo y cuántas veces murió')],
  ['21.9','16.12.2026',L('HARD was checked from start to end. Fixed: scissors hidden at the cooker could not be taken; Dad now knocks the code if you did not hear it at the door; you can play on after every death; no more wrong tips in the chase','Хард проверен от начала до конца. Исправлено: ножницы у плиты нельзя было взять; папа сам стучит код, если ты не услышал его у двери; после любой смерти игру можно продолжить; в погоне больше нет неверных подсказок','DIFÍCIL revisado de principio a fin. Arreglado: no se podían coger las tijeras de la cocina; el padre golpea el código si no lo oíste en la puerta; puedes seguir después de cada muerte; ya no hay pistas falsas en la persecución')],
  ['21.8','16.12.2026',L('HARD, music box: Jason now always hums his song (before, he stopped when you had the tea). The notes have the colours of the bells, the song is in your diary, and the box has a "Listen again" button','ХАРД, музыкальная шкатулка: Джейсон теперь всегда напевает песенку (раньше он замолкал, когда у тебя был чай). Ноты показаны цветами колокольчиков, песенка пишется в дневник, а в шкатулке есть кнопка «Послушать ещё раз»','DIFÍCIL, caja de música: ahora Jason siempre tararea su canción (antes paraba cuando tenías el té). Las notas tienen los colores de las campanitas, la canción está en tu diario y la caja tiene el botón «Escuchar otra vez»')],
  ['21.7','16.12.2026',L('Fixed: the backpack grows now. Before, the 9th thing and the next ones were hidden','Исправлено: рюкзак теперь растёт. Раньше девятая вещь и следующие были не видны','Arreglado: la mochila ahora crece. Antes no se veía la novena cosa ni las siguientes')],
@@ -1317,7 +1347,7 @@ function patrolArrive(){
 }
 setInterval(patrol,1000);
 /* ===== SCARES (ideas 16-34): a small "scare director" for both modes; HARD = more often ===== */
-let PNAME='';try{PNAME=localStorage.getItem('nih-name')||'';}catch(e){}
+let PNAME=(plGet().find(p=>p.id===PID)||{}).name||'';
 function breath(t,v,pan){for(let i=0;i<2;i++){nz(t+i*1.5,{ft:'bandpass',f:i?520:900,q:.9,dur:1.1,v:v,a:.45,pan,dest:AU.sfx});}}
 function saySpeak(txt,pan){ /* idea 17: the house whispers your name */
  try{if(!S.soundOn||!window.speechSynthesis)return;const u=new SpeechSynthesisUtterance(txt);u.lang={en:'en-US',ru:'ru-RU',es:'es-ES'}[LANG];u.rate=.55;u.pitch=.05;u.volume=.35;speechSynthesis.speak(u);}catch(e){}
@@ -1745,7 +1775,7 @@ function breakMirror(){
  ]):[]),()=>showEnd(allTom()?'best':true));
 }
 const allTom=()=>!!(S.clues.tom&&S.clues.trunk&&S.clues.shadows&&(!HARD||(S.f.chalkR&&S.items.dadlet)));
-function caught(){S.mode='bad';S.music='off';render();SX.scream();setTimeout(()=>cutscene('tea',()=>showEnd(false)),1300);}
+function caught(){recProg();S.mode='bad';S.music='off';render();SX.scream();setTimeout(()=>cutscene('tea',()=>showEnd(false)),1300);}
 let endGood=null;
 function fillEnd(){
  const good=endGood,n=nClues(),best=good==='best';
@@ -1773,14 +1803,15 @@ function mapSVG(){
 /* idea 54: the phone shakes with the scary sounds; idea 55: no scream in Not scary mode */
 ['sting','scream'].forEach(k=>{const o=SX[k];if(!o)return;SX[k]=function(){if(k==='scream'&&EASY){S.flick=.6;return;}vib(k==='scream'?[300,100,300]:90);return o.apply(this,arguments);};});/* idea 44: achievements, idea 43: best time */
 const ACH={win:L('🏠 Escaped the house','🏠 Выбрался из дома','🏠 Escapaste de la casa'),hard:L('💀 Beat HARD mode','💀 Прошёл Хард','💀 Superaste el modo difícil'),best:L('⭐ Secret ending','⭐ Секретная концовка','⭐ Final secreto'),clues:L('🔍 All the clues','🔍 Все улики','🔍 Todas las pistas'),pages:L('📄 All of Tom\'s pages','📄 Все страницы Тома','📄 Todas las páginas de Tom'),nodeath:L('❤️ Not one death','❤️ Ни одной смерти','❤️ Ni una muerte'),nocode:L('🔢 No mistakes in codes','🔢 Без ошибок в кодах','🔢 Sin errores en los códigos'),hide:L('🙈 Hid 3 times','🙈 Спрятался 3 раза','🙈 Te escondiste 3 veces'),fast:L('⏱️ Faster than 20 minutes','⏱️ Быстрее 20 минут','⏱️ En menos de 20 minutos'),notea:L('🍵 Never drank the tea','🍵 Не выпил ни капли','🍵 Nunca bebiste el té')};
-function achGet(){try{return JSON.parse(localStorage.getItem('nih-ach')||'{}');}catch(e){return {};}}
+function achGet(){try{return JSON.parse(localStorage.getItem(PK('nih-ach'))||'{}');}catch(e){return {};}}
 let achNew={};
-function ach(k){const a=achGet();if(a[k])return;a[k]=1;achNew[k]=1;try{localStorage.setItem('nih-ach',JSON.stringify(a));}catch(e){}if(S.mode==='play')toast('🏆 '+flat(ACH[k]));}
+function ach(k){const a=achGet();if(a[k])return;a[k]=1;achNew[k]=1;try{localStorage.setItem(PK('nih-ach'),JSON.stringify(a));}catch(e){}if(S.mode==='play')toast('🏆 '+flat(ACH[k]));}
 const mmss=s=>Math.floor(s/60)+':'+p2(s%60);
 function endStats(good){
  const box=$('eA');box.innerHTML='';if(!good||String(good).startsWith('dead'))return;
+ recProg(good==='best'?'best':'win');
  ach('win');if(HARD)ach('hard');if(good==='best')ach('best');if(nClues()===NCL)ach('clues');if(nPages()===5)ach('pages');if(!S.deaths)ach('nodeath');if(!S.wrong)ach('nocode');if((S.hidN||0)>=3)ach('hide');if((S.play||0)<1200)ach('fast');if(!S.teaD)ach('notea');
- const t=S.play||0,key='nih-rec-'+DIFF;let rec=0;try{rec=+localStorage.getItem(key)||0;}catch(e){}
+ const t=S.play||0,key=PK('nih-rec-'+DIFF);let rec=0;try{rec=+localStorage.getItem(key)||0;}catch(e){}
  const isRec=!rec||t<rec;if(isRec)try{localStorage.setItem(key,t);}catch(e){}
  const r=document.createElement('span');r.className='rec';r.textContent='⏱️ '+flat(L('Your time: ','Твоё время: ','Tu tiempo: '))+mmss(t)+(isRec?' — '+flat(L('NEW RECORD!','НОВЫЙ РЕКОРД!','¡NUEVO RÉCORD!')):' · '+flat(L('record: ','рекорд: ','récord: '))+mmss(rec));box.appendChild(r);
  const a=achGet();for(const k in ACH){const e=document.createElement('span');e.textContent=flat(ACH[k]);e.className=(a[k]?'got':'')+(achNew[k]?' new':'');box.appendChild(e);}
@@ -1964,13 +1995,13 @@ const DEATHS={
 const vib=p=>{try{if(navigator.vibrate&&S.soundOn!==false)navigator.vibrate(p);}catch(e){}};
 function choose(t,opts){setT($('chT'),t);const b=$('chB');b.innerHTML='';opts.forEach(([l,fn])=>{const e=document.createElement('button');e.textContent=flat(l);e.onclick=()=>{$('chO').classList.remove('on');S.code=false;fn();};b.appendChild(e);});S.code=true;$('chO').classList.add('on');b.firstChild.focus();}
 function die(kind){
- if(S.dead||S.mode!=='play')return;S.dead=1;S.deaths=(S.deaths||0)+1;
+ if(S.dead||S.mode!=='play')return;S.dead=1;S.deaths=(S.deaths||0)+1;recProg();
  ['code','bells','shadow','clockO','askO'].forEach(id=>{const e=$(id);if(e)e.classList.remove('on');});S.code=false;hideEnd();
  S.mode='bad';S.music='off';S.flick=1.5;render();
  setTimeout(()=>cutscene(kind,()=>showEnd('dead:'+kind)),500);
 }
 function retryFromSave(){
- let d=null;try{d=JSON.parse(localStorage.getItem('nih-save')||'null');}catch(e){}
+ let d=null;try{d=JSON.parse(localStorage.getItem(PK('nih-save'))||'null');}catch(e){}
  if(!d){location.reload();return;}
  const deaths=S.deaths;$('end').classList.remove('on');endGood=null;
  S.parentsFree=0;Object.assign(S,{hidden:0,hunt:0,dead:0,code:false,menu:false,jr:false,flick:0,refl2:0});
@@ -2023,7 +2054,7 @@ $('shBtn').addEventListener('click',e=>{const b=e.target.closest('button');if(!b
  if(SHS.every((s,k)=>s===SHC[k])){SX.clue();jot('shd',L('Shadows in the attic made numbers: '+SHD.join(' ')+'. "THE LIGHT SHOWS THE WAY" is carved on the trunk.','Тени на чердаке сложились в цифры: '+SHD.join(' ')+'. На сундуке вырезано «СВЕТ УКАЖЕТ ПУТЬ».','Las sombras del desván formaron números: '+SHD.join(' ')+'. En el baúl pone «LA LUZ MUESTRA EL CAMINO».'));toast(flat(L('The shadows make numbers!','Тени сложились в цифры!','¡Las sombras forman números!')));}});
 $('shX').onclick=closeShadows;
 $('clkBtn').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const k=b.dataset.k;if(k==='h'){KH=KH%12+1;SX.tick(now(),1);}else if(k==='m'){KM=(KM+5)%60;SX.tick(now(),1);}else{clockOk();return;}rClock();});$('clkX').onclick=closeClock;$('bHide').onclick=doHide;
-{const pn=$('pname');pn.value=PNAME;pn.oninput=()=>{PNAME=pn.value.trim();try{localStorage.setItem('nih-name',PNAME);}catch(e){}};pn.onkeydown=e=>e.stopPropagation();}
+{const pn=$('pname');pn.value=PNAME;pn.oninput=()=>{PNAME=pn.value.trim();plEdit(p=>{p.name=PNAME;});whoBtn();};pn.onkeydown=e=>e.stopPropagation();}
 $('askQ').addEventListener('click',e=>{const b=e.target.closest('button');if(b)ask(b.dataset.k);});$('askX').onclick=closeAsk;
 function setDiff(d){DIFF=d;HARD=d==='1';EASY=d==='e';try{localStorage.setItem('nih-diff',d);}catch(e){}document.querySelectorAll('[data-diff]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.diff===d));}
 document.querySelectorAll('[data-diff]').forEach(b=>b.onclick=()=>setDiff(b.dataset.diff));setDiff(DIFF);
@@ -2053,8 +2084,47 @@ function applyLang(){
  if(cur)showLine();
  if(S.jr)fillJ();
  if(endGood!==null)fillEnd();
- fillVer();
+ fillVer();whoBtn();if($('who').classList.contains('on'))fillWho();
 }
+/* ===== v22: who is playing? ===== */
+let whoFirst=false;
+const plName=(p,i)=>p.name||T3('Player ','Игрок ','Jugador ')+(i+1);
+function whoBtn(){const a=plGet(),i=Math.max(0,a.findIndex(p=>p.id===PID));$('whoN').textContent=a[i]?plName(a[i],i):'';$('bWho').setAttribute('aria-label',Ub('whoT')+' '+$('whoN').textContent);}
+const DN=()=>({e:Ub('easy'),'0':Ub('normal'),'1':Ub('hard')});
+const plDate=t=>{const d=new Date(t);return p2(d.getDate())+'.'+p2(d.getMonth()+1)+' '+p2(d.getHours())+':'+p2(d.getMinutes());};
+function plTo(id){try{localStorage.setItem('nih-cur',id);}catch(e){}location.href=location.pathname;}
+function fillWho(){
+ const ul=$('whoL'),a=plGet(),el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!==undefined)e.textContent=x;return e;};
+ ul.replaceChildren();ul.hidden=whoFirst;$('whoX').textContent=whoFirst?Ub('whoSkip'):Ub('close');$('whoAdd').textContent=whoFirst?Ub('whoGo'):Ub('whoNew');$('whoP').textContent=whoFirst?Ub('whoAsk'):Ub('whoLoc');
+ a.map((p,i)=>[p,i]).sort((x,y)=>(y[0].at||0)-(x[0].at||0)).forEach(([p,i])=>{
+  const me=p.id===PID,li=el('li',me?'me':''),top=el('div','wTop');
+  const b=el('button','wName',(me?'▶ ':'')+plName(p,i));b.onclick=()=>{if(me)closeWho();else plTo(p.id);};top.append(b);
+  const x=el('button','wDel','✕');x.setAttribute('aria-label',Ub('whoDel'));
+  x.onclick=()=>{if(!x.dataset.s){x.dataset.s=1;x.textContent=Ub('whoDel');x.classList.add('sure');setTimeout(()=>{delete x.dataset.s;x.textContent='✕';x.classList.remove('sure');},4000);return;}
+   try{['nih-save','nih-ach','nih-rec-e','nih-rec-0','nih-rec-1'].forEach(k=>localStorage.removeItem(pKey(k,p.id)));if(p.id==='0')localStorage.removeItem('nih-name');}catch(e){}
+   plSet(plGet().filter(q=>q.id!==p.id));if(me)plTo((plGet()[0]||{id:'0'}).id);else fillWho();};
+  top.append(x);li.append(top);
+  const g=p.games[0];
+  if(g){const bar=el('div','wBar'),f=el('i');f.style.width=g.pct+'%';bar.append(f);li.append(bar);}
+  else li.append(el('p','wInf',Ub('whoNone')));
+  let n=0;try{n=Object.keys(JSON.parse(localStorage.getItem(pKey('nih-ach',p.id))||'{}')).length;}catch(e){}
+  const w=['e','0','1'].filter(d=>p.wins[d]).map(d=>DN()[d]+' ×'+p.wins[d]);if(p.wins.best)w.push('⭐ ×'+p.wins.best);
+  if(g)li.append(el('p','wInf','🏆 '+n+'/'+Object.keys(ACH).length+' · '+(w.length?Ub('whoWon')+': '+w.join(', '):Ub('whoNoWin'))));
+  if(g){const d=el('details'),s=el('summary','',Ub('whoGames')),o=el('ul');d.append(s,o);if(me)d.open=true;
+   p.games.forEach(g=>o.append(el('li','',plDate(g.at)+' · '+(DN()[g.d]||'')+' · '+(g.w?(g.w==='best'?'⭐ '+Ub('whoBest'):'🏠 '+Ub('whoOut')):g.pct+'%')+' · 🔍 '+g.cl+'/'+NCL+' · ⏱️ '+mmss(g.t)+' · 💀 '+g.x)));li.append(d);}
+  ul.append(li);});
+}
+function openWho(first){whoFirst=first===true;$('whoI').value='';fillWho();$('who').classList.add('on');if(whoFirst)$('whoI').focus();}
+function closeWho(){$('who').classList.remove('on');if(whoFirst){whoFirst=false;plEdit(p=>{p.ask=1;});startGame();}}
+function addWho(){
+ const v=$('whoI').value.trim();if(!v){$('whoI').focus();return;}
+ const a=plGet();
+ if(whoFirst){PNAME=v;$('pname').value=v;plEdit(p=>{p.name=v;});whoBtn();closeWho();return;}
+ const old=a.find(p=>(p.name||'').toLowerCase()===v.toLowerCase());if(old){plTo(old.id);return;}
+ const id='p'+Date.now().toString(36);a.push({id,name:v,at:Date.now(),games:[],wins:{}});plSet(a);plTo(id);
+}
+$('bWho').onclick=()=>openWho();$('whoX').onclick=closeWho;$('whoAdd').onclick=addWho;
+$('whoI').onkeydown=e=>{e.stopPropagation();if(e.key==='Enter'){e.preventDefault();addWho();}};
 function setLang(l){LANG=l;try{localStorage.setItem('nih-lang',l);}catch(e){}applyLang();}
 document.querySelectorAll('[data-lang]').forEach(b=>b.onclick=()=>setLang(b.dataset.lang));
 $('bL').onclick=()=>setLang({en:'ru',ru:'es',es:'en'}[LANG]);
@@ -2073,7 +2143,8 @@ $('bM').onclick=()=>{S.musicOn=!S.musicOn;if(AU.mus)AU.mus.gain.value=S.musicOn?
 $('bS').onclick=()=>{S.soundOn=!S.soundOn;if(AU.sfx){AU.sfx.gain.value=S.soundOn?1:0;AU.amb.gain.value=S.soundOn?.9:0;}hud();};
 const backOf=()=>({cellar:'kitchen',secret:'misha',attic:'secret',misha:'up',bath:'up',bed:'up'})[S.room]||'hall';
 $('back').onclick=()=>go(backOf());
-$('bGo').onclick=()=>{aInit();if(AU.c&&AU.c.resume)AU.c.resume();$('start').classList.remove('on');S.mode='play';applyHard();hud();intro();};
+$('bGo').onclick=()=>{if(!PNAME&&!(plGet().find(p=>p.id===PID)||{}).ask){openWho(true);return;}startGame();};
+function startGame(){aInit();if(AU.c&&AU.c.resume)AU.c.resume();$('start').classList.remove('on');S.mode='play';applyHard();hud();intro();}
 
 /* ================= INPUT ================= */
 const stage=$('stage');
@@ -2138,12 +2209,19 @@ function loop(t){
 }
 /* idea 40: save / continue */
 const SAVEK=['room','items','clues','f','stash','notes','anger','pc','scDone','seen','mi','music','play','deaths','wrong','pages','bat','hidN','cau'];
+function recProg(win){ /* one line per game (seed) in the player's list */
+ plEdit(p=>{let g=p.games.find(x=>x.s===SEED);if(!g){g={s:SEED,w:''};p.games.unshift(g);p.games.length=Math.min(p.games.length,12);}
+  if(g.w)return;
+  p.at=g.at=Date.now();g.d=DIFF;g.cl=nClues();g.t=S.play||0;g.x=S.deaths||0;g.pct=Math.max(g.pct||0,plPct(S));
+  if(win){g.w=win;g.pct=100;p.wins[DIFF]=(p.wins[DIFF]||0)+1;if(win==='best')p.wins.best=(p.wins.best||0)+1;}});
+}
 function saveGame(){
+ if(S.mode==='play')recProg();
  if(S.mode!=='play'||S.f.chase||S.dead)return;
  const d={seed:SEED,diff:DIFF,v:1};SAVEK.forEach(k=>{if(S[k]!==undefined)d[k]=S[k];});
- try{localStorage.setItem('nih-save',JSON.stringify(d));}catch(e){}
+ try{localStorage.setItem(PK('nih-save'),JSON.stringify(d));}catch(e){}
 }
-function clearSave(){try{localStorage.removeItem('nih-save');}catch(e){}}
+function clearSave(){try{localStorage.removeItem(PK('nih-save'));}catch(e){}}
 setInterval(()=>{if(S.mode==='play'&&!S.menu&&!S.jr){S.play=(S.play||0)+1;if(S.play%15===0)saveGame();}},1000);
 function startAudio(){aInit();if(AU.c&&AU.c.resume)AU.c.resume();}
 function continueGame(){
