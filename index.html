@@ -136,10 +136,11 @@ button:focus-visible{outline:2px solid #fff;outline-offset:2px}
 #info .card{max-height:92vh;overflow:auto;text-align:left}#info h2{text-align:center}#info .snd{opacity:.85;font-size:15px}#info .langs{margin:12px 0}#info .main{display:block;margin:14px auto 0;min-width:160px}
 @media (prefers-reduced-motion:reduce){#start::before,#start::after{animation:none}}
 @media (prefers-reduced-motion:reduce){.swing,.shake,.knock,.dot,#codeD.bad{animation:none}#scene{transition:none}}
+#cut{position:fixed;inset:0;z-index:998;background:#000;display:none;overflow:hidden}#cut.on{display:block}.cutI{position:absolute;inset:0;background-size:cover;background-repeat:no-repeat;opacity:0;transform:scale(1.02)}.cutI.on{opacity:1;transform:scale(1.16);transition:opacity .12s,transform 7s ease-out}.cutI.out{opacity:0;transition:opacity 1s}.cutP{position:absolute;left:5%;right:5%;bottom:7%;margin:0;text-align:center;font:clamp(22px,4.5vw,36px) Neucha,cursive,sans-serif;color:#f2e8d6;text-shadow:0 0 8px #000,0 2px 4px #000,0 0 22px #000;opacity:0}.cutP.on{opacity:1;transition:opacity .35s}#cut::after{content:"";position:absolute;left:0;right:0;bottom:0;height:34%;background:linear-gradient(#0000,#000d);pointer-events:none}.cutP{z-index:2}@media (orientation:portrait){.cutI{inset:14% 0 26%}.cutP{bottom:12%}}
 #fake{position:fixed;inset:0;z-index:999;background:#000;display:none;align-items:center;justify-content:center;flex-direction:column;color:#ccc;font:20px system-ui,sans-serif;text-align:center}#fake.on{display:flex}.fkT{font:bold min(12vw,90px) Georgia,serif;color:#b01818;letter-spacing:.05em;text-shadow:0 0 20px #f00a}.blink{transform-origin:150px 160px;animation:blink 3s linear forwards}@keyframes blink{0%,55%{transform:scaleY(.05)}62%,80%{transform:scaleY(1)}85%{transform:scaleY(.05)}90%,100%{transform:scaleY(1)}}
 .fkF{opacity:0;transition:opacity 2.5s}.fkF.in{opacity:1}
 #jr .card{max-height:88vh;overflow-y:auto}.jh{margin:12px 0 6px;font-size:17px;color:#f0c070;text-align:left}ul.jn{list-style:none;padding:0;margin:0 0 6px;text-align:left}ul.jn li{padding:7px 10px;margin:5px 0;background:#e9dfc8;color:#2a1d10;border-radius:6px;font:16px/1.35 Neucha,cursive,sans-serif;transform:rotate(-.4deg)}ul.jn li:nth-child(2n){transform:rotate(.5deg)}
-#bHide{position:fixed;left:50%;bottom:120px;transform:translateX(-50%);z-index:60;padding:14px 22px;font:bold 19px system-ui,sans-serif;border-radius:14px;background:#5a1410;color:#fff;border:2px solid #f2a08a;box-shadow:0 0 24px #f006;animation:hpulse .6s infinite alternate;cursor:pointer}@keyframes hpulse{to{transform:translateX(-50%) scale(1.07)}}
+#bHide{position:fixed;left:50%;bottom:120px;transform:translateX(-50%);z-index:60;padding:14px 22px;font:bold 19px system-ui,sans-serif;border-radius:14px;background:linear-gradient(90deg,#8a1c14 var(--p,100%),#2a0c0a var(--p,100%));color:#fff;border:2px solid #f2a08a;box-shadow:0 0 24px #f006;animation:hpulse .6s infinite alternate;cursor:pointer}@keyframes hpulse{to{transform:translateX(-50%) scale(1.07)}}
 #hideV{position:fixed;inset:0;z-index:55;display:none;align-items:center;justify-content:center;background:linear-gradient(90deg,#000 0 47%,#2a2418 49.5%,#000 52% 100%)}#hideV.on{display:flex}#hideT{color:#cfc6b0;font:22px Neucha,cursive,sans-serif;margin-top:40vh;text-shadow:0 0 6px #000}
 #chB{display:flex;flex-direction:column;gap:10px;margin-top:14px}#chB button{padding:12px;font-size:18px;border-radius:12px;cursor:pointer}
 #eA{margin:10px 0;display:flex;flex-wrap:wrap;gap:6px;justify-content:center}#eA span{background:#2a2418;border:1px solid #6a5a3a;border-radius:10px;padding:5px 9px;font-size:14px;opacity:.35}#eA span.got{opacity:1;border-color:#e8c060;box-shadow:0 0 8px #e8c06066}#eA span.new{animation:hpulse2 .7s 4 alternate}@keyframes hpulse2{to{transform:scale(1.15)}}#eA .rec{flex-basis:100%;opacity:1;background:none;border:0;font-size:16px}
@@ -216,6 +217,7 @@ button:focus-visible{outline:2px solid #fff;outline-offset:2px}
 </div></div>
 
 <div id="fake"></div>
+<div id="cut"></div>
 <button id="bHide" hidden></button>
 <div id="hideV"><p id="hideT"></p></div>
 <div class="over" id="chO"><div class="card"><h2 id="chT"></h2><div id="chB"></div></div></div>
@@ -320,6 +322,7 @@ NAMES.secret=L('Secret room','Тайная комната','Cuarto secreto');NAM
 Object.assign(HN,{trap:L('Door in the ceiling','Люк в потолке','Puerta en el techo'),bulb:L('Light bulb','Лампочка','Bombilla'),trunk:L('Old trunk','Старый сундук','Baúl viejo'),jars:L('Jars on a shelf','Банки на полке','Tarros en una estantería'),mspot:L('Clean place on the wall','Чистое место на стене','Sitio limpio en la pared'),pipes:L('Old roof beams','Старые балки','Vigas viejas del tejado')});
 /* Version history: newest first. Add a line here with every update. */
 const VERSIONS=[
+ ['20','16.12.2026',L('Every mode has its own words now: kind in Not scary, strange in Normal, very creepy in HARD. When Jason comes, you have time to hide: 10 seconds in Normal, only 5 in HARD. If he sees you 3 times (2 in HARD), he takes you. Five painted death cutscenes','У каждого режима теперь свои тексты: добрые в «Не страшно», странные в «Обычном», совсем зловещие в «Харде». Когда идёт Джейсон, есть время спрятаться: 10 секунд в Обычном и только 5 в Харде. Заметит 3 раза (в Харде 2) — заберёт. Пять нарисованных катсцен смерти','Cada modo tiene ahora sus propios textos: amables en Sin miedo, raros en Normal y muy siniestros en Difícil. Cuando viene Jason, tienes tiempo de esconderte: 10 segundos en Normal y solo 5 en Difícil. Si te ve 3 veces (2 en Difícil), te lleva. Cinco escenas de muerte pintadas')],
  ['19.6','16.12.2026',L('When you take a thing, the place changes its words: the second time you read that there is nothing else there','Когда забираешь вещь, текст в этом месте меняется: при следующем нажатии видно, что там больше ничего нет','Cuando coges una cosa, el texto de ese sitio cambia: la próxima vez lees que ahí ya no hay nada más')],
  ['19.5','16.12.2026',L('Tom\'s diary pages now go into your backpack too. Tap the pages twice to read all the pages you found','Страницы дневника Тома теперь попадают в рюкзак. Нажми на них два раза — и прочитаешь все найденные страницы','Las páginas del diario de Tom ahora van a tu mochila. Tócalas dos veces para leer todas las que encontraste')],
  ['19.4','15.12.2026',L('The title screen icons are now painted in the game style: a teddy bear (Not scary), a candle (Normal), a skull (HARD), an old globe (language) and a book (How to play)','Иконки заставки теперь нарисованы в стиле игры: мишка (Не страшно), свеча (Обычный), череп (Хард), старый глобус (язык) и книга (Как играть)','Los iconos de la pantalla de inicio están pintados en el estilo del juego: un osito (Sin miedo), una vela (Normal), una calavera (Difícil), un globo terráqueo antiguo (idioma) y un libro (Cómo jugar)')],
@@ -1044,7 +1047,7 @@ function go(room){
 /* ================= DIALOG / UI ================= */
 const dlgEl=$('dlg'),whoEl=dlgEl.querySelector('.who'),txtEl=dlgEl.querySelector('.txt'),subEl=dlgEl.querySelector('.sub');
 let Q=[],onEnd=null,full='',shown=0,cur=null;
-function say(lines,cb){Q=lines.slice();onEnd=cb||null;next();}
+function say(lines,cb){Q=moodAdd(lines).slice();onEnd=cb||null;next();}
 function next(){
  while(Q.length&&typeof Q[0]==='function')Q.shift()();
  if(!Q.length){dlgEl.style.display='none';S.dlg=false;cur=null;const c=onEnd;onEnd=null;if(c)c();return;}
@@ -1174,7 +1177,7 @@ function event2(){
 }
 /* idea 27: the wrong Jason - sometimes his words break */
 const WL=[L('My mom and dad… my dad and mom… they went to the… where did they go?','Мои мама и папа… папа и мама… они уехали на… куда они уехали?','Mi mamá y mi papá… mi papá y mi mamá… se fueron a… ¿a dónde se fueron?'),L('I am Jasen. Jason. JASON. I know my name.','Я Джейсан. Джейсон. ДЖЕЙСОН. Я знаю своё имя.','Soy Jasón. Jason. JASON. Sé mi nombre.'),L('Wee aRe fRiEnds. fRIENDS. Right?','Мы ДрУзЬя. ДРУЗЬЯ. Правда?','SoMoS aMiGoS. AMIGOS. ¿Verdad?'),L('My mom is called… Dad. My dad is called… Mom.','Мою маму зовут… Папа. А папу… Мама.','Mi mamá se llama… Papá. Mi papá se llama… Mamá.')];
-const mlLine=()=>{if(Math.random()<(HARD?.35:.2)){setTimeout(()=>{voice(now(),70,{type:'sawtooth',to:55,dur:.8,v:.05,lp:500,wob:7,wobA:15,dest:AU.sfx});},100);return WL[rnd(0,WL.length-1)];}return ML[S.mi++%ML.length];};
+const mlLine=()=>{if(Math.random()<(HARD?.35:.2)){setTimeout(()=>{voice(now(),70,{type:'sawtooth',to:55,dur:.8,v:.05,lp:500,wob:7,wobA:15,dest:AU.sfx});},100);return WL[rnd(0,WL.length-1)];}const A=MLM[DIFF]||ML;return A[S.mi++%A.length];};
 const ML=[L('The tea is not ready. Go and play.','Чай ещё не готов. Иди поиграй.','El té no está listo. Ve a jugar.'),L('Why are you looking at me? I am Jason. Just Jason.','Чего ты так смотришь? Я Джейсон. Просто Джейсон.','¿Por qué me miras? Soy Jason. Solo Jason.'),L('Don\'t go into the bedroom. There is nothing in there.','Не ходи в спальню. Там ничего нет.','No entres en el dormitorio. Ahí no hay nada.'),L('Do you like mirrors? I love mirrors.','Ты любишь зеркала? А я очень люблю.','¿Te gustan los espejos? A mí me encantan.'),L('Stay with us. Stay forever.','Оставайся у нас. Навсегда.','Quédate con nosotros. Quédate para siempre.')];
 const mikeNear=()=>S.room==='kitchen'&&!S.f.chase&&S.mikeAt===null;
 const note=t=>['',t,'note'];
@@ -1238,28 +1241,33 @@ function bell(n){
 /* idea 3: Jason walks around the house; he does not like you in his secret places */
 S.stash=[];S.pc=rnd(50,75);
 function approach(){const t=now(),up=['up','misha','bath','bed','secret','attic'].includes(S.room);if(up)SX.creak();for(let i=0;i<6;i++)SX.step(t+.6+i*.62,.12+i*.07,(i%2?.3:-.3));}
-const HIDE={hall:L('behind the coats','за пальто','detrás de los abrigos'),living:L('behind the curtain','за штору','detrás de la cortina'),kitchen:L('under the table','под стол','debajo de la mesa'),misha:L('in the wardrobe','в шкаф','en el armario'),bath:L('behind the shower curtain','за шторку ванны','detrás de la cortina de la ducha'),bed:L('under the bed','под кровать','debajo de la cama'),up:L('behind the long curtain','за длинную штору','detrás de la cortina larga'),secret:L('behind the trunk','за сундук','detrás del baúl'),attic:L('under the old sheet','под старую простыню','debajo de la sábana vieja')};
-function showHide(on){const b=$('bHide');if(!b)return;if(on&&HIDE[S.room]){b.textContent='🙈 '+flat(L('Hide ','Спрятаться ','Esconderse '))+flat(HIDE[S.room]);b.hidden=false;}else b.hidden=true;}
-function doHide(){if(S.mode!=='play'||S.hidden)return;S.hidden=1;S.hidN=(S.hidN||0)+1;showHide(false);SX.rustle&&SX.rustle();$('hideV').classList.add('on');$('hideT').textContent=flat(L('Don\'t breathe…','Не дыши…','No respires…'));}
+const HIDE={hall:L('behind the coats','за пальто','detrás de los abrigos'),living:L('behind the curtain','за штору','detrás de la cortina'),kitchen:L('under the table','под стол','debajo de la mesa'),misha:L('in the wardrobe','в шкаф','en el armario'),bath:L('behind the shower curtain','за шторку ванны','detrás de la cortina de la ducha'),bed:L('under the bed','под кровать','debajo de la cama'),up:L('behind the long curtain','за длинную штору','detrás de la cortina larga'),secret:L('behind the trunk','за сундук','detrás del baúl'),cellar:L('behind the boiler','за котёл','detrás de la caldera'),attic:L('under the old sheet','под старую простыню','debajo de la sábana vieja')};
+function showHide(on){if(!on)S.warn=0;hideTick();}
+function doHide(){if(S.mode!=='play'||S.hidden||S.dlg||S.code||S.menu||S.jr)return;S.hidden=1;S.hidN=(S.hidN||0)+1;showHide(false);SX.rustle&&SX.rustle();$('hideV').classList.add('on');$('hideT').textContent=flat(L('Don\'t breathe…','Не дыши…','No respires…'));}
 function hideEnd(){S.hidden=0;const v=$('hideV');if(v)v.classList.remove('on');showHide(false);}
 function patrol(){
+ if(S.warn&&(S.f.chase||S.parentsFree||S.dead||S.mikeAt!==null||S.mode!=='play'))showHide(false);
  if(EASY||S.mode!=='play'||S.f.chase||S.dlg||S.code||S.jr||S.menu||!S.f.ev1||S.mikeAt!==null||S.parentsFree||S.dead)return;
  if(S.hidden)return;
+ if(S.room==='kitchen'&&!S.warn)return;
  S.pc--;
- if(S.pc===6){approach();toast(flat(L('Footsteps! Somebody is coming…','Шаги! Кто-то идёт…','¡Pasos! Alguien viene…')));showHide(true);vib(80);}
+ if(!S.warn&&S.pc<=hideT()){S.pc=hideT();S.warn=1;approach();if(!HARD)setTimeout(()=>{if(S.warn&&!S.hidden)approach();},4800);
+  toast(flat(HARD?L('He is coming. HIDE. NOW.','Он идёт. ПРЯЧЬСЯ. СЕЙЧАС ЖЕ.','Ya viene. ESCÓNDETE. AHORA.'):L('Footsteps! Somebody is coming. You have time to hide!','Шаги! Кто-то идёт. Ещё есть время спрятаться!','¡Pasos! Alguien viene. ¡Tienes tiempo de esconderte!')));vib(80);}
+ hideTick();
+ if(S.warn&&S.pc>0&&S.pc<=3){SX.tick(now(),1);vib(40);}
  if(S.pc>0)return;
- showHide(false);
- S.pc=HARD?Math.max(25,rnd(55,85)-(S.anger||0)*12):rnd(90,140);
- if(S.hidden)return;
+ showHide(false);S.pc=nextPatrol();
  patrolArrive();
 }
 /* when hidden, the arrival is handled here (the button sets S.hidden before he comes) */
 setInterval(()=>{if(S.hidden&&S.mode==='play'&&!S.hidSeq){S.hidSeq=1;const t=now();for(let i=0;i<7;i++)SX.step(t+.4+i*.7,.15+.35*Math.sin(i/6*Math.PI),i%2?.4:-.4);
- setTimeout(()=>{if(!S.hidden)return;$('hideT').textContent=flat([L('"I know you are here…"','«Я знаю, что ты здесь…»','«Sé que estás aquí…»'),L('"Come out, come out…"','«Выходи, выходи…»','«Sal, sal…»'),L('"Where are you, my guest?"','«Где же ты, мой гость?»','«¿Dónde estás, mi invitado?»')][rnd(0,2)]);SX.whisper(.3);vib(60);},2200);
+ setTimeout(()=>{if(!S.hidden)return;$('hideT').textContent=hideSay();SX.whisper(.3);vib(60);},2200);
  setTimeout(()=>{$('hideT').textContent=flat(L('The footsteps go away…','Шаги удаляются…','Los pasos se alejan…'));S.hunt=0;},5200);
- setTimeout(()=>{hideEnd();S.hidSeq=0;S.pc=HARD?Math.max(25,rnd(55,85)-(S.anger||0)*12):rnd(90,140);saveGame();},7000);}},300);
+ setTimeout(()=>{hideEnd();S.hidSeq=0;S.pc=nextPatrol();S.cau=Math.max(0,(S.cau||0)-1);saveGame();},7000);}},300);
 function patrolArrive(){
- S.mikeAt=S.room;render();
+ S.mikeAt=S.room;render();S.cau=(S.cau||0)+1;
+ if(S.cau>=seenLim()){S.cau=0;SX.sting();say([[MIKE,HARD?L('No more games.','Игры кончились.','Se acabaron los juegos.'):L('I told you. Don\'t walk around my house.','Я же говорил. Не ходи по моему дому.','Te lo dije. No andes por mi casa.')]],()=>die('found'));return;}
+ toast('👁 '+flat(L('He saw you: ','Он тебя заметил: ','Te ha visto: '))+S.cau+' / '+seenLim());
  /* HARD deaths: caught in his secret places, or while he is hunting you */
  if(HARD&&(['secret','attic'].includes(S.room)||S.hunt)){SX.sting();say([[MIKE,L('Found you.','Нашёл.','Te encontré.')]],()=>die('found'));return;}
  if(HARD&&S.items.tea&&(S.anger||0)>=2){S.anger++;say([[MIKE,L('I asked you THREE times.','Я просил тебя ТРИ раза.','Te lo pedí TRES veces.')]],()=>die('anger'));return;}
@@ -1447,7 +1455,8 @@ function emptyLines(id){const f=S.f,c=S.clues,pg=S.pages||{};
  if(id==='sofa'&&c.phone)return [L('Mom\'s phone. You have already read the message. Nothing else on the sofa.','Мамин телефон. Сообщение уже прочитано. Больше на диване ничего нет.','El teléfono de mamá. Ya leíste el mensaje. No hay nada más en el sofá.')];
  if(id==='stove'&&f.pocket)return [L('The kettle is cold. You already have the paper from Jason\'s pocket.','Чайник холодный. Бумажка из кармана Джейсона уже у тебя.','La tetera está fría. Ya tienes el papel del bolsillo de Jason.')];
  return null;}
-function interact(id){
+function interact(id){moodSet(id);try{interact0(id);}finally{SAYX=null;}}
+function interact0(id){
  const I=S.items,f=S.f;
  if(preInteract(id))return;
  if(S.room==='bath'&&!I.torch&&!f.broken&&['tub','sink','mirror'].includes(id)){say([DARK].concat(I.torch0?[L('Your torch does not work. It needs batteries.','Фонарик не работает. Нужны батарейки.','Tu linterna no funciona. Le faltan pilas.')]:[]));return;}
@@ -1674,11 +1683,11 @@ function breakMirror(){
  ]):[]),()=>showEnd(allTom()?'best':true));
 }
 const allTom=()=>!!(S.clues.tom&&S.clues.trunk&&S.clues.shadows&&(!HARD||(S.f.chalkR&&S.items.dadlet)));
-function caught(){S.mode='bad';S.music='off';render();SX.scream();setTimeout(()=>showEnd(false),1400);}
+function caught(){S.mode='bad';S.music='off';render();SX.scream();setTimeout(()=>cutscene('tea',()=>showEnd(false)),1300);}
 let endGood=null;
 function fillEnd(){
  const good=endGood,n=nClues(),best=good==='best';
- if(typeof good==='string'&&good.startsWith('dead')){const D=DEATHS[good.slice(5)]||DEATHS.found;setT($('eT'),D[0]);setT($('eP'),D[1]);$('eS').textContent=flat(D[2])+' '+flat(L('Deaths: ','Попыток: ','Intentos: '))+(S.deaths||1);$('eB').textContent=flat(L('Try again from the last save','Ещё раз с последнего сохранения','Otra vez desde el último guardado'));return;}
+ if(typeof good==='string'&&good.startsWith('dead')){const D=DEATHS[good.slice(5)]||DEATHS.found;setT($('eT'),D[0]);setT($('eP'),(HARD&&DEATHH[good.slice(5)])||D[1]);$('eS').textContent=flat(D[2])+' '+flat(L('Deaths: ','Попыток: ','Intentos: '))+(S.deaths||1);$('eB').textContent=flat(L('Try again from the last save','Ещё раз с последнего сохранения','Otra vez desde el último guardado'));return;}
  setT($('eT'),best?L('Secret ending: Everybody came home','Секретная концовка: все вернулись домой','Final secreto: Todos volvieron a casa'):good?L('You found the truth','Правда раскрыта','Descubriste la verdad'):L('Now YOU are in the mirror','Теперь в зеркале — ты','Ahora TÚ estás en el espejo'));
  setT($('eP'),best
   ?L('You broke the mirror and saved Jason. And because you learned Tom\'s secret, you saved ALL the lost children too. Tom is still ten years old. His little sister is a grandma now. Tomorrow she will meet her big brother again.','Ты разбил зеркало и спас Джейсона. А раз ты узнал тайну Тома, то спас и ВСЕХ пропавших детей. Тому до сих пор десять лет. Его младшая сестрёнка теперь уже бабушка. Завтра она снова увидит своего старшего брата.','Rompiste el espejo y salvaste a Jason. Y como descubriste el secreto de Tom, salvaste también a TODOS los niños perdidos. Tom todavía tiene diez años. Su hermana pequeña ahora es abuela. Mañana volverá a ver a su hermano mayor.')
@@ -1715,6 +1724,115 @@ function endStats(good){
  const a=achGet();for(const k in ACH){const e=document.createElement('span');e.textContent=flat(ACH[k]);e.className=(a[k]?'got':'')+(achNew[k]?' new':'');box.appendChild(e);}
  clearSave();
 }/* ===== deaths & disappearances (mostly HARD) ===== */
+/* ===== v20: every mode has its own words. [first click, second click] are added after the usual text ===== */
+const MOOD={
+'1':{
+ shoes:[L('The smallest boots are wet. Somebody your size was here today.','Самые маленькие сапожки мокрые. Кто-то твоего роста был здесь сегодня.','Las botas más pequeñas están mojadas. Alguien de tu tamaño estuvo aquí hoy.'),L('There is a free hook for one more jacket. Your name is under it.','Для ещё одной куртки есть свободный крючок. Под ним — твоё имя.','Hay un gancho libre para una chaqueta más. Debajo está tu nombre.')],
+ shelf:[L('In the glass of the frame you see yourself. Your reflection looks away first.','В стекле рамки видно твоё отражение. Оно отводит взгляд первым.','En el cristal del marco ves tu reflejo. Él aparta la mirada primero.'),L('There is a new empty frame behind it. It is just the right size for your photo.','За ней стоит новая пустая рамка. Как раз для твоей фотографии.','Detrás hay un marco nuevo y vacío. Justo para tu foto.')],
+ sofa:[L('The phone lights up. A new message: "Who is reading this?"','Экран загорается. Новое сообщение: «Кто это читает?»','El teléfono se enciende. Un mensaje nuevo: «¿Quién está leyendo esto?»'),L('The sofa is still warm. Somebody was sitting here a minute ago.','Диван ещё тёплый. Минуту назад здесь кто-то сидел.','El sofá aún está caliente. Alguien estaba sentado aquí hace un minuto.')],
+ remote:[L('The TV turns a little brighter. You did not press anything.','Телевизор светит чуть ярче. Но никто ничего не нажимал.','La tele brilla un poco más. No has pulsado nada.')],
+ plant:[L('Under the leaves the earth is moving. Slowly. Like breathing.','Под листьями шевелится земля. Медленно. Будто дышит.','Bajo las hojas la tierra se mueve. Despacio. Como si respirara.'),L('One leaf is turned to you. Now all of them are.','К тебе повёрнут один листок. А теперь — все.','Una hoja mira hacia ti. Ahora, todas.')],
+ clock:[L('The ticking stops when you breathe in. It starts when you breathe out.','Тиканье замолкает, когда ты вдыхаешь. И начинается, когда выдыхаешь.','El tictac se para cuando respiras. Y sigue cuando sueltas el aire.')],
+ tv:[L('In the grey snow you can see a room. This room. The chair behind you is not empty.','В серой ряби видна комната. Эта комната. И стул у тебя за спиной не пустой.','En la nieve gris se ve una habitación. Esta. La silla detrás de ti no está vacía.'),L('"…do not… turn… around…"','«…не… обора…чивайся…»','«…no… te des… la vuelta…»')],
+ desk:[L('The last page is still wet. It says: "Today a guest is coming."','Последняя страница ещё влажная. На ней: «Сегодня придёт гость».','La última página aún está húmeda. Dice: «Hoy viene un invitado».'),L('Under it somebody is writing your name. There is no pen.','Ниже сами собой появляются буквы твоего имени. Ручки нет.','Debajo aparecen solas las letras de tu nombre. No hay bolígrafo.')],
+ drawing:[L('The black one had no mouth before. Now it smiles.','Раньше у чёрного не было рта. Теперь он улыбается.','Antes la figura negra no tenía boca. Ahora sonríe.'),L('There is one more child in the picture now. It wears your clothes.','На рисунке появился ещё один ребёнок. Он в твоей одежде.','Ahora hay un niño más en el dibujo. Lleva tu ropa.')],
+ teddy:[L('You hear a tiny heart inside: tuk… tuk… tuk…','Внутри слышно маленькое сердечко: тук… тук… тук…','Dentro se oye un corazoncito: tuc… tuc… tuc…'),L('"It hurts," says somebody very quietly.','«Больно», — очень тихо говорит кто-то.','«Duele», dice alguien muy bajito.')],
+ mward:[L('One of the shirts puts its sleeve on your hand.','Одна из рубашек кладёт рукав тебе на руку.','Una de las camisas pone la manga sobre tu mano.'),L('Something at the back breathes out when you close the door.','Когда ты закрываешь дверцу, кто-то в глубине выдыхает.','Cuando cierras la puerta, algo al fondo suelta el aire.')],
+ mbed:[L('From the other side of the bed somebody is looking at you too.','С другой стороны кровати на тебя тоже кто-то смотрит.','Desde el otro lado de la cama alguien también te mira.'),L('In the dust there are handprints. They go to the wall… and up the wall.','В пыли следы ладошек. Они ведут к стене… и вверх по стене.','En el polvo hay huellas de manos. Van a la pared… y suben por ella.')],
+ tub:[L('At the bottom there are ten long scratches. They go to the drain.','На дне десять длинных царапин. Они тянутся к сливу.','En el fondo hay diez arañazos largos. Van hacia el desagüe.'),L('From the drain a child is humming. Mm-mm-mm…','Из слива доносится детское мурлыканье: мм-мм-мм…','Desde el desagüe un niño tararea. Mm-mm-mm…')],
+ sink:[L('The drops fall UP.','Капли падают ВВЕРХ.','Las gotas caen HACIA ARRIBA.'),L('Drip… drip… The drops say your name.','Кап… кап… Капли шепчут твоё имя.','Plic… plic… Las gotas dicen tu nombre.')],
+ cal:[L('Tomorrow is not on the calendar. There is no page for it.','Завтрашнего дня в календаре нет. Этот листок вырван.','Mañana no está en el calendario. Esa hoja está arrancada.')],
+ stove:[L('Something silver moves in the kettle. It moves to your hand.','В чайнике шевелится что-то серебряное. Оно тянется к твоей руке.','Algo plateado se mueve en la tetera. Se acerca a tu mano.')],
+ fridge:[L('On the milk somebody wrote: "FOR THE GUEST. THE GUEST WILL NOT NEED IT."','На молоке написано: «ДЛЯ ГОСТЯ. ГОСТЮ НЕ ПОНАДОБИТСЯ».','En la leche pone: «PARA EL INVITADO. NO LA VA A NECESITAR».'),L('The light inside goes out. Something small shuts the door from the inside.','Лампочка внутри гаснет. Кто-то маленький закрывает дверцу изнутри.','La luz se apaga. Algo pequeño cierra la puerta desde dentro.')],
+ front:[L('There are scratches on the door. All of them are on THIS side.','На двери царапины. И все — с ЭТОЙ стороны.','Hay arañazos en la puerta. Todos están en ESTE lado.'),L('You look through the keyhole. An eye looks back.','Ты заглядываешь в замочную скважину. Оттуда на тебя смотрит глаз.','Miras por la cerradura. Un ojo te mira a ti.')],
+ pbed:[L('The blanket has the shape of two people. Nobody is there.','Под одеялом видны очертания двух людей. Но там никого нет.','La manta tiene la forma de dos personas. No hay nadie.')],
+ beddoor:[L('The knocking stops. Now somebody knocks from behind YOU.','Стук прекращается. Теперь стучат у ТЕБЯ за спиной.','Los golpes paran. Ahora golpean detrás de TI.')],
+ suitcase:[L('At the bottom there is a name tag with no name. It is warm.','На дне лежит бирка без имени. Она тёплая.','En el fondo hay una etiqueta sin nombre. Está caliente.')],
+ trunk:[L('The sheet is folded like somebody is sleeping in it.','Простыня сложена так, будто в ней кто-то спит.','La sábana está doblada como si alguien durmiera en ella.')],
+ jars:[L('In the last jar something turns to look at you.','В последней банке что-то поворачивается и смотрит на тебя.','En el último tarro algo se gira para mirarte.')],
+ boiler:[L('You knock back. From inside: "One… more… child…"','Ты стучишь в ответ. Изнутри: «Ещё… один… ребёнок…»','Golpeas tú también. Desde dentro: «Un… niño… más…»'),L('The knocking has your heart\'s rhythm now.','Теперь он стучит в такт твоему сердцу.','Ahora golpea al ritmo de tu corazón.')],
+ mouse:[L('The mouse runs away. It is not afraid of you. It looks over your shoulder.','Мышка боится не тебя. Она смотрит тебе за плечо.','El ratón no te tiene miedo a ti. Mira por encima de tu hombro.')],
+ pipes:[L('The wind knows your name.','Ветер знает твоё имя.','El viento sabe tu nombre.')],
+ mspot:[L('In the dust there is a drawing of a child. With today\'s date.','В пыли кто-то нарисовал ребёнка. И сегодняшнее число.','En el polvo hay un niño dibujado. Con la fecha de hoy.')],
+ mirror:[L('Your shadow breathes on the glass. On the other side.','Твоя тень дышит на стекло. С той стороны.','Tu sombra echa el aliento en el cristal. Desde el otro lado.')]
+},
+'0':{
+ shoes:[L('The laces are tied together. Strange.','Шнурки связаны вместе. Странно.','Los cordones están atados entre sí. Qué raro.')],
+ tv:[L('For a second you see a boy on the screen. He knocks on the glass.','На секунду на экране виден мальчик. Он стучит по стеклу.','Por un segundo ves a un niño en la pantalla. Golpea el cristal.')],
+ plant:[L('The leaves turn away from the kitchen.','Листья отворачиваются от кухни.','Las hojas se apartan de la cocina.')],
+ drawing:[L('The black one is drawn so hard that the paper is torn.','Чёрного рисовали с такой силой, что порвалась бумага.','La figura negra está tan apretada que el papel se rompió.')],
+ mward:[L('One coat hanger is still swinging.','Одна вешалка всё ещё качается.','Una percha todavía se balancea.')],
+ tub:[L('But the curtain is wet.','А вот шторка почему-то мокрая.','Pero la cortina está mojada.')],
+ fridge:[L('What does Jason eat all week? Or does he not eat at all?','Что же Джейсон ел всю неделю? Или он вообще не ест?','¿Qué ha comido Jason toda la semana? ¿O no come nada?')],
+ front:[L('Through the little window you see only rain. And no street lights.','В окошко видно только дождь. И ни одного фонаря.','Por la ventanita solo se ve lluvia. Y ninguna farola.')],
+ pbed:[L('The date on the tickets is last week.','На билетах стоит прошлая неделя.','Los billetes son de la semana pasada.')],
+ pipes:[L('But the wind does not knock three times…','Но ветер не стучит ровно три раза…','Pero el viento no golpea justo tres veces…')],
+ boiler:[L('You listen. It listens too.','Ты прислушиваешься. Оно — тоже.','Escuchas. Eso también escucha.')]
+},
+'e':{
+ shoes:[L('One boot has a funny duck on it. Quack!','На одном сапоге смешная уточка. Кря!','Una bota tiene un patito gracioso. ¡Cuac!')],
+ plant:[L('You say hello to the flower. It seems happier.','Ты здороваешься с цветком. Кажется, он повеселел.','Saludas a la planta. Parece más contenta.')],
+ tv:[L('It is only an old TV. Nothing scary.','Это просто старый телевизор. Ничего страшного.','Solo es una tele vieja. Nada de miedo.')],
+ drawing:[L('Maybe it is just his shadow.','Может, это просто его тень.','Quizá solo es su sombra.')],
+ teddy:[L('He is soft and smells of cookies.','Он мягкий и пахнет печеньем.','Es suave y huele a galletas.')],
+ mward:[L('And one sock with no pair. Every house has one!','И один носок без пары. Такой есть в каждом доме!','Y un calcetín sin pareja. ¡En todas las casas hay uno!')],
+ tub:[L('There is a rubber duck under it. It winks.','Под ней лежит резиновая уточка. Кажется, она подмигнула.','Debajo hay un patito de goma. Parece que guiña un ojo.')],
+ fridge:[L('And a very lonely carrot.','И одна очень одинокая морковка.','Y una zanahoria muy solita.')],
+ front:[L('Don\'t worry. You will find the way out!','Не волнуйся. Выход найдётся!','Tranquilo. ¡Encontrarás la salida!')],
+ mouse:[L('Bye, little mouse!','Пока, мышка!','¡Adiós, ratoncito!')],
+ pipes:[L('You hum a song, and it is not scary at all.','Ты напеваешь песенку — и совсем не страшно.','Cantas una canción y ya no da miedo.')],
+ boiler:[L('Hello, old boiler! It only wants some company.','Привет, старый котёл! Ему просто скучно одному.','¡Hola, caldera vieja! Solo quiere compañía.')],
+ jars:[L('Strawberry. Yum! But it is a bit old.','Клубничное. Ням! Только очень старое.','De fresa. ¡Ñam! Pero es muy vieja.')]
+}};
+let SAYX=null;
+function moodSet(id){
+ const t=(MOOD[DIFF]||{})[id];
+ if(!t||S.f.chase||(['bath','cellar'].includes(S.room)&&!S.items.torch))return;
+ const k='m_'+DIFF+id,n=S.f[k]||0;if(t[n])SAYX={k,t:t[n]};
+}
+function moodAdd(lines){if(!SAYX)return lines;const x=SAYX;SAYX=null;S.f[x.k]=(S.f[x.k]||0)+1;return lines.concat(HARD?[()=>SX.whisper(Math.random()-.5),x.t]:[x.t]);}
+/* Jason's own lines for each mode */
+const MLM={
+'1':[L('The cup already has your name on it.','На чашке уже написано твоё имя.','La taza ya tiene tu nombre.'),L('I learned to smile yesterday. Is it good?','Я вчера научился улыбаться. Хорошо получается?','Ayer aprendí a sonreír. ¿Lo hago bien?'),L('Your face is nice. May I try it?','У тебя красивое лицо. Можно примерить?','Tu cara es bonita. ¿Puedo probármela?'),L('Nobody heard the others. Nobody will hear you.','Других никто не услышал. И тебя не услышат.','Nadie oyó a los otros. Nadie te oirá a ti.'),L('It is not cold behind the glass. You just stop feeling.','За стеклом не холодно. Там просто перестаёшь чувствовать.','Detrás del cristal no hace frío. Solo dejas de sentir.'),L('I count your steps. You have few left.','Я считаю твои шаги. Осталось мало.','Cuento tus pasos. Te quedan pocos.')],
+'e':[L('The tea is not ready. Do you want to play?','Чай ещё не готов. Хочешь поиграть?','El té no está listo. ¿Quieres jugar?'),L('I am Jason. Yes. Jason. I think.','Я Джейсон. Да. Джейсон. Кажется.','Soy Jason. Sí. Jason. Creo.'),L('Please don\'t go into the bedroom. It is… messy!','Не ходи, пожалуйста, в спальню. Там… не убрано!','No entres en el dormitorio, por favor. ¡Está… desordenado!'),L('I like mirrors. They always say hello back.','Я люблю зеркала. Они всегда здороваются в ответ.','Me gustan los espejos. Siempre te devuelven el saludo.'),L('Nobody plays with me. Stay a little longer?','Со мной никто не играет. Побудешь ещё немножко?','Nadie juega conmigo. ¿Te quedas un poco más?')]};
+/* ===== time to hide: 10 seconds in Normal, 5 in HARD ===== */
+const hideT=()=>HARD?5:10;
+const seenLim=()=>HARD?2:3;
+function hideTick(){const b=$('bHide');if(!b)return;if(!S.warn||!HIDE[S.room]||S.hidden){b.hidden=true;return;}
+ b.hidden=false;b.textContent='🙈 '+flat(L('Hide ','Спрятаться ','Esconderse '))+flat(HIDE[S.room])+' · '+Math.max(1,S.pc);b.style.setProperty('--p',Math.max(0,S.pc/hideT()*100)+'%');}
+function nextPatrol(){S.warn=0;return HARD?Math.max(25,rnd(55,85)-(S.anger||0)*12):rnd(90,140);}
+function hideSay(){return flat((HARD?[L('"I can hear your heart."','«Я слышу твоё сердце».','«Oigo tu corazón».'),L('"You smell of fear, my guest."','«От тебя пахнет страхом, мой гость».','«Hueles a miedo, mi invitado».'),L('"The last one was hiding here too."','«Прошлый гость тоже прятался здесь».','«El último también se escondió aquí».'),L('Something stops right in front of you. It does not breathe.','Кто-то останавливается прямо перед тобой. Он не дышит.','Algo se para justo delante de ti. No respira.')]
+ :[L('"I know you are here…"','«Я знаю, что ты здесь…»','«Sé que estás aquí…»'),L('"Come out, come out…"','«Выходи, выходи…»','«Sal, sal…»'),L('"Where are you, my guest?"','«Где же ты, мой гость?»','«¿Dónde estás, mi invitado?»')])[rnd(0,HARD?3:2)]);}
+/* ===== death cutscenes ===== */
+const CUTS={
+ found:{x:60,a:L('A floorboard creaks. Very close.','Скрипит половица. Совсем рядом.','Cruje una tabla. Muy cerca.'),b:L('"Found you."','«Нашёл».','«Te encontré».'),h:L('"I always find them."','«Я всегда всех нахожу».','«Siempre los encuentro».')},
+ tea:{x:50,a:L('The glass is cold. It does not open.','Стекло холодное. Оно не открывается.','El cristal está frío. No se abre.'),b:L('He waves to you. And turns off the light.','Он машет тебе рукой. И выключает свет.','Te dice adiós con la mano. Y apaga la luz.'),h:L('He waves to you… with YOUR hand.','Он машет тебе… ТВОЕЙ рукой.','Te dice adiós… con TU mano.')},
+ anger:{x:50,a:L('"I asked you nicely."','«Я просил по-хорошему».','«Te lo pedí por las buenas».'),b:L('"Now drink."','«А теперь пей».','«Ahora bebe».'),h:L('"To the last drop. Like all the others."','«До последней капли. Как все остальные».','«Hasta la última gota. Como todos los demás».')},
+ dark:{x:50,a:L('Click. The light is dying…','Щёлк. Свет гаснет…','Clic. La luz se apaga…'),b:L('A small cold hand takes yours.','Маленькая холодная ладошка берёт тебя за руку.','Una manita fría coge la tuya.'),h:L('"Now you are one of us."','«Теперь ты один из нас».','«Ahora eres uno de nosotros».')},
+ mirror:{x:54,a:L('The glass is soft. Like water.','Стекло мягкое. Как вода.','El cristal está blando. Como el agua.'),b:L('It pulls you in.','Оно тянет тебя внутрь.','Te arrastra hacia dentro.'),h:L('"My turn to live outside."','«Теперь моя очередь жить снаружи».','«Ahora me toca a mí vivir fuera».')}
+};
+function cutscene(kind,cb){
+ const c=CUTS[kind]||CUTS.found,o=$('cut');let done=false;const T=[],at=(ms,f)=>T.push(setTimeout(f,ms));
+ const end=()=>{if(done)return;done=true;T.forEach(clearTimeout);o.classList.remove('on');o.onclick=null;o.innerHTML='';cb();};
+ o.innerHTML='<div class="cutI" style="background-image:url(img/death-'+kind+'.jpg);background-position:'+c.x+'% 50%"></div><p class="cutP"></p>';
+ const im=o.firstChild,p=o.lastChild,cap=t=>{p.classList.remove('on');setTimeout(()=>{if(done)return;p.textContent=flat(t);p.classList.add('on');},250);};
+ o.classList.add('on');SX.whisper(-.4);cap(c.a);
+ if(kind==='found')SX.creak();else if(kind==='dark')SX.lock();else if(kind==='tea'||kind==='anger')SX.tinks(now());
+ at(1900,()=>{im.classList.add('on');if(EASY)SX.creak();else SX.scream();vib([400,120,400]);if(kind==='mirror')SX.glass();});
+ at(3000,()=>cap(HARD?c.h:c.b));
+ at(4600,()=>SX.whisper(.4));
+ at(7200,()=>im.classList.add('out'));
+ at(8200,end);
+ at(2600,()=>{o.onclick=end;});
+}
+setTimeout(()=>Object.keys(CUTS).forEach(k=>{new Image().src='img/death-'+k+'.jpg';}),9000);
+const DEATHH={
+ found:L('"The last guest was hiding there too," says Jason. He takes your hand, and your hand becomes glass. Tomorrow he will go to school with your bag.','«Прошлый гость тоже там прятался», — говорит Джейсон. Он берёт тебя за руку, и рука становится стеклянной. Завтра он пойдёт в школу с твоим рюкзаком.','«El último invitado también se escondió ahí», dice Jason. Te coge la mano y tu mano se vuelve de cristal. Mañana irá al colegio con tu mochila.'),
+ tea:L('At home Mom hugs somebody with your face. "You are so cold today," she says. You scream. But on this side of the glass nobody can hear.','Дома мама обнимает кого-то с твоим лицом. «Какие у тебя сегодня холодные руки», — говорит она. Ты кричишь. Но по эту сторону стекла никто не слышит.','En casa, mamá abraza a alguien con tu cara. «Qué frío estás hoy», dice. Gritas. Pero en este lado del cristal nadie te oye.'),
+ anger:L('The cup is empty. Jason wipes it clean and puts it back on the shelf. There he has a cup for every child. Yours is the last in the row. For now.','Чашка пуста. Джейсон вытирает её и ставит на полку. Там у него по чашке на каждого ребёнка. Твоя — последняя в ряду. Пока что.','La taza está vacía. Jason la limpia y la pone en el estante. Allí tiene una taza por cada niño. La tuya es la última de la fila. Por ahora.'),
+ dark:L('They found the torch in the morning. It was still warm. Next to it there were many small footprints… and the last ones were yours.','Утром нашли фонарик. Он был ещё тёплый. Рядом было много маленьких следов… и последние из них — твои.','Por la mañana encontraron la linterna. Aún estaba caliente. Al lado había muchas huellas pequeñas… y las últimas eran tuyas.'),
+ mirror:L('Your reflection steps out and fixes its hair. "Thank you," it says with your voice. Then it covers the mirror with a sheet.','Отражение выходит и поправляет волосы. «Спасибо», — говорит оно твоим голосом. А потом завешивает зеркало простынёй.','Tu reflejo sale y se arregla el pelo. «Gracias», dice con tu voz. Luego tapa el espejo con una sábana.')
+};
 const DEATHS={
  found:[L('He found you','Он нашёл тебя','Te encontró'),L('"I told you not to go there," Jason says softly. His smile is much too wide. Now there are two children in the mirror…','«Я же говорил — не ходи туда», — тихо говорит Джейсон. Его улыбка слишком широкая. Теперь в зеркале двое детей…','«Te dije que no fueras allí», dice Jason en voz baja. Su sonrisa es demasiado grande. Ahora hay dos niños en el espejo…'),L('Tip: when you hear footsteps — HIDE!','Совет: услышишь шаги — ПРЯЧЬСЯ!','Consejo: cuando oigas pasos, ¡ESCÓNDETE!')],
  tea:[L('Now YOU are in the mirror','Теперь в зеркале — ты','Ahora TÚ estás en el espejo'),L('The tea is cold and sweet. The room turns silver. Now you are behind the glass… and a boy with YOUR face walks out of the house.','Чай холодный и сладкий. Комната становится серебряной. Теперь ты за стеклом… а мальчик с ТВОИМ лицом выходит из дома.','El té está frío y dulce. La habitación se vuelve plateada. Ahora estás detrás del cristal… y un niño con TU cara sale de la casa.'),L('Tip: never drink what he gives you!','Совет: никогда не пей то, что он даёт!','Consejo: ¡nunca bebas lo que te da!')],
@@ -1727,8 +1845,8 @@ function choose(t,opts){setT($('chT'),t);const b=$('chB');b.innerHTML='';opts.fo
 function die(kind){
  if(S.dead||S.mode!=='play')return;S.dead=1;S.deaths=(S.deaths||0)+1;
  ['code','bells','shadow','clockO','askO'].forEach(id=>{const e=$(id);if(e)e.classList.remove('on');});S.code=false;hideEnd();
- S.mode='bad';S.music='off';S.flick=1.5;render();if(!EASY)SX.scream();vib([400,120,400]);
- setTimeout(()=>showEnd('dead:'+kind),1500);
+ S.mode='bad';S.music='off';S.flick=1.5;render();
+ setTimeout(()=>cutscene(kind,()=>showEnd('dead:'+kind)),500);
 }
 function retryFromSave(){
  let d=null;try{d=JSON.parse(localStorage.getItem('nih-save')||'null');}catch(e){}
@@ -1736,7 +1854,7 @@ function retryFromSave(){
  const deaths=S.deaths;$('end').classList.remove('on');endGood=null;
  Object.assign(S,{hidden:0,hunt:0,dead:0,code:false,menu:false,jr:false,flick:0,refl2:0});
  SAVEK.forEach(k=>{if(d[k]!==undefined)S[k]=JSON.parse(JSON.stringify(d[k]));});
- S.deaths=deaths;S.mikeAt=null;S.pc=Math.max(S.pc||0,30);if(S.bat!==undefined)S.bat=Math.max(S.bat,40);S.darkT=0;S.mode='play';S.music=S.f.ev2?'tense':'calm';
+ S.deaths=deaths;S.cau=0;S.warn=0;S.hidSeq=0;S.mikeAt=null;S.pc=Math.max(S.pc||0,30);if(S.bat!==undefined)S.bat=Math.max(S.bat,40);S.darkT=0;S.mode='play';S.music=S.f.ev2?'tense':'calm';
  hud();render();setAmb(S.room);saveGame();
 }
 function showEnd(good){
@@ -1897,7 +2015,7 @@ function loop(t){
  requestAnimationFrame(loop);
 }
 /* idea 40: save / continue */
-const SAVEK=['room','items','clues','f','stash','notes','anger','pc','scDone','seen','mi','music','play','deaths','wrong','pages','bat','hidN'];
+const SAVEK=['room','items','clues','f','stash','notes','anger','pc','scDone','seen','mi','music','play','deaths','wrong','pages','bat','hidN','cau'];
 function saveGame(){
  if(S.mode!=='play'||S.f.chase||S.dead)return;
  const d={seed:SEED,diff:DIFF,v:1};SAVEK.forEach(k=>{if(S[k]!==undefined)d[k]=S[k];});
